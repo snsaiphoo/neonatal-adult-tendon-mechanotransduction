@@ -1,0 +1,137 @@
+---
+title: "01_dataprep"
+output: pdf_document
+---
+
+```{r, fig.width=10, fig.height=8}
+
+data_dir <- "../../data/neonate"
+fig_dir <- "../../results/neonate"
+
+control_name <- "Neonate"
+injured_name <- "INJN"
+
+```
+
+```{r}
+
+library(Seurat)
+library(dplyr)
+library(patchwork)
+library(DoubletFinder)
+library(tidyverse)
+library(scDblFinder)
+library(SingleCellExperiment)
+library(clustree)
+
+source("../functions/preprocess_functions.R")
+
+```
+
+```{r}
+
+control_counts <- Read10X(data.dir = paste0(data_dir, "/", control_name))
+injured_counts <- Read10X(data.dir = paste0(data_dir, "/", injured_name))
+
+```
+
+```{r}
+
+control <- CreateSeuratObject(counts = control_counts, min.cells = 3, min.features = 200, project = "control")
+injured <- CreateSeuratObject(counts = injured_counts, min.cells = 3, min.features = 200, project = "injured")
+
+```
+
+```{r}
+set.seed(123)
+control$condition <- "Control"
+injured$condition <- "Injured"
+
+saveRDS(control, file = paste0(data_dir, "/control.rds"))
+saveRDS(injured, file = paste0(data_dir, "/injured.rds"))
+```
+
+```{r}
+# Preprocessing for the control
+control <- plot_qc(control)
+injured <- plot_qc(injured)
+```
+```{r}
+control <- filter_qc(control, 500, 8000, 10)
+injured <- filter_qc(injured, 500, 6000, 10)
+
+```
+
+```{r}
+control <- preprocess_pca(control)
+injured <- preprocess_pca(injured)
+```
+```{r}
+plot_elbow(control)
+plot_elbow(injured)
+```
+```{r}
+control_pcs <- 1:25
+injured_pcs <- 1:20
+```
+
+```{r}
+control <- run_doublet_detection(control)
+injured <- run_doublet_detection(injured)
+```
+```{r}
+table(control$doublet_finder)
+table(injured$doublet_finder)
+```
+```{r}
+control <- subset(control, subset = doublet_finder == "singlet")
+injured <- subset(injured, subset = doublet_finder == "singlet")
+```
+
+```{r}
+table(control$doublet_finder)
+table(injured$doublet_finder)
+```
+```{r}
+neonate <- merge(control, y = injured)
+```
+```{r}
+table(neonate$orig.ident)
+dim(neonate)
+```
+```{r}
+ # Clean merged object 
+# Normalize
+neonate <- NormalizeData(neonate)
+
+# Find variable features
+neonate <- FindVariableFeatures(neonate, selection.method = "vst", nfeatures = 2000)
+
+# Scale variable features
+neonate <- ScaleData(neonate, features = VariableFeatures(neonate))
+
+# PCA
+neonate <- RunPCA(neonate, features = VariableFeatures(neonate))
+```
+```{r}
+ElbowPlot(neonate, ndims = 50)
+```
+
+```{r}
+neonate <- RunUMAP(neonate, dims = 1:25)
+```
+```{r}
+# Visualize UMAP
+DimPlot(neonate, reduction = "umap", group.by = "orig.ident")
+saveRDS(neonate, file = paste0(data_dir, "/neonates_processed.rds"))
+```
+
+```{r}
+neonate <- FindNeighbors(neonate, dims = 1:25)
+
+resolutions <- seq(0.1, 0.8, 0.1)
+
+neonate <- FindClusters(neonate, resolution = 0.5)
+```
+
+
