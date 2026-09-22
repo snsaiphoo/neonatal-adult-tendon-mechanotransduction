@@ -1,0 +1,212 @@
+---
+title: "01_dataprep_adult"
+output: pdf_document
+---
+
+```{r, fig.width=10, fig.height=8}
+
+data_dir <- "../../data/adult"
+fig_dir <- "../../results/adult"
+
+control_name <- "Adult"
+injured_name <- "INJA"
+
+```
+
+```{r}
+
+library(Seurat)
+library(dplyr)
+library(patchwork)
+library(DoubletFinder)
+library(tidyverse)
+library(scDblFinder)
+library(SingleCellExperiment)
+library(clustree)
+
+source("../functions/preprocess_functions.R")
+
+```
+
+```{r}
+
+control_counts <- Read10X(data.dir = paste0(data_dir, "/", control_name))
+injured_counts <- Read10X(data.dir = paste0(data_dir, "/", injured_name))
+
+```
+
+```{r}
+set.seed(123)
+control <- CreateSeuratObject(counts = control_counts, min.cells = 3, min.features = 200, project = "control")
+injured <- CreateSeuratObject(counts = injured_counts, min.cells = 3, min.features = 200, project = "injured")
+
+```
+
+```{r}
+
+control$condition <- "Control"
+injured$condition <- "Injured"
+
+saveRDS(control, file = paste0(data_dir, "/control.rds"))
+saveRDS(injured, file = paste0(data_dir, "/injured.rds"))
+```
+
+```{r}
+# Preprocessing for the control
+control <- plot_qc(control)
+injured <- plot_qc(injured)
+```
+```{r}
+control <- filter_qc(control, 500, 7000, 10)
+injured <- filter_qc(injured, 500, 8000, 10)
+
+```
+
+```{r}
+control <- preprocess_pca(control)
+injured <- preprocess_pca(injured)
+```
+```{r}
+plot_elbow(control)
+plot_elbow(injured)
+```
+```{r}
+control_pcs <- 1:20
+injured_pcs <- 1:20
+```
+
+```{r}
+control <- run_doublet_detection(control)
+injured <- run_doublet_detection(injured)
+```
+```{r}
+table(control$doublet_finder)
+table(injured$doublet_finder)
+```
+```{r}
+control <- subset(control, subset = doublet_finder == "singlet")
+injured <- subset(injured, subset = doublet_finder == "singlet")
+```
+
+```{r}
+table(control$doublet_finder)
+table(injured$doublet_finder)
+```
+```{r}
+adult <- merge(control, y = injured)
+```
+```{r}
+table(adult$orig.ident)
+dim(adult)
+```
+```{r}
+ # Clean merged object 
+# Normalize
+adult <- NormalizeData(adult)
+
+# Find variable features
+adult <- FindVariableFeatures(adult, selection.method = "vst", nfeatures = 2000)
+
+# Scale variable features
+adult <- ScaleData(adult, features = VariableFeatures(adult))
+
+# PCA
+adult <- RunPCA(adult, features = VariableFeatures(adult))
+```
+```{r}
+ElbowPlot(adult, ndims = 50)
+```
+
+```{r}
+adult <- RunUMAP(adult, dims = 1:20)
+```
+```{r}
+# Visualize UMAP
+DimPlot(adult, reduction = "umap", group.by = "orig.ident")
+saveRDS(adult, file = paste0(data_dir, "/adults_processed.rds"))
+```
+
+```{r}
+adult <- FindNeighbors(adult, dims = 1:20)
+
+resolutions <- seq(0.1, 0.8, 0.1)
+
+for (res in resolutions) {
+  adult <- FindClusters(
+    adult,
+    resolution = res
+  )
+}
+```
+```{r}
+umap_list <- lapply(resolutions, function(res) {
+  DimPlot(
+    adult,
+    group.by = paste0("RNA_snn_res.", res),
+    label = TRUE
+  ) +
+    ggtitle(paste("Resolution", res))
+})
+
+combined_umap <- wrap_plots(umap_list, ncol = 3)
+
+combined_umap
+
+ggsave(
+  file.path(fig_dir, "umap_resolutions_adult.png"),
+  combined_umap,
+  width = 18,
+  height = 12,
+  dpi = 300
+)
+```
+
+```{r}
+clust <- clustree(
+  adult,
+  prefix = "RNA_snn_res."
+)
+
+clust
+
+ggsave(
+  file.path(fig_dir, "cluster_tree.png"),
+  clust,
+  width = 18,
+  height = 12,
+  dpi = 300
+)
+```
+
+```{r}
+# Choose a resolution
+Idents(adult) <- "RNA_snn_res.0.4"
+
+umap_full <- DimPlot(adult, reduction = "umap", label = TRUE)
+
+umap_condition <- DimPlot(adult, reduction = "umap", group.by = "condition")
+
+umap_full
+umap_condition
+
+ggsave(
+  file.path(fig_dir, "adult_umap_full.png"),
+  umap_full,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "adult_umap_condition.png"),
+  umap_condition,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+saveRDS(adult, file.path(data_dir, "adult_processed_resolutions.rds"))
+```
+
+
+

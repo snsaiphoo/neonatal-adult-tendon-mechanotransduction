@@ -1,0 +1,473 @@
+---
+title: "02_annotation_neonate"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(dplyr)
+library(patchwork)
+library(tidyverse)
+library(presto)
+
+data_dir <- "../../data/neonate"
+fig_dir <- "../../results/neonate"
+
+control_name <- "Neonate"
+injured_name <- "INJN"
+```
+
+```{r}
+neonate <- readRDS(file.path(data_dir, "neonate_processed_resolutions.rds"))
+
+chosen_resolution <- 0.4 
+
+Idents(neonate) <- paste0("RNA_snn_res.", chosen_resolution)
+```
+
+```{r}
+neonate[["RNA"]] <- JoinLayers(neonate[["RNA"]])
+
+set.seed(123)
+
+markers <- wilcoxauc(neonate, group_by = paste0("RNA_snn_res.", chosen_resolution))
+
+marker_file <- file.path(fig_dir, paste0("markers_res_", chosen_resolution, ".csv"))
+
+write.csv(markers, marker_file, row.names = FALSE)
+
+topmarkers <- top_markers(markers)
+
+top_marker_file <- file.path(fig_dir, paste0("top_markers_res_", chosen_resolution, ".csv"))
+
+write.csv(topmarkers, top_marker_file, row.names = FALSE)
+```
+
+```{r}
+# Broad Markers
+marker_genes <- list(
+  mesenchymal = c("Col1a1", "Col1a2", "Dcn", "Lum"),
+  tenocyte = c("Scx", "Tnmd", "Fmod", "Mkx"),
+  fibroblast = c("Col3a1", "Col5a1", "Col5a2", "Fbln1"),
+  progenitor = c("Pdgfra", "Ly6a", "Cd34", "Fbn2"),
+  chondrocyte = c("Sox9", "Col2a1", "Acan", "Comp"),
+  osteogenic = c("Runx2", "Sp7", "Alpl", "Ibsp"),
+  adipocyte = c("Adipoq", "Fabp4", "Plin1", "Pparg"),
+  pericyte = c("Rgs5", "Pdgfrb", "Cspg4", "Notch3"),
+  smooth_muscle = c("Acta2", "Tagln", "Cnn1", "Myh11"),
+  endothelial = c("Pecam1", "Cdh5", "Kdr", "Emcn"),
+  lymphatic_endothelial = c("Lyve1", "Prox1", "Pdpn", "Flt4"),
+  glial = c("Sox10", "Plp1", "Mpz", "S100b"),
+  epithelial = c("Epcam", "Krt8", "Krt18", "Krt19"),
+  skeletal_muscle = c("Acta1", "Myh1", "Myl1", "Ckm"),
+  erythrocyte = c("Hba-a1", "Hba-a2", "Hbb-bs", "Alas2"),
+  proliferating = c("Mki67", "Top2a", "Cenpf", "Stmn1")
+)
+
+immune_markers <- list(
+  myeloid = c("Lyz2", "Tyrobp", "Fcer1g", "Aif1"),
+  macrophage = c("Adgre1", "Csf1r", "Cd68", "C1qa"),
+  neutrophil = c("S100a8", "S100a9", "Retnlg", "Ly6g"),
+  mast_cell = c("Cpa3", "Kit", "Tpsb2", "Mcpt4"),
+  t_cell = c("Cd3d", "Cd3e", "Trac", "Lck"),
+  b_cell = c("Cd79a", "Ms4a1", "Cd19", "Cd74"),
+  nk_cell = c("Ncr1", "Klrd1", "Nkg7", "Klrk1")
+)
+
+# Keep only genes present in the object, drop empty sets
+filter_markers <- function(m, obj) {
+  m <- lapply(m, function(g) intersect(g, rownames(obj)))
+  m[lengths(m) > 0]
+}
+
+marker_genes <- filter_markers(marker_genes, neonate)
+immune_markers <- filter_markers(immune_markers, neonate) 
+
+```
+
+```{r}
+
+make_dp <- function(obj, genelist, max_names = 4, group.by = paste0("RNA_snn_res.", chosen_resolution)) {
+
+  # Split the set names into chunks of at most max_names
+  chunks <- split(names(genelist), ceiling(seq_along(genelist) / max_names))
+
+  plots <- lapply(chunks, function(nms) {
+    DotPlot(obj,
+            features = genelist[nms],
+            group.by = group.by,
+            cols = c("lightgrey", "firebrick"),
+            dot.scale = 5) +
+      RotatedAxis() +
+      theme(strip.text.x = element_text(angle = 0, hjust = 0, size = 10),
+            panel.spacing = unit(0.1, "lines"))
+  })
+
+  names(plots) <- paste0("dp_", seq_along(plots))
+  plots
+}
+
+# Usage
+broad_dps <- make_dp(neonate, marker_genes)
+immune_dps <- make_dp(neonate, immune_markers)
+
+broad_dps[[1]]   # view the first dotplot
+
+```
+
+```{r}
+# Save each plot
+for (i in seq_along(broad_dps)) {
+  ggsave(file.path(fig_dir, paste0("broad_dotplot_", i, ".png")), broad_dps[[i]], width = 10, height = 8, dpi = 300, bg = "white")
+}
+
+# Save each plot
+for (i in seq_along(immune_dps)) {
+  ggsave(file.path(fig_dir, paste0("immune_dotplot_", i, ".png")), immune_dps[[i]], width = 10, height = 8, dpi = 300, bg = "white")
+}
+```
+
+```{r}
+# Drop the rank column, then turn each column into a vector inside a named list
+cluster_genes <- as.list(topmarkers[, colnames(topmarkers) != "rank"])
+
+cluster_genes <- cluster_genes[order(as.numeric(names(cluster_genes)))]
+
+# Access a cluster's genes
+cluster_genes[["0"]]
+```
+```{r}
+for (cl in names(cluster_genes)) {
+  
+  genes <- cluster_genes[[cl]]
+
+  p <- FeaturePlot(neonate, features = genes, ncol = 5, order = TRUE) &
+    theme(plot.background = element_rect(fill = "white", color = NA))
+  
+  ggsave(file.path(fig_dir, paste0("featureplot_cluster_", cl, ".png")), p,
+         width = 15, height = 6, dpi = 300, bg = "white")
+}
+```
+
+```{r}
+# investigated gene cluster
+
+cluster_genes
+```
+
+
+```{r}
+uncertain <- subset(
+  neonate,
+  idents = c("3", "9", "15", "16")
+)
+```
+
+```{r}
+DotPlot(
+  uncertain,
+  features = c(
+    # 3: developmental/progenitor
+    "Dlk1", "Gpc3", "Cdkn1c", "Plagl1", "Smoc2",
+    "Pdgfra", "Tppp3", "Cd34", "Ly6a",
+
+    # 9: stromal/vascular
+    "Dcn", "Col3a1", "Igfbp4", "Rbp1",
+    "Rgs5", "Pdgfrb", "Cspg4", "Notch3",
+    "Cdh5", "Pecam1", "Egfl7",
+
+    # 15: immune
+    "Ptprc", "Lyz2", "Tyrobp", "Fcer1g",
+    "Cd74", "H2-Aa", "Cd3d", "Cd3e",
+    "Cd79a", "Ms4a1",
+
+    # 16: cycling/glial
+    "Mki67", "Top2a", "Birc5", "Cdk1",
+    "Sox10", "Plp1", "Mpz", "Pmp22", "Mbp"
+  ),
+  dot.scale = 6
+) +
+  RotatedAxis()
+```
+
+```{r}
+annotation_map <- c(
+  "0"  = "Tendon Progenitor",
+  "1"  = "Fibroblast",
+  "2"  = "Tenocyte",
+  "3"  = "Developmental Mesenchymal Progenitor",
+  "4"  = "Mesenchymal Progenitor",
+  "5"  = "Macrophage",
+  "6"  = "Endothelial",
+  "7"  = "Glial / Schwann-like",
+  "8"  = "Smooth Muscle",
+  "9"  = "Stromal Fibroblast",
+  "10" = "Pericyte",
+  "11" = "Fibrochondrocyte",
+  "12" = "Proliferating",
+  "13" = "Schwann Cell",
+  "14" = "Myeloid",
+  "15" = "Immune",
+  "16" = "Proliferating Glial",
+  "17" = "Mast Cell",
+  "18" = "Lymphoid",
+  "19" = "Lymphatic Endothelial",
+  "20" = "Skeletal Muscle"
+)
+
+# Set the identities to your chosen clustering resolution
+Idents(neonate) <- "RNA_snn_res.0.4"
+
+# Get the cluster identity for every cell
+clusters <- as.character(Idents(neonate))
+
+# Convert cluster IDs to annotation labels
+cell_annotations <- annotation_map[clusters]
+
+# Give the annotations the actual cell names
+names(cell_annotations) <- colnames(neonate)
+
+# Add to metadata
+neonate$cell_type <- cell_annotations
+```
+
+```{r}
+annotation_markers <- list(
+  `Tendon Progenitor` = c("Tppp3", "Ptn", "Vcan"),
+  Fibroblast = c("Dcn", "Lum", "Col5a1"),
+  Tenocyte = c("Tnmd", "Fmod", "Scx"),
+  `Developmental Mesenchymal Progenitor` = c("Dlk1", "Gpc3", "Plagl1"),
+  `Mesenchymal Progenitor` = c("Ly6a", "Cd34", "Fstl1"),
+  Macrophage = c("C1qa", "C1qc", "Apoe"),
+  Endothelial = c("Cdh5", "Pecam1", "Egfl7"),
+  `Glial / Schwann-like` = c("Plp1", "Cdh19", "Gpm6b"),
+  `Smooth Muscle` = c("Acta2", "Tagln", "Myl9"),
+  `Stromal Fibroblast` = c("Nr2f2", "Cygb", "Rbp1"),
+  Pericyte = c("Rgs5", "Pdgfrb", "Notch3"),
+  Fibrochondrocyte = c("Col2a1", "Acan", "Comp"),
+  Proliferating = c("Mki67", "Top2a", "Birc5"),
+  `Schwann Cell` = c("Mpz", "Pmp22", "Mbp"),
+  Myeloid = c("Ptprc", "Lcp1", "Alox5ap"),
+  Immune = c("Cd52", "Cd74", "H2-Aa"),
+  `Proliferating Glial` = c("Cdk1", "Sox10", "H2az1"),
+  `Mast Cell` = c("Cpa3", "Cma1", "Tpsb2"),
+  Lymphoid = c("Cd3d", "Trbc1", "Lck"),
+  `Lymphatic Endothelial` = c("Prox1", "Ccl21a", "Lyve1"),
+  `Skeletal Muscle` = c("Acta1", "Ckm", "Myl1")
+)
+
+cell_order <- names(annotation_markers)
+
+neonate$cell_type <- factor(
+  neonate$cell_type,
+  levels = cell_order
+)
+
+
+p <- DotPlot(
+  neonate,
+  features = annotation_markers,
+  group.by = "cell_type",
+  dot.scale = 5
+)
+
+p +
+  scale_y_discrete(limits = rev(cell_order)) +
+  theme(
+    axis.title = element_blank(),
+    strip.text.x = element_blank(),
+    strip.background = element_blank(),
+    
+    axis.text.y = element_text(
+      size = 10,
+      color = "black"
+    ),
+    
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 8,
+      color = "black"
+    ),
+    
+    panel.grid = element_blank()
+  ) +
+  coord_cartesian(clip = "off")
+```
+
+```{r}
+mesenchymal_markers <- list(
+  `Tendon Progenitor` = c("Tppp3", "Ptn"),
+  `Developmental Mesenchymal Progenitor` = c("Dlk1", "Gpc3"),
+  `Mesenchymal Progenitor` = c("Ly6a", "Fstl1"),
+  Fibroblast = c("Dcn", "Lum"),
+  `Stromal Fibroblast` = c("Nr2f2", "Rbp1"),
+  Tenocyte = c("Tnmd", "Fmod"),
+  Fibrochondrocyte = c("Col2a1", "Acan"),
+  Endothelial = c("Cdh5", "Pecam1"),
+  `Lymphatic Endothelial` = c("Prox1", "Ccl21a"),
+  Pericyte = c("Rgs5", "Pdgfrb"),
+  `Smooth Muscle` = c("Acta2", "Tagln")
+)
+
+other_markers <- list(
+  Macrophage = c("C1qa", "Apoe"),
+  Myeloid = c("Ptprc", "Lcp1"),
+  Immune = c("Cd74", "H2-Aa"),
+  Lymphoid = c("Cd3d", "Trbc1"),
+  `Mast Cell` = c("Cpa3", "Tpsb2"),
+  Proliferating = c("Mki67", "Top2a"),
+  `Proliferating Glial` = c("Cdk1", "Sox10"),
+  `Glial / Schwann-like` = c("Gpm6b", "Cdh19"),
+  `Schwann Cell` = c("Mpz", "Pmp22"),
+  `Skeletal Muscle` = c("Acta1", "Ckm")
+)
+
+mesenchymal_types <- c(
+  "Tendon Progenitor",
+  "Developmental Mesenchymal Progenitor",
+  "Mesenchymal Progenitor",
+  "Fibroblast",
+  "Stromal Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte",
+  "Endothelial",
+  "Lymphatic Endothelial",
+  "Pericyte",
+  "Smooth Muscle"
+)
+
+other_types <- c(
+  "Macrophage",
+  "Myeloid",
+  "Immune",
+  "Lymphoid",
+  "Mast Cell",
+  "Proliferating",
+  "Proliferating Glial",
+  "Glial / Schwann-like",
+  "Schwann Cell",
+  "Skeletal Muscle"
+)
+
+```
+
+```{r}
+Idents(neonate) <- "cell_type"
+
+p1 <- DotPlot(
+  neonate,
+  features = mesenchymal_markers,
+  idents = mesenchymal_types,
+  dot.scale = 4
+) +
+  scale_y_discrete(limits = rev(mesenchymal_types)) +
+  theme(
+    axis.title = element_blank(),
+    strip.text.x = element_blank(),
+    strip.background = element_blank(),
+    axis.text.y = element_text(
+      size = 9,
+      color = "black"
+    ),
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 9,
+      color = "black"
+    ),
+    panel.grid = element_blank()
+  )
+
+p1
+
+p2 <- DotPlot(
+  neonate,
+  features = other_markers,
+  idents = other_types,
+  dot.scale = 4
+) +
+  scale_y_discrete(limits = rev(other_types)) +
+  theme(
+    axis.title = element_blank(),
+    strip.text.x = element_blank(),
+    strip.background = element_blank(),
+    axis.text.y = element_text(
+      size = 9,
+      color = "black"
+    ),
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 9,
+      color = "black"
+    ),
+    panel.grid = element_blank()
+  )
+
+
+```
+```{r}
+Idents(neonate) <- "cell_type"
+
+p_umap <- DimPlot(
+  neonate,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = FALSE
+)  +
+  labs(
+    title = "Neonate P3 Tendon Cell-Type Annotation"
+  ) +
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "bold",
+      hjust = 0.5
+    ),
+    legend.position = "right"
+  ) +NoAxes()  +
+  theme(
+    legend.text = element_text(size = 10),
+    legend.title = element_text(size = 9),
+    legend.key.size = unit(0.4, "cm")
+  )
+
+
+p_umap
+```
+
+```{r}
+Idents(neonate) <- "cell_type"
+
+p_condition <- DimPlot(
+  neonate,
+  reduction = "umap",
+  group.by = "cell_type",
+  split.by = "condition",
+  label = FALSE
+) +
+  labs(
+    title = "Neonate P3 Tendon Cell-Type Annotation by Condition"
+  ) + 
+  NoAxes() +
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "bold",
+      hjust = 0.5
+    ), legend.position = "bottom",
+    legend.text = element_text(size = 10),
+    legend.title = element_text(size = 9),
+    legend.key.size = unit(0.4, "cm")
+  )
+
+p_condition
+```
+```{r}
+saveRDS(neonate, file.path(data_dir, "neonate_annotated.rds"))
+```
+
