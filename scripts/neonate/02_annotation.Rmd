@@ -417,7 +417,8 @@ p_umap <- DimPlot(
   neonate,
   reduction = "umap",
   group.by = "cell_type",
-  label = FALSE
+  label = TRUE,
+  repel = TRUE
 )  +
   labs(
     title = "Neonate P3 Tendon Cell-Type Annotation"
@@ -427,9 +428,8 @@ p_umap <- DimPlot(
       size = 14,
       face = "bold",
       hjust = 0.5
-    ),
-    legend.position = "right"
-  ) +NoAxes()  +
+    )
+  ) +NoAxes()  + NoLegend() +
   theme(
     legend.text = element_text(size = 10),
     legend.title = element_text(size = 9),

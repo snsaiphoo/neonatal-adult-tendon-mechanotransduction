@@ -182,9 +182,14 @@ for (gene_set in geneset_names) {
       color = "black",
       size = 3
     ) +
-    scale_fill_gradient(
-      low = "white",
-      high = "red"
+    scale_fill_gradientn(
+      colors = c(
+        "#4575B4",  # blue
+        "#ABD9E9",  # light blue
+        "#FFFFBF",  # pale yellow
+        "#FDAE61",  # orange
+        "#D73027"   # red
+      )
     ) +
     labs(
       title = gene_set_titles[gene_set],
@@ -318,9 +323,14 @@ for (gene_set in geneset_names) {
       color = "black",
       size = 3
     ) +
-    scale_fill_gradient(
-      low = "white",
-      high = "red"
+   scale_fill_gradientn(
+      colors = c(
+        "#4575B4",  # blue
+        "#ABD9E9",  # light blue
+        "#FFFFBF",  # pale yellow
+        "#FDAE61",  # orange
+        "#D73027"   # red
+      )
     ) +
     labs(
       title = gene_set,
