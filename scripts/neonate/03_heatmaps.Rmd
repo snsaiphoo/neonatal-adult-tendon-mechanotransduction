@@ -1,0 +1,366 @@
+---
+title: "03_heatmaps_neonate"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+
+data_dir <- "../../data/neonate"
+fig_dir <- "../../results/neonate"
+
+```
+
+```{r}
+neonate <- readRDS(file.path(data_dir, "neonate_annotated.rds"))
+gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
+```
+
+```{r}
+set.seed(123)
+neonate <- AddModuleScore_UCell(
+  neonate,
+  features = gene_sets
+)
+```
+
+```{r}
+geneset_names <- grep("_UCell", colnames(neonate@meta.data), value = TRUE)
+geneset_names
+```
+```{r}
+geneset_info <- neonate@meta.data %>% 
+  select(
+    cell_type,
+    condition,
+    all_of(geneset_names)
+  ) %>%
+  pivot_longer(
+    cols = all_of(geneset_names),
+    names_to = "gene_set",
+    values_to = "score"
+  )
+
+head(geneset_info)
+```
+
+```{r}
+# calculate the mean UCell score
+avg_scores <- geneset_info %>% 
+  group_by(cell_type, condition, gene_set) %>% 
+  summarise(mean_score = mean(score, na.rm = TRUE)
+            )
+  
+head(avg_scores)
+
+table(avg_scores$condition, avg_scores$cell_type)
+```
+```{r}
+# count cells by cell type and condition
+celltype_condition <- neonate@meta.data %>% 
+  count(condition, cell_type, name = "n_cells")
+
+# condition totals 
+condition_totals <- neonate@meta.data %>% 
+  count(condition, name = "total_cells")
+
+head(condition_totals)
+
+```
+
+```{r}
+# Calculate percentage of each condition 
+celltype_condition_percent <- celltype_condition %>% 
+  left_join(
+    condition_totals,
+    by = "condition"
+  ) %>% 
+  mutate(
+    percent = n_cells/total_cells * 100
+  )
+
+head(celltype_condition_percent)
+```
+
+```{r}
+mechano <- avg_scores %>% 
+  left_join(
+    celltype_condition_percent,
+    by = c("condition", "cell_type")
+  )
+
+head(mechano)
+```
+
+```{r}
+
+celltype_order <- c(
+  "Tendon Progenitor",
+  "Developmental Mesenchymal Progenitor",
+  "Mesenchymal Progenitor",
+  "Fibroblast",
+  "Stromal Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte",
+  "Proliferating",
+  "Pericyte",
+  "Endothelial",
+  "Lymphatic Endothelial",
+  "Smooth Muscle",
+  "Skeletal Muscle",
+  "Glial / Schwann-like",
+  "Schwann Cell",
+  "Proliferating Glial",
+  "Macrophage",
+  "Myeloid",
+  "Mast Cell",
+  "Lymphoid",
+  "Immune"
+)
+
+mechano <- mechano %>%
+  mutate(
+    cell_type = factor(
+      cell_type,
+      levels = rev(celltype_order)
+    ),
+    condition = factor(
+      condition,
+      levels = c("Control", "Injured")
+    )
+  )
+
+gene_set_titles <- c(
+  "YAP_TEAD_UCell" =
+    "YAP–TEAD Activity",
+  "Integrin_FAK_UCell" =
+    "Integrin–FAK Activity",
+  "RhoA_ROCK_UCell" =
+    "RhoA–ROCK Activity",
+  "Myofibroblast_UCell" =
+    "Myofibroblast Program",
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION_UCell" =
+    "ECM Organization",
+  "GOBP_FIBROBLAST_ACTIVATION_UCell" =
+    "Fibroblast Activation",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION_UCell" =
+    "Epithelial–Mesenchymal Transition",
+  "HALLMARK_INFLAMMATORY_RESPONSE_UCell" =
+    "Inflammatory Response",
+  "HALLMARK_TGF_BETA_SIGNALING_UCell" =
+    "TGF-β Signaling",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell" =
+    "TGF-β Receptor → SMAD Signaling"
+)
+
+```
+
+```{r}
+for (gene_set in geneset_names) {
+  
+  plot_data <- mechano %>%
+    filter(gene_set == !!gene_set)
+  
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = condition,
+      y = cell_type,
+      fill = mean_score
+    )
+  ) +
+    geom_tile() +
+    geom_text(
+      aes(
+        label = paste0(round(percent, 1), "%")
+      ),
+      color = "black",
+      size = 3
+    ) +
+    scale_fill_gradient(
+      low = "white",
+      high = "red") +
+    labs(
+      title = gene_set_titles[gene_set],
+      x = "Condition",
+      y = "Cell type",
+      fill = "Mean UCell score"
+    ) +
+    theme_minimal() +
+    theme(
+      panel.grid = element_blank(),
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold"
+      )
+    )
+  
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0(gene_set, "_neonate_heatmap.png")
+    ),
+    plot = p,
+    width = 8,
+    height = 7,
+    dpi = 300
+  )
+}
+```
+
+
+```{r}
+mesenchymal_types <- c(
+  "Tendon Progenitor",
+  "Fibroblast",
+  "Tenocyte",
+  "Developmental Mesenchymal Progenitor",
+  "Mesenchymal Progenitor",
+  "Proliferating Glial"
+)
+
+mesenchymal_meta <- neonate@meta.data %>%
+  filter(cell_type %in% mesenchymal_types)
+
+table(mesenchymal_meta$condition, mesenchymal_meta$cell_type)
+```
+```{r}
+mesenchymal_geneset_info <- mesenchymal_meta %>%
+  select(
+    cell_type,
+    condition,
+    all_of(geneset_names)
+  ) %>%
+  pivot_longer(
+    cols = all_of(geneset_names),
+    names_to = "gene_set",
+    values_to = "score"
+  )
+```
+
+```{r}
+mesenchymal_avg_scores <- mesenchymal_geneset_info %>%
+  group_by(cell_type, condition, gene_set) %>%
+  summarise(
+    mean_score = mean(score, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+```{r}
+mesenchymal_celltype_condition <- mesenchymal_meta %>%
+  count(condition, cell_type, name = "n_cells")
+
+mesenchymal_condition_totals <- mesenchymal_meta %>%
+  count(condition, name = "total_cells")
+```
+
+```{r}
+mesenchymal_celltype_percent <- mesenchymal_celltype_condition %>%
+  left_join(
+    mesenchymal_condition_totals,
+    by = "condition"
+  ) %>%
+  mutate(
+    percent = n_cells / total_cells * 100
+  )
+```
+
+```{r}
+mesenchymal_mechano <- mesenchymal_avg_scores %>%
+  left_join(
+    mesenchymal_celltype_percent,
+    by = c("condition", "cell_type")
+  )
+```
+
+```{r}
+mesenchymal_mechano <- mesenchymal_mechano %>%
+  mutate(
+    cell_type = factor(
+      cell_type,
+      levels = rev(mesenchymal_types)
+    ),
+    condition = factor(
+      condition,
+      levels = c("Control", "Injured")
+    )
+  )
+```
+
+```{r}
+for (gene_set in geneset_names) {
+  
+  plot_data <- mesenchymal_mechano %>%
+    filter(gene_set == !!gene_set)
+  
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = condition,
+      y = cell_type,
+      fill = mean_score
+    )
+  ) +
+    geom_tile() +
+    geom_text(
+      aes(
+        label = paste0(round(percent, 1), "%")
+      ),
+      color = "black",
+      size = 3
+    ) +
+    scale_fill_gradient(
+      low = "white",
+      high = "red"
+    ) +
+    labs(
+      title = gene_set,
+      x = "Condition",
+      y = "Cell type",
+      fill = "Mean UCell score"
+    ) +
+    theme_minimal() +
+    theme(
+      panel.grid = element_blank(),
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold"
+      )
+    )
+  
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0(gene_set, "_mesenchymal_neonate_heatmap.png")
+    ),
+    plot = p,
+    width = 8,
+    height = 5,
+    dpi = 300
+  )
+}
+```
+
+```{r}
+saveRDS(neonate, file.path(data_dir, "neoate_annotated_scored.rds"))
+```
+
+
+
+
+
+
+
+
+
+
