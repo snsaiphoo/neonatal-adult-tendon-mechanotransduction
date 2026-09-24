@@ -1,6 +1,6 @@
 # folders
 /data
-
+*.loom
 
 *.Rproj.user
 *.Rproj

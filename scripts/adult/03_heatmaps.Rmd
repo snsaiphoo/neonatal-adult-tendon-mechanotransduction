@@ -227,8 +227,7 @@ mesenchymal_types <- c(
   "Fibroblast progenitor",
   "Activated fibroblast",
   "Tenocyte",
-  "Chondrogenic tenocyte",
-  "Proliferating"
+  "Chondrogenic tenocyte"
 )
 
 mesenchymal_meta <- adult@meta.data %>%
@@ -361,7 +360,7 @@ for (gene_set in geneset_names) {
 ```
 
 ```{r}
-saveRDS(adult, file.path(data_dir, "adult_annotated_scored.rds"))
+#saveRDS(adult, file.path(data_dir, "adult_annotated_scored.rds"))
 ```
 
 

@@ -229,8 +229,7 @@ mesenchymal_types <- c(
   "Fibroblast",
   "Tenocyte",
   "Developmental Mesenchymal Progenitor",
-  "Mesenchymal Progenitor",
-  "Proliferating Glial"
+  "Mesenchymal Progenitor"
 )
 
 mesenchymal_meta <- neonate@meta.data %>%
