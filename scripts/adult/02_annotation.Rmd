@@ -173,13 +173,13 @@ markers_mesenchymal %>%
 ```{r}
 # Assign cluster annotations
 annotation_map <- c(
-  "0"  = "Chondrogenic tenocyte",
+  "0"  = "Tenocyte",
   "1"  = "Activated fibroblast",
   "2"  = "Macrophage",
-  "3"  = "Stromal progenitor",
-  "4"  = "Endothelial",
-  "5"  = "Fibroblast progenitor",
-  "6"  = "Tenocyte",
+  "3"  = "Cd34+ fibroblast",
+  "4"  = "Arterial endothelial",
+  "5"  = "Cd34+ Pi16+ fibroblast",
+  "6"  = "Progenitor Tenocyte",
   "7"  = "Proliferating",
   "8"  = "Smooth muscle",
   "9"  = "Dendritic cell",
@@ -188,13 +188,36 @@ annotation_map <- c(
   "12" = "Lymphatic endothelial",
   "13" = "Neutrophil",
   "14" = "T cell",
-  "15" = "Glia",
+  "15" = "Schwann",
   "16" = "Endothelial",
   "17" = "Endothelial",
   "18" = "B cell",
   "19" = "Lymphatic endothelial",
   "20" = "Skeletal muscle"
 )
+# annotation_map <- c(
+#   "0"  = "Chondrogenic tenocyte", #tenocyte
+#   "1"  = "Activated fibroblast",
+#   "2"  = "Macrophage",
+#   "3"  = "Stromal progenitor",
+#   "4"  = "Endothelial", #arterial
+#   "5"  = "Fibroblast progenitor",
+#   "6"  = "Tenocyte", # progenitor tenocyte
+#   "7"  = "Proliferating",
+#   "8"  = "Smooth muscle",
+#   "9"  = "Dendritic cell",
+#   "10" = "Endothelial", #Sinusodial
+#   "11" = "Pericyte",
+#   "12" = "Lymphatic endothelial",
+#   "13" = "Neutrophil",
+#   "14" = "T cell",
+#   "15" = "Glia", # Schwann
+#   "16" = "Endothelial",
+#   "17" = "Endothelial", # activated fibroblast
+#   "18" = "B cell",
+#   "19" = "Lymphatic endothelial",
+#   "20" = "Skeletal muscle"
+# )
 
 # Add annotations to metadata
 Idents(adult) <- "RNA_snn_res.0.4"
@@ -216,10 +239,10 @@ adult$cell_type <- cell_annotations
 ```{r}
 mesenchymal_types <- c(
   "Activated fibroblast",
-  "Fibroblast progenitor",
-  "Stromal progenitor",
-  "Tenocyte",
-  "Chondrogenic tenocyte"
+  "Cd34+ Pi16+ fibroblast",
+  "Cd34+ fibroblast",
+  "Progenitor Tenocyte",
+  "Tenocyte"
 )
 
 mesenchymal_obj <- subset(adult, subset = cell_type %in% mesenchymal_types)

@@ -104,18 +104,18 @@ head(mechano)
 ```{r}
 
 celltype_order <- c(
-  "Stromal progenitor",
-  "Fibroblast progenitor",
+  "Cd34+ fibroblast",
+  "Cd34+ Pi16+ fibroblast",
   "Activated fibroblast",
+  "Progenitor Tenocyte",
   "Tenocyte",
-  "Chondrogenic tenocyte",
   "Proliferating",
   "Pericyte",
   "Endothelial",
   "Lymphatic endothelial",
   "Smooth muscle",
   "Skeletal muscle",
-  "Glia",
+  "Schwann",
   "Macrophage",
   "Neutrophil",
   "Dendritic cell",
@@ -223,11 +223,11 @@ Mesenchymal Subset
 
 ```{r}
 mesenchymal_types <- c(
-  "Stromal progenitor",
-  "Fibroblast progenitor",
+  "Cd34+ fibroblast",
+  "Cd34+ Pi16+ fibroblast",
   "Activated fibroblast",
-  "Tenocyte",
-  "Chondrogenic tenocyte"
+  "Progenitor Tenocyte",
+  "Tenocyte"
 )
 
 mesenchymal_meta <- adult@meta.data %>%
@@ -360,7 +360,7 @@ for (gene_set in geneset_names) {
 ```
 
 ```{r}
-#saveRDS(adult, file.path(data_dir, "adult_annotated_scored.rds"))
+saveRDS(adult, file.path(data_dir, "adult_annotated_scored.rds"))
 ```
 
 
