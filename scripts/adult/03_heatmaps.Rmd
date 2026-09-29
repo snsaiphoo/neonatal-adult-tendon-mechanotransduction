@@ -116,7 +116,7 @@ celltype_order <- c(
   "Smooth muscle",
   "Skeletal muscle",
   "Schwann",
-  "Macrophage",
+  "Mature myeloid",
   "Neutrophil",
   "Dendritic cell",
   "T cell",
@@ -363,6 +363,22 @@ for (gene_set in geneset_names) {
 saveRDS(adult, file.path(data_dir, "adult_annotated_scored.rds"))
 ```
 
+```{r}
+p_qc <- VlnPlot(
+  adult,
+  features = c("nFeature_RNA", "nCount_RNA", "percent.mt"),
+  ncol = 3,
+  pt.size = 0
+)
+
+ggsave(
+  file.path(fig_dir, "adult_QC_violin_plots.png"),
+  p_qc,
+  width = 15,
+  height = 5,
+  dpi = 300
+)
+```
 
 
 
