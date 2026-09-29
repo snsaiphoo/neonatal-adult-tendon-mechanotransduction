@@ -1,0 +1,238 @@
+---
+title: "04_geneset"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+
+data_dir <- "../../data/neonate"
+fig_dir <- "../../results/neonate"
+```
+```{r}
+gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
+neonate <- readRDS(file.path(data_dir, "neonate_annotated_scored.rds"))
+```
+
+```{r}
+tgfb_genes <- c(
+  "Tgfb1", "Tgfb2", "Tgfb3",
+  "Tgfbr1", "Tgfbr2", "Tgfbr3",
+  "Smad2", "Smad3", "Smad4",
+  "Smad6", "Smad7"
+)
+
+mesenchymal_types <- c(
+  "Tendon Progenitor",
+  "Developmental Mesenchymal Progenitor",
+  "Mesenchymal Progenitor",
+  "Tenocyte",
+  "Fibroblast",
+  "Stromal Fibroblast",
+  "Fibrochondrocyte"
+)
+
+neonate_mes <- subset(
+  neonate,
+  subset = cell_type %in% mesenchymal_types
+)
+```
+
+```{r}
+tgfb_avg <- AverageExpression(
+  neonate_mes,
+  features = tgfb_genes,
+  group.by = c("celltype", "condition"),
+  assays = "RNA",
+  slot = "data"
+)
+
+tgfb_avg$RNA
+```
+```{r}
+tgfb_genes <- c(
+  "Tgfb1", "Tgfb2", "Tgfb3",
+  "Tgfbr1", "Tgfbr2", "Tgfbr3",
+  "Smad2", "Smad3", "Smad4",
+  "Smad6", "Smad7"
+)
+
+tgfb_by_celltype <- AverageExpression(
+  neonate_mes,
+  features = tgfb_genes,
+  group.by = c("cell_type", "condition"),
+  assays = "RNA",
+  slot = "data"
+)
+
+tgfb_by_celltype$RNA
+```
+```{r}
+tgfb_core <- c(
+  "Tgfb1",
+  "Tgfb2",
+  "Tgfb3",
+  "Tgfbr1",
+  "Tgfbr2",
+  "Tgfbr3",
+  "Smad2",
+  "Smad3",
+  "Smad4"
+)
+
+tgfb_inhibitory <- c(
+  "Smad6",
+  "Smad7"
+)
+
+tgfb_sets <- list(
+  TGFb_Core = tgfb_core,
+  TGFb_Inhibitory = tgfb_inhibitory
+)
+
+tgfb_core[tgfb_core %in% rownames(neonate)]
+tgfb_inhibitory[tgfb_inhibitory %in% rownames(neonate)]
+
+```
+```{r}
+library(UCell)
+# ================================
+# Calculate UCell scores
+# ================================
+
+neonate <- AddModuleScore_UCell(
+  neonate,
+  features = tgfb_sets
+)
+```
+
+```{r}
+FeaturePlot(
+  neonate,
+  features = "TGFb_Core_UCell"
+)
+
+FeaturePlot(
+  neonate,
+  features = "TGFb_Inhibitory_UCell"
+)
+
+FeaturePlot(
+  neonate,
+  features = "TGFb_Core_UCell",
+  split.by = "condition"
+)
+```
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+tgfb_heatmap_data <- neonate@meta.data %>%
+  group_by(cell_type, condition) %>%
+  summarise(
+    TGFb_Core = mean(TGFb_Core_UCell, na.rm = TRUE),
+    TGFb_Inhibitory = mean(TGFb_Inhibitory_UCell, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+```{r}
+tgfb_heatmap_long <- tgfb_heatmap_data %>%
+  pivot_longer(
+    cols = c(TGFb_Core, TGFb_Inhibitory),
+    names_to = "Gene_Set",
+    values_to = "Score"
+  )
+```
+
+```{r}
+ggplot(
+  tgfb_heatmap_long,
+  aes(x = condition, y = cell_type, fill = Score)
+) +
+  geom_tile(color = "white") +
+  facet_wrap(~ Gene_Set) +
+  scale_fill_viridis_c() +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.title = element_blank(),
+    strip.text = element_text(face = "bold")
+  ) +
+  labs(
+    title = "Custom TGF-β Signaling Scores",
+    fill = "UCell Score"
+  )
+```
+```{r}
+# Mesenchymal populations
+mesenchymal_types <- c(
+  "Tendon Progenitor",
+  "Developmental Mesenchymal Progenitor",
+  "Mesenchymal Progenitor",
+  "Tenocyte",
+  "Fibroblast",
+  "Stromal Fibroblast",
+  "Fibrochondrocyte"
+)
+
+# Subset
+neonate_mes <- subset(
+  neonate,
+  subset = cell_type %in% mesenchymal_types
+)
+
+# Average custom TGF-beta core score
+tgfb_core_avg <- neonate_mes@meta.data %>%
+  group_by(cell_type, condition) %>%
+  summarise(
+    Score = mean(TGFb_Core_UCell, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Set biological cell-type order
+tgfb_core_avg$cell_type <- factor(
+  tgfb_core_avg$cell_type,
+  levels = rev(mesenchymal_types)
+)
+
+# Heatmap
+ggplot(
+  tgfb_core_avg,
+  aes(x = condition, y = cell_type, fill = Score)
+) +
+  geom_tile(color = "white", linewidth = 0.5) +
+  scale_fill_viridis_c() +
+  labs(
+    title = "Core TGF-β Signaling",
+    x = NULL,
+    y = NULL,
+    fill = "UCell Score"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(face = "bold"),
+    axis.text.y = element_text(face = "bold"),
+    plot.title = element_text(face = "bold", hjust = 0.5)
+  )
+```
+Although the MSigDB Reactome TGF-β receptor/SMAD score was reduced following neonatal injury, examination of the core TGF-β signaling machinery revealed that this reduction was not uniform across pathway components. A custom score comprising TGF-β ligands, receptors, and canonical SMADs was maintained or increased in most mesenchymal populations
+
+HALLMARK_TGF_BETA_SIGNALING
+
+Represents the broader transcriptional response to TGF-β1 stimulation, including genes involved in TGF-β-responsive cellular processes and downstream regulatory responses. It therefore reflects a TGF-β-associated transcriptional state, rather than directly measuring receptor or SMAD activation.
+
+REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS
+
+Represents the canonical TGF-β receptor → SMAD signaling pathway, including TGF-β ligands, receptors, SMAD2/3/4, and proteins involved in ligand activation and receptor signaling. It is therefore more focused on the molecular machinery involved in transmitting TGF-β signals through the receptor–SMAD axis.

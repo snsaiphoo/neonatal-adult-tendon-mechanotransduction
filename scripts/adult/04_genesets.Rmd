@@ -1,0 +1,182 @@
+---
+title: "04_genesets"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+
+data_dir <- "../../data/adult"
+fig_dir <- "../../results/adult"
+```
+
+
+```{r}
+gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
+adult <- readRDS(file.path(data_dir, "adult_annotated_scored.rds"))
+```
+
+```{r}
+tgfb_core <- c(
+  "Tgfb1",
+  "Tgfb2",
+  "Tgfb3",
+  "Tgfbr1",
+  "Tgfbr2",
+  "Tgfbr3",
+  "Smad2",
+  "Smad3",
+  "Smad4"
+)
+
+tgfb_inhibitory <- c(
+  "Smad6",
+  "Smad7"
+)
+
+tgfb_sets <- list(
+  TGFb_Core = tgfb_core,
+  TGFb_Inhibitory = tgfb_inhibitory
+)
+
+tgfb_core[tgfb_core %in% rownames(adult)]
+tgfb_inhibitory[tgfb_inhibitory %in% rownames(adult)]
+```
+
+```{r}
+library(UCell)
+# ================================
+# Calculate UCell scores
+# ================================
+
+adult <- AddModuleScore_UCell(
+  adult,
+  features = tgfb_sets )
+```
+
+```{r}
+FeaturePlot(
+  adult,
+  features = "TGFb_Core_UCell"
+)
+
+FeaturePlot(
+  adult,
+  features = "TGFb_Inhibitory_UCell"
+)
+
+FeaturePlot(
+  adult,
+  features = "TGFb_Core_UCell",
+  split.by = "condition"
+)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+tgfb_heatmap_data <- adult@meta.data %>%
+  group_by(cell_type, condition) %>%
+  summarise(
+    TGFb_Core = mean(TGFb_Core_UCell, na.rm = TRUE),
+    TGFb_Inhibitory = mean(TGFb_Inhibitory_UCell, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+```{r}
+tgfb_heatmap_long <- tgfb_heatmap_data %>%
+  pivot_longer(
+    cols = c(TGFb_Core, TGFb_Inhibitory),
+    names_to = "Gene_Set",
+    values_to = "Score"
+  )
+```
+
+```{r}
+ggplot(
+  tgfb_heatmap_long,
+  aes(x = condition, y = cell_type, fill = Score)
+) +
+  geom_tile(color = "white") +
+  facet_wrap(~ Gene_Set) +
+  scale_fill_viridis_c() +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.title = element_blank(),
+    strip.text = element_text(face = "bold")
+  ) +
+  labs(
+    title = "Custom TGF-β Signaling Scores",
+    fill = "UCell Score"
+  )
+```
+```{r}
+# Mesenchymal populations
+mesenchymal_types <- c(
+  "Progenitor Tenocyte",
+  "Tenocyte",
+  "Activated fibroblast",
+  "Cd34+ fibroblast",
+  "Cd34+ Pi16+ fibroblast",
+  "Proliferating"
+)
+
+# Subset
+adult_mes <- subset(
+  adult,
+  subset = cell_type %in% mesenchymal_types
+)
+
+# Average custom TGF-beta core score
+tgfb_core_avg <- adult_mes@meta.data %>%
+  group_by(cell_type, condition) %>%
+  summarise(
+    Score = mean(TGFb_Core_UCell, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Set biological cell-type order
+tgfb_core_avg$cell_type <- factor(
+  tgfb_core_avg$cell_type,
+  levels = rev(mesenchymal_types)
+)
+
+# Heatmap
+ggplot(
+  tgfb_core_avg,
+  aes(x = condition, y = cell_type, fill = Score)
+) +
+  geom_tile(color = "white", linewidth = 0.5) +
+  scale_fill_viridis_c() +
+  labs(
+    title = "Core TGF-β Signaling",
+    x = NULL,
+    y = NULL,
+    fill = "UCell Score"
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(face = "bold"),
+    axis.text.y = element_text(face = "bold"),
+    plot.title = element_text(face = "bold", hjust = 0.5)
+  )
+```
+Although the broader MSigDB TGF-β pathway scores decreased following neonatal injury, the core TGF-β ligand–receptor–SMAD machinery was maintained or increased in several progenitor and fibroblast populations. This suggests that the decrease in pathway-level scores does not reflect a uniform reduction in TGF-β signaling components.
+
+In adult injury, the increase in core TGF-β machinery was most pronounced in activated fibroblasts, whereas in neonatal injury it was more prominent across progenitor and mesenchymal populations.
+
+The neonatal injury response retains or increases core canonical TGF-β signaling machinery within several tendon and mesenchymal progenitor populations, consistent with evidence that canonical TGF-β signaling is required for neonatal tendon regeneration. The cellular distribution and individual TGF-β isoforms may be more informative than a single overall pathway score, particularly given the distinct roles of TGF-β1/2 versus TGF-β3 in regenerative versus fibrotic repair
