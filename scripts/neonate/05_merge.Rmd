@@ -1,0 +1,369 @@
+---
+title: "05_merge"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+
+neo_data <- "../../data/neonate"
+neo_figs <- "../../results/neonate"
+
+adult_data <- "../../data/adult"
+adult_figs <- "../../results/adult"
+
+neonate <- readRDS(file.path(neo_data, "neonate_annotated_fullscored.rds"))
+adult <- readRDS(file.path(adult_data, "adult_annotated_fullscored.rds"))
+
+```
+
+```{r}
+# ------------------------------------------------------------
+# 1. Add dataset labels
+# ------------------------------------------------------------
+
+neonate$dataset <- "Neonate"
+adult$dataset <- "Adult"
+
+
+# ------------------------------------------------------------
+# 2. Clean factor levels
+# ------------------------------------------------------------
+
+# neonate$cell_type <- droplevels(neonate$cell_type)
+# adult$cell_type <- droplevels(adult$cell_type)
+
+
+# ------------------------------------------------------------
+# 3. Check cell numbers before combining
+# ------------------------------------------------------------
+
+cat("\nNeonate cells:", ncol(neonate), "\n")
+cat("Adult cells:", ncol(adult), "\n")
+
+
+# ------------------------------------------------------------
+# 4. Combine objects
+# ------------------------------------------------------------
+
+combined <- merge(
+  x = neonate,
+  y = adult
+)
+
+cat(
+  "\nTotal combined cells:",
+  ncol(combined),
+  "\n"
+)
+
+print(
+  table(combined$dataset)
+)
+```
+```{r}
+# ============================================================
+# Combined preprocessing
+# ============================================================
+
+DefaultAssay(combined) <- "RNA"
+
+
+# Normalize
+combined <- NormalizeData(
+  combined
+)
+
+
+# Find variable features
+combined <- FindVariableFeatures(
+  combined,
+  selection.method = "vst",
+  nfeatures = 3000
+)
+
+
+# Scale
+combined <- ScaleData(
+  combined
+)
+
+
+# PCA
+combined <- RunPCA(
+  combined,
+  npcs = 30,
+  verbose = TRUE
+)
+
+
+# UMAP
+combined <- RunUMAP(
+  combined,
+  dims = 1:30,
+  verbose = TRUE
+)
+```
+```{r}
+DimPlot(
+  combined,
+  reduction = "umap",
+  group.by = "dataset",
+  cols = c(
+    "Neonate" = "grey80",
+    "Adult" = "black"
+  ),
+  raster = TRUE
+) +
+  theme_classic() +
+  ggtitle("Combined Neonate and Adult UMAP")
+```
+```{r}
+# ============================================================
+# Create plotting label
+# ============================================================
+
+combined$plot_label <- ifelse(
+  combined$dataset == "Neonate",
+  "Neonate",
+  as.character(combined$cell_type)
+)
+
+table(combined$plot_label)
+
+# ============================================================
+# Adult annotation colours
+# ============================================================
+
+adult_colors <- c(
+
+  # Fibroblast / tenocyte
+  "Activated Fibroblast"        = "#E76F51",
+  "Inflammatory Fibroblast"     = "#F4A261",
+  "Proliferating Fibroblast"    = "#E9C46A",
+  "Fibroblast Progenitor"       = "#F6BD60",
+  "Tenocyte Progenitor"         = "#C77CFF",
+  "Tenocyte"                    = "#7B61FF",
+
+  # Endothelial
+  "Endothelial Cell"                   = "#4C78A8",
+  "Angiogenic Endothelial Cell"        = "#5DA5DA",
+  "Lymphatic Endothelial Cell"         = "#72B7B2",
+  "Arterial Endothelial Cell"          = "#2A9D8F",
+  "Inflammatory Endothelial Cell"      = "#00A6A6",
+  "Cycling Lymphatic Endothelial Cell" = "#008C95",
+
+  # Vascular / mural
+  "Pericyte"              = "#54A24B",
+  "Smooth Muscle Cell"    = "#2E7D32",
+
+  # Myeloid
+  "Mature Myeloid"        = "#8C6BB1",
+  "Dendritic Cell"        = "#9C89B8",
+  "Neutrophil"            = "#B07AA1",
+
+  # Lymphoid
+  "T Cell"                = "#D45087",
+  "B Cell"                = "#C44E52",
+
+  # Neural / muscle
+  "Schwann Cell"          = "#F28E2B",
+  "Skeletal Muscle Cell"  = "#59A14F"
+)
+
+
+plot_colors <- c(
+  "Neonate" = "grey80",
+  adult_colors
+)
+```
+
+```{r}
+# ============================================================
+# Combined UMAP
+# Neonate = grey
+# Adult = coloured by annotation
+# ============================================================
+
+p <- DimPlot(
+  combined,
+  reduction = "umap",
+  group.by = "plot_label",
+  cols = plot_colors,
+  raster = TRUE
+) +
+  labs(
+    title = "Adult Cell-Type Annotations in the Context of Neonate Cells",
+    color = "Cell type"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    ),
+    legend.title = element_text(
+      face = "bold"
+    ),
+    legend.text = element_text(
+      size = 8
+    )
+  )
+
+p
+```
+```{r}
+ggsave(
+  file.path(adult_figs, "adult_neonate_combined_umap.png"),
+  plot = p,
+  width = 10,
+  height = 7,
+  dpi = 300
+)
+```
+
+```{r}
+# ============================================================
+# Adult annotations overlaid on neonate UMAP
+# ============================================================
+
+# Get UMAP coordinates
+umap_df <- as.data.frame(
+  Embeddings(
+    combined,
+    reduction = "umap"
+  )
+)
+
+umap_df$cell <- rownames(umap_df)
+
+# Add metadata
+umap_df <- umap_df %>%
+  left_join(
+    combined@meta.data %>%
+      rownames_to_column("cell") %>%
+      select(cell, dataset, cell_type),
+    by = "cell"
+  )
+
+
+# ------------------------------------------------------------
+# Separate neonate and adult
+# ------------------------------------------------------------
+
+neonate_df <- umap_df %>%
+  filter(dataset == "Neonate")
+
+adult_df <- umap_df %>%
+  filter(dataset == "Adult")
+
+
+# ------------------------------------------------------------
+# Calculate centre of each adult cell type
+# ------------------------------------------------------------
+
+adult_labels <- adult_df %>%
+  group_by(cell_type) %>%
+  summarise(
+    umap_1 = median(umap_1),
+    umap_2 = median(umap_2),
+    .groups = "drop"
+  )
+
+
+# ------------------------------------------------------------
+# Plot
+# ------------------------------------------------------------
+
+p <- ggplot() +
+
+  # Neonate cells
+  geom_point(
+    data = neonate_df,
+    aes(
+      x = umap_1,
+      y = umap_2
+    ),
+    color = "grey80",
+    size = 0.3,
+    alpha = 0.5
+  ) +
+
+  # Adult cells
+  geom_point(
+    data = adult_df,
+    aes(
+      x = umap_1,
+      y = umap_2,
+      color = cell_type
+    ),
+    size = 0.7,
+    alpha = 0.9
+  ) +
+
+  scale_color_manual(
+    values = adult_colors
+  ) +
+
+  labs(
+  title = "Adult Cell-Type Annotations in the Context of Neonate Cells",
+  color = "Adult cell type"
+) +
+
+theme_classic() +
+
+theme(
+  plot.title = element_text(
+    hjust = 0.5,
+    face = "bold"
+  ),
+
+  legend.title = element_text(
+    size = 10,
+    face = "bold"
+  ),
+
+  legend.text = element_text(
+    size = 7
+  ),
+
+  legend.key.size = unit(
+    0.4,
+    "cm"
+  ),
+
+  legend.spacing.y = unit(
+    0.05,
+    "cm"
+  )
+) +
+
+guides(
+  color = guide_legend(
+    override.aes = list(
+      size = 2
+    )
+  )
+)
+
+p
+```
+```{r}
+saveRDS(
+  combined,
+  file = file.path(
+    neo_data,
+    "combined_neonate_adult_full.rds"
+  )
+)
+```
+

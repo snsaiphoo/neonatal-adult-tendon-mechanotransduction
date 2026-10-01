@@ -105,33 +105,56 @@ tgfb_heatmap_long <- tgfb_heatmap_data %>%
 ```
 
 ```{r}
-ggplot(
+p <- ggplot(
   tgfb_heatmap_long,
   aes(x = condition, y = cell_type, fill = Score)
 ) +
   geom_tile(color = "white") +
   facet_wrap(~ Gene_Set) +
-  scale_fill_viridis_c() +
+   scale_fill_gradientn(
+      colors = c(
+        "#4575B4",  # blue
+        "#ABD9E9",  # light blue
+        "#FFFFBF",  # pale yellow
+        "#FDAE61",  # orange
+        "#D73027"   # red
+      )
+    ) +
   theme_minimal() +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1),
     axis.title = element_blank(),
-    strip.text = element_text(face = "bold")
+    strip.text = element_text(face = "bold"),
+    plot.title = element_text(
+        hjust = 0.5,
+        face = "bold"
+      )
   ) +
   labs(
     title = "Custom TGF-β Signaling Scores",
     fill = "UCell Score"
   )
+
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0("custom_tgfb_scores_heatmap.png")
+    ),
+    plot = p,
+    width = 8,
+    height = 5,
+    dpi = 300
+  )
 ```
+
 ```{r}
 # Mesenchymal populations
 mesenchymal_types <- c(
-  "Progenitor Tenocyte",
-  "Tenocyte",
-  "Activated fibroblast",
-  "Cd34+ fibroblast",
-  "Cd34+ Pi16+ fibroblast",
-  "Proliferating"
+  "Activated Fibroblast",
+  "Inflammatory Fibroblast",
+  "Fibroblast Progenitor",
+  "Tenocyte Progenitor",
+  "Tenocyte"
 )
 
 # Subset
@@ -155,24 +178,67 @@ tgfb_core_avg$cell_type <- factor(
 )
 
 # Heatmap
-ggplot(
+p <- ggplot(
   tgfb_core_avg,
-  aes(x = condition, y = cell_type, fill = Score)
+  aes(
+    x = condition,
+    y = cell_type,
+    fill = Score
+  )
 ) +
-  geom_tile(color = "white", linewidth = 0.5) +
-  scale_fill_viridis_c() +
+  geom_tile(
+    color = "white",
+    linewidth = 0.5
+  ) +
   labs(
     title = "Core TGF-β Signaling",
     x = NULL,
     y = NULL,
     fill = "UCell Score"
   ) +
+  scale_fill_gradientn(
+    colors = c(
+      "#4575B4",
+      "#ABD9E9",
+      "#FFFFBF",
+      "#FDAE61",
+      "#D73027"
+    )
+  ) +
   theme_minimal() +
   theme(
     panel.grid = element_blank(),
-    axis.text.x = element_text(face = "bold"),
-    axis.text.y = element_text(face = "bold"),
-    plot.title = element_text(face = "bold", hjust = 0.5)
+    panel.background = element_rect(fill = "white", color = NA),
+  plot.background = element_rect(fill = "white", color = NA),
+
+    axis.line = element_blank(),
+    axis.ticks = element_blank(),
+
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      color = "black"
+    ),
+
+    axis.text.y = element_text(
+      color = "black"
+    ),
+
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    )
+  )
+
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0("mesenchymal_tgfb_scores_heatmap.png")
+    ),
+    plot = p,
+    width = 8,
+    height = 5,
+    dpi = 300
   )
 ```
 Although the broader MSigDB TGF-β pathway scores decreased following neonatal injury, the core TGF-β ligand–receptor–SMAD machinery was maintained or increased in several progenitor and fibroblast populations. This suggests that the decrease in pathway-level scores does not reflect a uniform reduction in TGF-β signaling components.
@@ -180,3 +246,223 @@ Although the broader MSigDB TGF-β pathway scores decreased following neonatal i
 In adult injury, the increase in core TGF-β machinery was most pronounced in activated fibroblasts, whereas in neonatal injury it was more prominent across progenitor and mesenchymal populations.
 
 The neonatal injury response retains or increases core canonical TGF-β signaling machinery within several tendon and mesenchymal progenitor populations, consistent with evidence that canonical TGF-β signaling is required for neonatal tendon regeneration. The cellular distribution and individual TGF-β isoforms may be more informative than a single overall pathway score, particularly given the distinct roles of TGF-β1/2 versus TGF-β3 in regenerative versus fibrotic repair
+
+```{r}
+saveRDS(adult, file.path(data_dir, "adult_annotated_fullscored.rds"))
+```
+
+```{r}
+# Frequency tables 
+library(dplyr)
+library(tidyr)
+
+frequency_table <- adult@meta.data %>%
+  filter(
+    !is.na(cell_type),
+    !is.na(condition)
+  ) %>%
+  count(
+    cell_type,
+    condition,
+    name = "n_cells"
+  ) %>%
+  group_by(condition) %>%
+  mutate(
+    percent = 100 * n_cells / sum(n_cells)
+  ) %>%
+  ungroup()
+
+
+```
+
+```{r}
+frequency_table_wide <- frequency_table %>%
+  pivot_wider(
+    names_from = condition,
+    values_from = c(n_cells, percent),
+    values_fill = 0
+  )
+```
+
+```{r}
+frequency_table_wide
+
+write.csv(
+  frequency_table_wide,
+  file.path(fig_dir, "adult_celltype_frequency_control_vs_injured.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+celltype_order <- c(
+  "Activated Fibroblast",
+  "Inflammatory Fibroblast",
+  "Proliferating Fibroblast",
+  "Fibroblast Progenitor",
+  "Tenocyte Progenitor",
+  "Tenocyte",
+  "Endothelial Cell",
+  "Angiogenic Endothelial Cell",
+  "Lymphatic Endothelial Cell",
+  "Arterial Endothelial Cell",
+  "Inflammatory Endothelial Cell",
+  "Cycling Lymphatic Endothelial Cell",
+  "Pericyte",
+  "Smooth Muscle Cell",
+  "Mature Myeloid",
+  "Dendritic Cell",
+  "Neutrophil",
+  "T Cell",
+  "B Cell",
+  "Schwann Cell",
+  "Skeletal Muscle Cell"
+)
+
+frequency_table$cell_type <- factor(
+  frequency_table$cell_type,
+  levels = rev(celltype_order)
+)
+
+celltype_colors <- c(
+  
+  # Fibroblast / tenocyte populations
+  "Activated Fibroblast"              = "#E76F51",
+  "Inflammatory Fibroblast"           = "#F4A261",
+  "Proliferating Fibroblast"          = "#E9C46A",
+  "Fibroblast Progenitor"             = "#F6BD60",
+  "Tenocyte Progenitor"               = "#C77CFF",
+  "Tenocyte"                          = "#7B61FF",
+  
+  # Endothelial populations
+  "Endothelial Cell"                  = "#4C78A8",
+  "Angiogenic Endothelial Cell"       = "#5DA5DA",
+  "Lymphatic Endothelial Cell"        = "#72B7B2",
+  "Arterial Endothelial Cell"         = "#2A9D8F",
+  "Inflammatory Endothelial Cell"     = "#00A6A6",
+  "Cycling Lymphatic Endothelial Cell"= "#008C95",
+  
+  # Vascular / mural
+  "Pericyte"                          = "#54A24B",
+  "Smooth Muscle Cell"                = "#2E7D32",
+  
+  # Myeloid
+  "Mature Myeloid"                    = "#8C6BB1",
+  "Dendritic Cell"                    = "#9C89B8",
+  "Neutrophil"                        = "#B07AA1",
+  
+  # Lymphoid
+  "T Cell"                            = "#D45087",
+  "B Cell"                            = "#C44E52",
+  
+  # Neural / muscle
+  "Schwann Cell"                      = "#F28E2B",
+  "Skeletal Muscle Cell"              = "#59A14F"
+)
+
+# ------------------------------------------------------------
+# Plot
+# ------------------------------------------------------------
+
+p <- ggplot(
+  frequency_table,
+  aes(
+    x = condition,
+    y = percent,
+    fill = cell_type
+  )
+) +
+  geom_col(
+    width = 0.7,
+    color = "white",
+    linewidth = 0.2
+  ) + scale_fill_manual(
+  values = celltype_colors
+) +
+  scale_y_continuous(
+    limits = c(0, 100),
+    breaks = seq(0, 100, 20),
+    labels = function(x) paste0(x, "%"),
+    expand = c(0, 0)
+  ) +
+  labs(
+    title = "Cell-Type Composition by Condition",
+    x = "Condition",
+    y = "Cell-Type Composition (%)",
+    fill = "Cell type"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    ),
+    axis.text = element_text(
+      color = "black"
+    ),
+    legend.title = element_text(
+      face = "bold"
+    ), 
+     legend.text = element_text(
+    size = 9
+  )
+  )
+
+p
+```
+```{r}
+ggsave(
+  file.path(fig_dir, "adult_celltype_composition_control_vs_injured.png"),
+  plot = p,
+  width = 12,
+  height = 7,
+  dpi = 300
+)
+```
+
+```{r}
+# ------------------------------------------------------------
+# Save adult mesenchymal subset
+# ------------------------------------------------------------
+
+mesenchymal_types <- c(
+  "Activated Fibroblast",
+  "Inflammatory Fibroblast",
+  "Fibroblast Progenitor",
+  "Tenocyte Progenitor",
+  "Tenocyte"
+)
+
+adult_mesenchymal <- subset(
+  adult,
+  subset = cell_type %in% mesenchymal_types
+)
+
+cat(
+  "Adult mesenchymal cells:",
+  ncol(adult_mesenchymal),
+  "\n"
+)
+
+# Check cell types
+print(
+  table(adult_mesenchymal$cell_type)
+)
+
+# Check by condition
+print(
+  table(
+    adult_mesenchymal$cell_type,
+    adult_mesenchymal$condition
+  )
+)
+
+# Save
+saveRDS(
+  adult_mesenchymal,
+  file.path(data_dir, "adult_mesenchymal_subset.rds")
+)
+
+```
+
+

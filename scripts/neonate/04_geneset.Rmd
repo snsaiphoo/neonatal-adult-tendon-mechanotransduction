@@ -156,22 +156,45 @@ tgfb_heatmap_long <- tgfb_heatmap_data %>%
 ```
 
 ```{r}
-ggplot(
+p <- ggplot(
   tgfb_heatmap_long,
   aes(x = condition, y = cell_type, fill = Score)
 ) +
   geom_tile(color = "white") +
   facet_wrap(~ Gene_Set) +
-  scale_fill_viridis_c() +
+   scale_fill_gradientn(
+      colors = c(
+        "#4575B4",  # blue
+        "#ABD9E9",  # light blue
+        "#FFFFBF",  # pale yellow
+        "#FDAE61",  # orange
+        "#D73027"   # red
+      )
+    ) +
   theme_minimal() +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1),
     axis.title = element_blank(),
-    strip.text = element_text(face = "bold")
+    strip.text = element_text(face = "bold"),
+    plot.title = element_text(
+        hjust = 0.5,
+        face = "bold"
+      )
   ) +
   labs(
     title = "Custom TGF-β Signaling Scores",
     fill = "UCell Score"
+  )
+
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0("neonate_custom_tgfb_scores_heatmap.png")
+    ),
+    plot = p,
+    width = 8,
+    height = 5,
+    dpi = 300
   )
 ```
 ```{r}
@@ -207,24 +230,67 @@ tgfb_core_avg$cell_type <- factor(
 )
 
 # Heatmap
-ggplot(
+p <- ggplot(
   tgfb_core_avg,
-  aes(x = condition, y = cell_type, fill = Score)
+  aes(
+    x = condition,
+    y = cell_type,
+    fill = Score
+  )
 ) +
-  geom_tile(color = "white", linewidth = 0.5) +
-  scale_fill_viridis_c() +
+  geom_tile(
+    color = "white",
+    linewidth = 0.5
+  ) +
   labs(
     title = "Core TGF-β Signaling",
     x = NULL,
     y = NULL,
     fill = "UCell Score"
   ) +
+  scale_fill_gradientn(
+    colors = c(
+      "#4575B4",
+      "#ABD9E9",
+      "#FFFFBF",
+      "#FDAE61",
+      "#D73027"
+    )
+  ) +
   theme_minimal() +
   theme(
     panel.grid = element_blank(),
-    axis.text.x = element_text(face = "bold"),
-    axis.text.y = element_text(face = "bold"),
-    plot.title = element_text(face = "bold", hjust = 0.5)
+    panel.background = element_rect(fill = "white", color = NA),
+  plot.background = element_rect(fill = "white", color = NA),
+
+    axis.line = element_blank(),
+    axis.ticks = element_blank(),
+
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      color = "black"
+    ),
+
+    axis.text.y = element_text(
+      color = "black"
+    ),
+
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    )
+  )
+
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0("mesenchymal_neonate_tgfb_scores_heatmap.png")
+    ),
+    plot = p,
+    width = 8,
+    height = 5,
+    dpi = 300
   )
 ```
 Although the MSigDB Reactome TGF-β receptor/SMAD score was reduced following neonatal injury, examination of the core TGF-β signaling machinery revealed that this reduction was not uniform across pathway components. A custom score comprising TGF-β ligands, receptors, and canonical SMADs was maintained or increased in most mesenchymal populations
@@ -236,3 +302,278 @@ Represents the broader transcriptional response to TGF-β1 stimulation, includin
 REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS
 
 Represents the canonical TGF-β receptor → SMAD signaling pathway, including TGF-β ligands, receptors, SMAD2/3/4, and proteins involved in ligand activation and receptor signaling. It is therefore more focused on the molecular machinery involved in transmitting TGF-β signals through the receptor–SMAD axis.
+
+
+```{r}
+saveRDS(neonate, file.path(data_dir, "neonate_annotated_fullscored.rds"))
+```
+
+```{r}
+# Frequency tables 
+library(dplyr)
+library(tidyr)
+
+frequency_table <- neonate@meta.data %>%
+  filter(
+    !is.na(cell_type),
+    !is.na(condition)
+  ) %>%
+  count(
+    cell_type,
+    condition,
+    name = "n_cells"
+  ) %>%
+  group_by(condition) %>%
+  mutate(
+    percent = 100 * n_cells / sum(n_cells)
+  ) %>%
+  ungroup()
+
+
+```
+
+```{r}
+frequency_table_wide <- frequency_table %>%
+  pivot_wider(
+    names_from = condition,
+    values_from = c(n_cells, percent),
+    values_fill = 0
+  )
+```
+
+```{r}
+frequency_table_wide
+
+write.csv(
+  frequency_table_wide,
+  file.path(fig_dir, "neonate_celltype_frequency_control_vs_injured.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+# ------------------------------------------------------------
+# Neonate cell-type order
+# ------------------------------------------------------------
+
+celltype_order <- c(
+  
+  # Mesenchymal / tendon populations
+  "Developmental Mesenchymal Progenitor",
+  "Mesenchymal Progenitor",
+  "Tendon Progenitor",
+  "Fibroblast",
+  "Stromal Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte",
+  "Proliferating",
+  
+  # Endothelial / vascular
+  "Endothelial",
+  "Lymphatic Endothelial",
+  "Pericyte",
+  "Smooth Muscle",
+  
+  # Myeloid / immune
+  "Macrophage",
+  "Myeloid",
+  "Dendritic Cell",
+  "Mast Cell",
+  "Lymphoid",
+  "Immune",
+  
+  # Neural / muscle
+  "Glial / Schwann-like",
+  "Schwann Cell",
+  "Proliferating Glial",
+  "Skeletal Muscle"
+)
+
+
+# Reverse order so the first biological population
+# appears at the bottom of the stacked bar
+frequency_table$cell_type <- factor(
+  frequency_table$cell_type,
+  levels = rev(celltype_order)
+)
+
+
+# ------------------------------------------------------------
+# Neonate cell-type colours
+# ------------------------------------------------------------
+
+celltype_colors <- c(
+  
+  # ----------------------------------------------------------
+  # Mesenchymal / tendon populations
+  # ----------------------------------------------------------
+  
+  "Developmental Mesenchymal Progenitor" = "#8ECAE6",
+  "Mesenchymal Progenitor"               = "#219EBC",
+  "Tendon Progenitor"                    = "#023E8A",
+  "Fibroblast"                           = "#E76F51",
+  "Stromal Fibroblast"                   = "#F4A261",
+  "Tenocyte"                             = "#7B61FF",
+  "Fibrochondrocyte"                     = "#9B5DE5",
+  "Proliferating"                        = "#F6BD60",
+  
+  
+  # ----------------------------------------------------------
+  # Endothelial / vascular
+  # ----------------------------------------------------------
+  
+  "Endothelial"                          = "#4C78A8",
+  "Lymphatic Endothelial"                = "#72B7B2",
+  "Pericyte"                             = "#54A24B",
+  "Smooth Muscle"                        = "#2E7D32",
+  
+  
+  # ----------------------------------------------------------
+  # Myeloid / immune
+  # ----------------------------------------------------------
+  
+  "Macrophage"                           = "#B07AA1",
+  "Myeloid"                              = "#8C6BB1",
+  "Dendritic Cell"                       = "#9C89B8",
+  "Mast Cell"                            = "#D45087",
+  "Lymphoid"                             = "#C44E52",
+  "Immune"                               = "#E15759",
+  
+  
+  # ----------------------------------------------------------
+  # Neural / muscle
+  # ----------------------------------------------------------
+  
+  "Glial / Schwann-like"                 = "#F28E2B",
+  "Schwann Cell"                         = "#E69F00",
+  "Proliferating Glial"                  = "#CC79A7",
+  "Skeletal Muscle"                      = "#59A14F"
+)
+
+
+# ------------------------------------------------------------
+# Plot
+# ------------------------------------------------------------
+
+p <- ggplot(
+  frequency_table,
+  aes(
+    x = condition,
+    y = percent,
+    fill = cell_type
+  )
+) +
+  
+  geom_col(
+    width = 0.7,
+    color = "white",
+    linewidth = 0.2
+  ) +
+  
+  scale_fill_manual(
+    values = celltype_colors,
+    drop = TRUE
+  ) +
+  
+  scale_y_continuous(
+    limits = c(0, 100),
+    breaks = seq(0, 100, 20),
+    labels = function(x) paste0(x, "%"),
+    expand = c(0, 0)
+  ) +
+  
+  labs(
+    title = "Neonate Cell-Type Composition by Condition",
+    x = "Condition",
+    y = "Cell-Type Composition (%)",
+    fill = "Cell type"
+  ) +
+  
+  theme_classic() +
+  
+  theme(
+    
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    ),
+    
+    axis.text = element_text(
+      color = "black"
+    ),
+    
+    legend.title = element_text(
+      face = "bold"
+    ),
+    
+    legend.text = element_text(
+      size = 9
+    )
+    
+  )
+
+
+p
+```
+
+```{r}
+ggsave(
+  file.path(fig_dir, "neonate_celltype_composition_control_vs_injured.png"),
+  plot = p,
+  width = 12,
+  height = 7,
+  dpi = 300
+)
+```
+
+```{r}
+# ------------------------------------------------------------
+# Save neonate mesenchymal subset
+# ------------------------------------------------------------
+
+mesenchymal_types <- c(
+  "Developmental Mesenchymal Progenitor",
+  "Mesenchymal Progenitor",
+  "Tendon Progenitor",
+  "Fibroblast",
+  "Stromal Fibroblast",
+  "Tenocyte"
+)
+
+neonate_mesenchymal <- subset(
+  neonate,
+  subset = cell_type %in% mesenchymal_types
+)
+
+# Drop unused cell-type levels
+neonate_mesenchymal$cell_type <- droplevels(
+  neonate_mesenchymal$cell_type
+)
+
+
+cat(
+  "Neonate mesenchymal cells:",
+  ncol(neonate_mesenchymal),
+  "\n"
+)
+
+# Check cell types
+print(
+  table(neonate_mesenchymal$cell_type)
+)
+
+# Check by condition
+print(
+  table(
+    neonate_mesenchymal$cell_type,
+    neonate_mesenchymal$condition
+  )
+)
+
+# Save
+saveRDS(
+  neonate_mesenchymal,
+  file.path(data_dir, "neonate_mesenchymal_subset.rds")
+)
+```
+

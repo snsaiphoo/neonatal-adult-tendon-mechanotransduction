@@ -196,6 +196,7 @@ for (gene_set in geneset_names) {
     ) +
     labs(
       title = gene_set_titles[gene_set],
+      subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
       x = "Condition",
       y = "Cell type",
       fill = "Mean UCell score"
@@ -206,7 +207,14 @@ for (gene_set in geneset_names) {
       plot.title = element_text(
         hjust = 0.5,
         face = "bold"
-      )
+      ),
+      plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 10
+      ),
+      axis.title.y = element_text(
+  margin = margin(r = 20)
+)
     )
   
   ggsave(
@@ -227,6 +235,7 @@ for (gene_set in geneset_names) {
 mesenchymal_types <- c(
   "Tendon Progenitor",
   "Fibroblast",
+  "Stromal Fibroblast",
   "Tenocyte",
   "Developmental Mesenchymal Progenitor",
   "Mesenchymal Progenitor"
@@ -235,7 +244,13 @@ mesenchymal_types <- c(
 mesenchymal_meta <- neonate@meta.data %>%
   filter(cell_type %in% mesenchymal_types)
 
+mesenchymal_meta$cell_type <- droplevels(
+  mesenchymal_meta$cell_type
+)
+
 table(mesenchymal_meta$condition, mesenchymal_meta$cell_type)
+
+
 ```
 ```{r}
 mesenchymal_geneset_info <- mesenchymal_meta %>%
@@ -333,7 +348,8 @@ for (gene_set in geneset_names) {
       )
     ) +
     labs(
-      title = gene_set,
+      title = gene_set_titles[gene_set],
+      subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
       x = "Condition",
       y = "Cell type",
       fill = "Mean UCell score"
@@ -344,7 +360,14 @@ for (gene_set in geneset_names) {
       plot.title = element_text(
         hjust = 0.5,
         face = "bold"
-      )
+      ) ,
+      plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 10
+      ),
+      axis.title.y = element_text(
+  margin = margin(r = 20)
+)
     )
   
   ggsave(

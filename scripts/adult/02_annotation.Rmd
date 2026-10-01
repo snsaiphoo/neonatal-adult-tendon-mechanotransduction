@@ -174,26 +174,26 @@ markers_mesenchymal %>%
 # Assign cluster annotations
 annotation_map <- c(
   "0"  = "Tenocyte",
-  "1"  = "Activated fibroblast",
-  "2"  = "Mature myeloid",
-  "3"  = "Cd34+ fibroblast",
-  "4"  = "Arterial endothelial",
-  "5"  = "Cd34+ Pi16+ fibroblast",
-  "6"  = "Progenitor Tenocyte",
-  "7"  = "Proliferating",
-  "8"  = "Smooth muscle",
-  "9"  = "Dendritic cell",
-  "10" = "Endothelial",
+  "1"  = "Activated Fibroblast",
+  "2"  = "Mature Myeloid",
+  "3"  = "Inflammatory Fibroblast",
+  "4"  = "Arterial Endothelial Cell",
+  "5"  = "Fibroblast Progenitor",
+  "6"  = "Tenocyte Progenitor",
+  "7"  = "Proliferating Fibroblast",
+  "8"  = "Smooth Muscle Cell",
+  "9"  = "Dendritic Cell",
+  "10" = "Endothelial Cell",
   "11" = "Pericyte",
-  "12" = "Lymphatic endothelial",
+  "12" = "Lymphatic Endothelial Cell",
   "13" = "Neutrophil",
-  "14" = "T cell",
-  "15" = "Schwann",
-  "16" = "Endothelial",
-  "17" = "Endothelial",
-  "18" = "B cell",
-  "19" = "Lymphatic endothelial",
-  "20" = "Skeletal muscle"
+  "14" = "T Cell",
+  "15" = "Schwann Cell",
+  "16" = "Inflammatory Endothelial Cell",
+  "17" = "Angiogenic Endothelial Cell",
+  "18" = "B Cell",
+  "19" = "Cycling Lymphatic Endothelial Cell",
+  "20" = "Skeletal Muscle Cell"
 )
 # annotation_map <- c(
 #   "0"  = "Chondrogenic tenocyte", #tenocyte
@@ -238,10 +238,10 @@ adult$cell_type <- cell_annotations
 
 ```{r}
 mesenchymal_types <- c(
-  "Activated fibroblast",
-  "Cd34+ Pi16+ fibroblast",
-  "Cd34+ fibroblast",
-  "Progenitor Tenocyte",
+  "Activated Fibroblast",
+  "Inflammatory Fibroblast",
+  "Fibroblast Progenitor",
+  "Tenocyte Progenitor",
   "Tenocyte"
 )
 
@@ -290,18 +290,22 @@ ggsave(
 
 ```{r}
 other_types <- c(
-  "Endothelial",
-  "Lymphatic endothelial",
+  "Endothelial Cell",
+  "Angiogenic Endothelial Cell",
+  "Lymphatic Endothelial Cell",
+  "Arterial Endothelial Cell",
+  "Inflammatory Endothelial Cell",
+  "Cycling Lymphatic Endothelial Cell",
   "Pericyte",
-  "Smooth muscle",
-  "Mature myeloid",
-  "Dendritic cell",
+  "Smooth Muscle Cell",
+  "Mature Myeloid",
+  "Dendritic Cell",
   "Neutrophil",
-  "T cell",
-  "B cell",
-  "Schwann",
-  "Proliferating",
-  "Skeletal muscle"
+  "T Cell",
+  "B Cell",
+  "Schwann Cell",
+  "Proliferating Fibroblast",
+  "Skeletal Muscle Cell"
 )
 
 other_obj <- subset(adult, subset = cell_type %in% other_types)

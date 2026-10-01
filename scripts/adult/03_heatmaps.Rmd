@@ -104,23 +104,27 @@ head(mechano)
 ```{r}
 
 celltype_order <- c(
-  "Cd34+ fibroblast",
-  "Cd34+ Pi16+ fibroblast",
-  "Activated fibroblast",
-  "Progenitor Tenocyte",
+  "Activated Fibroblast",
+  "Inflammatory Fibroblast",
+  "Proliferating Fibroblast",
+  "Fibroblast Progenitor",
+  "Tenocyte Progenitor",
   "Tenocyte",
-  "Proliferating",
+  "Endothelial Cell",
+  "Angiogenic Endothelial Cell",
+  "Lymphatic Endothelial Cell",
+  "Arterial Endothelial Cell",
+  "Inflammatory Endothelial Cell",
+  "Cycling Lymphatic Endothelial Cell",
   "Pericyte",
-  "Endothelial",
-  "Lymphatic endothelial",
-  "Smooth muscle",
-  "Skeletal muscle",
-  "Schwann",
-  "Mature myeloid",
+  "Smooth Muscle Cell",
+  "Mature Myeloid",
+  "Dendritic Cell",
   "Neutrophil",
-  "Dendritic cell",
-  "T cell",
-  "B cell"
+  "T Cell",
+  "B Cell",
+  "Schwann Cell",
+  "Skeletal Muscle Cell"
 )
 
 mechano <- mechano %>%
@@ -193,6 +197,7 @@ for (gene_set in geneset_names) {
     ) +
     labs(
       title = gene_set_titles[gene_set],
+      subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
       x = "Condition",
       y = "Cell type",
       fill = "Mean UCell score"
@@ -203,7 +208,14 @@ for (gene_set in geneset_names) {
       plot.title = element_text(
         hjust = 0.5,
         face = "bold"
-      )
+      ),
+      plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 10
+      ),
+      axis.title.y = element_text(
+  margin = margin(r = 20)
+)
     )
   
   ggsave(
@@ -212,7 +224,7 @@ for (gene_set in geneset_names) {
       paste0(gene_set, "_heatmap.png")
     ),
     plot = p,
-    width = 8,
+    width = 10,
     height = 7,
     dpi = 300
   )
@@ -223,10 +235,10 @@ Mesenchymal Subset
 
 ```{r}
 mesenchymal_types <- c(
-  "Cd34+ fibroblast",
-  "Cd34+ Pi16+ fibroblast",
-  "Activated fibroblast",
-  "Progenitor Tenocyte",
+  "Activated Fibroblast",
+  "Inflammatory Fibroblast",
+  "Fibroblast Progenitor",
+  "Tenocyte Progenitor",
   "Tenocyte"
 )
 
@@ -332,7 +344,8 @@ for (gene_set in geneset_names) {
       )
     ) +
     labs(
-      title = gene_set,
+      title = gene_set_titles[gene_set],
+      subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
       x = "Condition",
       y = "Cell type",
       fill = "Mean UCell score"
@@ -343,7 +356,14 @@ for (gene_set in geneset_names) {
       plot.title = element_text(
         hjust = 0.5,
         face = "bold"
-      )
+      ),
+      plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 10
+      ),
+      axis.title.y = element_text(
+  margin = margin(r = 20)
+)
     )
   
   ggsave(
