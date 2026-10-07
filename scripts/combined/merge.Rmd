@@ -1,0 +1,609 @@
+---
+title: "merge"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/combined"
+neo_data <- "../../data/neonate"
+
+other <- readRDS(file.path(data_dir, "other_annotated.rds"))
+endo <- readRDS(file.path(data_dir, "combined_endo_annotated.rds"))
+immune <- readRDS(file.path(data_dir, "combined_immune_annotated.rds"))
+mesenchymal <- readRDS(file.path(data_dir, "combined_mesenchymal_annotated.rds"))
+merged_not_clean <- readRDS(file.path(neo_data, "combined_neonate_adult_full.rds"))
+```
+
+```{r}
+ncol(other)
+ncol(endo)
+ncol(immune)
+ncol(mesenchymal)
+ncol(merged_not_clean)
+```
+```{r}
+annotation_map <- bind_rows(
+  data.frame(
+    barcode = colnames(mesenchymal),
+    cell_type = as.character(Idents(mesenchymal))
+  ),
+  data.frame(
+    barcode = colnames(immune),
+    cell_type = as.character(Idents(immune))
+  ),
+  data.frame(
+    barcode = colnames(endo),
+    cell_type = as.character(Idents(endo))
+  ),
+  data.frame(
+    barcode = colnames(other),
+    cell_type = as.character(Idents(other))
+  )
+)
+```
+
+```{r}
+dim(annotation_map)
+sum(duplicated(annotation_map$barcode))
+```
+
+```{r}
+combined_final <- merged_not_clean
+
+combined_final$final_cell_type <- annotation_map$cell_type[
+  match(
+    colnames(combined_final),
+    annotation_map$barcode
+  )
+]
+
+sum(is.na(combined_final$final_cell_type))
+```
+```{r}
+table(combined_final$final_cell_type)
+```
+
+```{r}
+# adjusting cycling endothelial
+combined_final$final_cell_type[
+  combined_final$final_cell_type == "Cycling Endothelial"
+] <- "Endothelial"
+
+table(combined_final$final_cell_type)
+```
+```{r}
+fibroblast_cells <- colnames(other)[
+  Idents(other) == "Fibroblast"
+]
+
+length(fibroblast_cells)
+
+table(
+  other$dataset[match(fibroblast_cells, colnames(other))],
+  other$condition[match(fibroblast_cells, colnames(other))]
+)
+```
+```{r}
+fibroblast_region <- subset(
+  other,
+  cells = fibroblast_cells
+)
+
+fibroblast_region <- FindNeighbors(
+  fibroblast_region,
+  reduction = "pca",
+  dims = 1:30
+)
+
+fibroblast_region <- FindClusters(
+  fibroblast_region,
+  resolution = c(0.1, 0.2, 0.3, 0.4, 0.5)
+)
+
+table(Idents(fibroblast_region))
+```
+```{r}
+p1 <- DimPlot(
+  fibroblast_region,
+  reduction = "umap",
+  group.by = "RNA_snn_res.0.1",
+  label = TRUE,
+  repel = TRUE
+) + ggtitle("Fibroblast region — 0.1")
+
+p2 <- DimPlot(
+  fibroblast_region,
+  reduction = "umap",
+  group.by = "RNA_snn_res.0.2",
+  label = TRUE,
+  repel = TRUE
+) + ggtitle("Fibroblast region — 0.2")
+
+p3 <- DimPlot(
+  fibroblast_region,
+  reduction = "umap",
+  group.by = "RNA_snn_res.0.3",
+  label = TRUE,
+  repel = TRUE
+) + ggtitle("Fibroblast region — 0.3")
+
+p1 + p2 + p3
+```
+```{r}
+Idents(fibroblast_region) <- "RNA_snn_res.0.1"
+
+fibroblast_markers <- presto::wilcoxauc(
+  fibroblast_region,
+  group_by = "ident"
+)
+
+fibroblast_markers_positive <- fibroblast_markers %>%
+  filter(logFC > 0) %>%
+  filter(
+    !str_detect(feature, "^mt-"),
+    !str_detect(feature, "^Rpl"),
+    !str_detect(feature, "^Rps")
+  )
+```
+
+```{r}
+top30_fibroblast <- fibroblast_markers_positive %>%
+  group_by(group) %>%
+  slice_max(
+    order_by = logFC,
+    n = 30,
+    with_ties = FALSE
+  ) %>%
+  ungroup()
+
+top30_fibroblast
+```
+
+```{r}
+tenocyte_genes <- c(
+  "Tnmd",
+  "Scx",
+  "Thbs4",
+  "Fmod",
+  "Kera",
+  "Col12a1",
+  "Mfap4"
+)
+
+DotPlot(
+  fibroblast_region,
+  features = tenocyte_genes,
+  group.by = "RNA_snn_res.0.1"
+) +
+  RotatedAxis() +
+  ggtitle("Tenocyte markers in Fibroblast region")
+```
+```{r}
+fibroblast_genes <- c(
+  "Dcn",
+  "Col1a1",
+  "Col1a2",
+  "Col3a1",
+  "Col14a1",
+  "Col15a1",
+  "Pdgfra",
+  "Sparc"
+)
+
+DotPlot(
+  fibroblast_region,
+  features = fibroblast_genes,
+  group.by = "RNA_snn_res.0.1"
+) +
+  RotatedAxis() +
+  ggtitle("Fibroblast markers in Fibroblast region")
+```
+```{r}
+table(Idents(fibroblast_region))
+```
+
+```{r}
+tenocyte_from_fibroblast <- colnames(fibroblast_region)[
+  Idents(fibroblast_region) == "1"
+]
+
+length(tenocyte_from_fibroblast)
+
+write.csv(
+  data.frame(barcode = tenocyte_from_fibroblast),
+  file.path(fig_dir, "fibroblast_region_reannotated_tenocyte_barcodes.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+combined_final$final_cell_type[
+  colnames(combined_final) %in% tenocyte_from_fibroblast
+] <- "Tenocyte"
+
+table(combined_final$final_cell_type)
+```
+```{r}
+sum(table(combined_final$final_cell_type))
+```
+
+```{r}
+Idents(combined_final) <- "final_cell_type"
+
+table(Idents(combined_final))
+```
+
+```{r}
+celltype_colors <- c(
+  
+  # Mesenchymal / stromal
+  "Developmental Mesenchymal Progenitor" = "#F3D36B",
+  "Fibroblast" = "#E89A7A",
+  "Activated Fibroblast" = "#D97A82",
+  "Tenocyte" = "#8B72C1",
+  "Fibrochondrocyte-like" = "#C28BAF",
+  
+  # Vascular
+  "Endothelial" = "#68B8D0",
+  "Arterial Endothelial" = "#5B8FC4",
+  "Lymphatic Endothelial" = "#65B9A5",
+  "Pericyte" = "#5AA6A8",
+  
+  # Immune
+  "Macrophage" = "#E56B6F",
+  "Inflammatory Monocyte" = "#F19A68",
+  "Neutrophil" = "#D9797D",
+  "B cell" = "#8172B3",
+  "T cell" = "#9A78C2",
+  "Mast cell" = "#C66AA1",
+  
+# Neural
+"Schwann Cell" = "#C4B3DD",
+"Myelinating Schwann Cell" = "#A88BC7",
+  
+  # Muscle
+  "Muscle Progenitor" = "#F28CB6",
+  "Skeletal Muscle" = "#DC6E9B",
+  
+  # Blood
+  "Erythrocyte" = "#B85C62"
+)
+```
+
+```{r}
+celltype_order <- c(
+  
+  # Mesenchymal
+  "Developmental Mesenchymal Progenitor",
+  "Fibroblast",
+  "Activated Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte-like",
+  
+  # Vascular
+  "Endothelial",
+  "Arterial Endothelial",
+  "Lymphatic Endothelial",
+  "Pericyte",
+  
+  # Immune
+  "Macrophage",
+  "Inflammatory Monocyte",
+  "Neutrophil",
+  "B cell",
+  "T cell",
+  "Mast cell",
+  
+  # Neural
+  "Schwann Cell",
+  "Myelinating Schwann Cell",
+  
+  # Muscle
+  "Muscle Progenitor",
+  "Skeletal Muscle",
+  
+  # Blood
+  "Erythrocyte"
+)
+```
+
+
+```{r}
+p_final_umap <- DimPlot(
+  combined_final,
+  reduction = "umap",
+  group.by = "final_cell_type",
+  cols = celltype_colors,
+  label = TRUE,
+  repel = TRUE,
+  label.color = "black",
+  pt.size = 0.4
+) +
+  labs(
+    title = "Neonatal and Adult Tendon Cell Types",
+    x = "UMAP 1",
+    y = "UMAP 2"
+  ) +
+  theme_classic() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold")
+  ) +
+  guides(
+    colour = "none"
+  )
+
+p_final_umap
+
+ggsave(
+  filename = file.path(fig_dir, "finalumap_combined_annotated.png"),
+  p_final_umap,
+  width = 9,
+  height = 8,
+  dpi = 300
+)
+```
+```{r}
+Idents(combined_final) <- "final_cell_type"
+
+table(Idents(combined_final))
+```
+
+#### saved object
+```{r}
+saveRDS(
+  combined_final,
+  file.path(data_dir, "combined_neonateadult_final_annotated.rds")
+)
+```
+
+```{r}
+combined_final[["RNA"]] <- JoinLayers(combined_final[["RNA"]])
+
+final_markers <- presto::wilcoxauc(
+  combined_final,
+  group_by = "ident"
+)
+```
+
+```{r}
+write.csv(
+  final_markers,
+  file.path(fig_dir, "final_cell_type_all_markers.csv"),
+  row.names = FALSE
+)
+
+final_markers_positive <- final_markers %>%
+  filter(logFC > 0) %>%
+  filter(
+    !str_detect(feature, "^mt-"),
+    !str_detect(feature, "^Rpl"),
+    !str_detect(feature, "^Rps")
+  )
+
+write.csv(
+  final_markers_positive,
+  file.path(fig_dir, "final_cell_type_positive_markers.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+top30_final_markers <- final_markers_positive %>%
+  group_by(group) %>%
+  slice_max(
+    order_by = logFC,
+    n = 30,
+    with_ties = FALSE
+  ) %>%
+  ungroup() %>%
+  rename(cell_type = group)
+
+write.csv(
+  top30_final_markers,
+  file.path(fig_dir, "final_cell_type_top30_markers.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+#full cell composition plots
+composition_condition <- combined_final@meta.data %>%
+  mutate(
+    injury_status = recode(
+      condition,
+      "Control" = "Uninjured",
+      "Injured" = "Injured"
+    )
+  ) %>%
+  count(dataset, injury_status, final_cell_type) %>%
+  group_by(dataset, injury_status) %>%
+  mutate(
+    percent = 100 * n / sum(n)
+  ) %>%
+  ungroup()
+```
+
+```{r}
+composition_condition$injury_status <- factor(
+  composition_condition$injury_status,
+  levels = c("Uninjured", "Injured")
+)
+
+composition_condition$dataset <- factor(
+  composition_condition$dataset,
+  levels = c("Adult", "Neonate")
+)
+
+composition_condition$final_cell_type <- factor(
+  composition_condition$final_cell_type,
+  levels = celltype_order
+)
+```
+
+```{r}
+p_composition_condition <- ggplot(
+  composition_condition,
+  aes(
+    x = injury_status,
+    y = percent,
+    fill = final_cell_type
+  )
+) +
+  geom_col(width = 0.7) +
+  facet_wrap(~dataset) +
+  scale_fill_manual(
+    values = celltype_colors,
+    breaks = celltype_order,
+    drop = FALSE
+  ) +
+  labs(
+    x = NULL,
+    y = "Cell percentage",
+    fill = "Cell type",
+    title = "Cell Composition by Age and Injury Status"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    strip.text = element_text(size = 11, face = "bold"),
+    axis.text = element_text(size = 10),
+    axis.title.y = element_text(size = 11),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  )
+
+p_composition_condition
+```
+```{r}
+ggsave(
+  file.path(fig_dir, "final_composition_injurystatus.png"),
+  p_composition_condition,
+  width = 12,
+  height = 8,
+  dpi = 300
+)
+```
+
+```{r}
+#adult neonate comparison
+combined_final$age_highlight <- ifelse(
+  combined_final$dataset == "Adult",
+  "Adult",
+  "Neonate"
+)
+```
+
+```{r}
+p_adult <- DimPlot(
+  combined_final,
+  reduction = "umap",
+  cells.highlight = WhichCells(
+    combined_final,
+    expression = dataset == "Adult"
+  ),
+  cols = "grey85",
+  cols.highlight = "#4C9AC2",
+  sizes.highlight = 0.4,
+  pt.size = 0.25
+) +
+  ggtitle("Adult") +
+  theme_classic() +
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "bold",
+      hjust = 0.5
+    ),
+    legend.position = "none"
+  )
+
+p_neonate <- DimPlot(
+  combined_final,
+  reduction = "umap",
+  cells.highlight = WhichCells(
+    combined_final,
+    expression = dataset == "Neonate"
+  ),
+  cols = "grey85",
+  cols.highlight = "#E58B7A",
+  sizes.highlight = 0.4,
+  pt.size = 0.25
+) +
+  ggtitle("Neonate") +
+  theme_classic() +
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "bold",
+      hjust = 0.5
+    ),
+    legend.position = "none"
+  )
+
+p_age_umap <- p_adult + p_neonate
+p_age_umap
+
+ggsave(
+  file.path(fig_dir, "final_age_comparison_umap.png"),
+  p_age_umap,
+  width = 12,
+  height = 6,
+  dpi = 300
+)
+
+```
+
+```{r}
+# Neonate
+neonate_final <- subset(
+  combined_final,
+  subset = dataset == "Neonate"
+)
+
+# Adult
+adult_final <- subset(
+  combined_final,
+  subset = dataset == "Adult"
+)
+```
+
+```{r}
+dim(neonate_final)
+dim(adult_final)
+```
+```{r}
+table(neonate_final$condition)
+table(adult_final$condition)
+```
+```{r}
+saveRDS(
+  neonate_final,
+  file.path(data_dir, "neonate_final_annotated.rds")
+)
+
+saveRDS(
+  adult_final,
+  file.path(data_dir, "adult_final_annotated.rds")
+)
+
+saveRDS(
+  combined_final,
+  file.path(data_dir, "combined_neonate_adult_final_annotated.rds")
+)
+```
+

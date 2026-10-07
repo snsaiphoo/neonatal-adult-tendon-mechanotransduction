@@ -1,0 +1,701 @@
+---
+title: "full_annotations"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/combined"
+
+other <- readRDS(file.path(data_dir, "other_annotated.rds"))
+endo <- readRDS(file.path(data_dir, "combined_endo_annotated.rds"))
+immune <- readRDS(file.path(data_dir, "combined_immune_annotated.rds"))
+mesenchymal <- readRDS(file.path(data_dir, "combined_mesenchymal_annotated.rds"))
+obj <- readRDS(file.path(neo_data, "combined_neonate_adult_full.rds"))
+```
+
+```{r}
+# Check number of cells in each object
+ncol(other)
+ncol(endo)
+ncol(immune)
+ncol(mesenchymal)
+
+# Check that there are no overlapping cells
+length(intersect(colnames(other), colnames(endo)))
+length(intersect(colnames(other), colnames(immune)))
+length(intersect(colnames(other), colnames(mesenchymal)))
+
+length(intersect(colnames(endo), colnames(immune)))
+length(intersect(colnames(endo), colnames(mesenchymal)))
+
+length(intersect(colnames(immune), colnames(mesenchymal)))
+```
+```{r}
+other_types <- setNames(
+  as.character(Idents(other)),
+  colnames(other)
+)
+
+endo_types <- setNames(
+  as.character(Idents(endo)),
+  colnames(endo)
+)
+
+immune_types <- setNames(
+  as.character(Idents(immune)),
+  colnames(immune)
+)
+
+mesenchymal_types <- setNames(
+  as.character(Idents(mesenchymal)),
+  colnames(mesenchymal)
+)
+
+all_cell_types <- c(
+  mesenchymal_types,
+  immune_types,
+  endo_types,
+  other_types
+)
+
+length(all_cell_types)
+anyDuplicated(names(all_cell_types))
+```
+```{r}
+neo_data <- "../../data/neonate"
+
+obj <- readRDS(
+  file.path(neo_data, "combined_neonate_adult_full.rds")
+)
+
+ncol(obj)
+```
+
+```{r}
+# Add annotations to original combined object
+obj$cell_type <- NA_character_
+
+obj$cell_type[names(all_cell_types)] <- all_cell_types
+
+# Check annotation coverage
+table(obj$cell_type, useNA = "ifany")
+sum(is.na(obj$cell_type))
+```
+```{r}
+Idents(obj) <- "cell_type"
+
+table(Idents(obj))
+
+all(names(all_cell_types) %in% colnames(obj))
+```
+```{r, fig.height=7, fig.width=8}
+DimPlot(
+  obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE
+) + NoLegend() +
+  ggtitle("Cell Type Annotation")
+
+ggsave(
+  filename = file.path(fig_dir, "full_updated_annotated_umap.png"),
+  width = 8,
+  height = 7,
+  dpi = 300
+)
+
+```
+
+```{r}
+p_final_umap <- DimPlot(
+  obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE,
+  pt.size = 0.4
+) +
+  labs(
+    title = "Neonatal and Adult Tendon Cell Types",
+    x = "UMAP 1",
+    y = "UMAP 2"
+  ) +
+  theme_classic() + NoLegend()
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    axis.title = element_text(size = 11),
+    axis.text = element_text(size = 9),
+    legend.title = element_blank(),
+    legend.text = element_text(size = 9)
+  )
+
+p_final_umap
+
+ggsave(
+  file.path(fig_dir, "final_updatedannotated_umap.png"),
+  p_final_umap,
+  width = 10,
+  height = 8,
+  dpi = 300
+)
+```
+
+```{r}
+table(obj$dataset)
+
+composition <- obj@meta.data %>%
+  count(dataset, cell_type) %>%
+  group_by(dataset) %>%
+  mutate(percent = 100 * n / sum(n)) %>%
+  ungroup()
+```
+
+```{r}
+celltype_order <- c(
+  "Developmental Mesenchymal Progenitor",
+  "Fibroblast",
+  "Activated Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte-like",
+  "Endothelial",
+  "Arterial Endothelial",
+  "Cycling Endothelial",
+  "Lymphatic Endothelial",
+  "Pericyte",
+  "Macrophage",
+  "Inflammatory Monocyte",
+  "Neutrophil",
+  "B cell",
+  "T cell",
+  "Mast cell",
+  "Schwann Cell",
+  "Myelinating Schwann Cell",
+  "Muscle Progenitor",
+  "Skeletal Muscle",
+  "Erythrocyte"
+)
+
+composition$cell_type <- factor(
+  composition$cell_type,
+  levels = celltype_order
+)
+```
+
+```{r}
+celltype_colors <- c(
+  
+  # Mesenchymal / stromal
+  "Developmental Mesenchymal Progenitor" = "#C9A227",
+  "Fibroblast" = "#D88C3A",
+  "Activated Fibroblast" = "#B85C38",
+  "Tenocyte" = "#8F6B1F",
+  "Fibrochondrocyte-like" = "#A88F00",
+  
+  # Vascular
+  "Endothelial" = "#3B82B6",
+  "Arterial Endothelial" = "#1F5A99",
+  "Cycling Endothelial" = "#5BAE9E",
+  "Lymphatic Endothelial" = "#2A9D8F",
+  "Pericyte" = "#6B8E9E",
+  
+  # Immune
+  "Macrophage" = "#D95F59",
+  "Inflammatory Monocyte" = "#E76F51",
+  "Neutrophil" = "#C44536",
+  "B cell" = "#7B68A6",
+  "T cell" = "#8E6BBE",
+  "Mast cell" = "#A855A8",
+  
+  # Neural
+  "Schwann Cell" = "#8E5AA7",
+  "Myelinating Schwann Cell" = "#6F3F8F",
+  
+  # Muscle
+  "Muscle Progenitor" = "#D85A8A",
+  "Skeletal Muscle" = "#B83B70",
+  
+  # Blood
+  "Erythrocyte" = "#9E3D3D"
+)
+```
+
+```{r}
+celltype_order <- c(
+  # Mesenchymal
+  "Developmental Mesenchymal Progenitor",
+  "Fibroblast",
+  "Activated Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte-like",
+  
+  # Vascular
+  "Endothelial",
+  "Arterial Endothelial",
+  "Cycling Endothelial",
+  "Lymphatic Endothelial",
+  "Pericyte",
+  
+  # Immune
+  "Macrophage",
+  "Inflammatory Monocyte",
+  "Neutrophil",
+  "B cell",
+  "T cell",
+  "Mast cell",
+  
+  # Neural
+  "Schwann Cell",
+  "Myelinating Schwann Cell",
+  
+  # Muscle
+  "Muscle Progenitor",
+  "Skeletal Muscle",
+  
+  # Other
+  "Erythrocyte"
+)
+
+composition$cell_type <- factor(
+  composition$cell_type,
+  levels = celltype_order
+)
+```
+
+
+```{r}
+p_composition <- ggplot(
+  composition,
+  aes(x = dataset, y = percent, fill = cell_type)
+) +
+  geom_col(width = 0.7) +
+  scale_fill_manual(
+    values = celltype_colors,
+    drop = FALSE
+  ) +
+  labs(
+    x = NULL,
+    y = "Cell percentage",
+    fill = "Cell type",
+    title = "Cell Composition in Neonatal and Adult Tendon"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "bold"
+    ),
+    axis.text.x = element_text(size = 11),
+    axis.text.y = element_text(size = 10),
+    axis.title.y = element_text(size = 11),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  )
+
+p_composition
+
+ggsave(
+  file.path(fig_dir, "final_composition_umap.png"),
+  p_composition,
+  width = 10,
+  height = 8,
+  dpi = 300
+)
+```
+```{r}
+composition_condition <- obj@meta.data %>%
+  mutate(
+    injury_status = recode(
+      condition,
+      "Control" = "Uninjured",
+      "Injured" = "Injured"
+    )
+  ) %>%
+  count(dataset, injury_status, cell_type) %>%
+  group_by(dataset, injury_status) %>%
+  mutate(percent = 100 * n / sum(n)) %>%
+  ungroup()
+```
+
+```{r}
+composition_condition$group <- factor(
+  paste(
+    composition_condition$dataset,
+    composition_condition$injury_status
+  ),
+  levels = c(
+    "Adult Uninjured",
+    "Adult Injured",
+    "Neonate Uninjured",
+    "Neonate Injured"
+  )
+)
+
+composition_condition$injury_status <- factor(
+  composition_condition$injury_status,
+  levels = c("Uninjured", "Injured")
+)
+```
+
+```{r}
+p_composition_condition <- ggplot(
+  composition_condition,
+  aes(x = injury_status, y = percent, fill = cell_type)
+) +
+  geom_col(width = 0.7) +
+  facet_wrap(~dataset) +
+  scale_fill_manual(
+    values = celltype_colors,
+    drop = FALSE
+  ) +
+  labs(
+    x = NULL,
+    y = "Cell percentage",
+    fill = "Cell type",
+    title = "Cell Composition by Age and Injury Status"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    strip.text = element_text(size = 11, face = "bold"),
+    axis.text = element_text(size = 10),
+    axis.title.y = element_text(size = 11),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  )
+
+p_composition_condition
+
+ggsave(
+  file.path(fig_dir, "final_composition_injurystatus_umap.png"),
+  p_composition_condition,
+  width = 12,
+  height = 8,
+  dpi = 300
+)
+```
+```{r}
+Idents(obj) <- "cell_type"
+table(Idents(obj))
+```
+```{r}
+library(presto)
+
+obj[["RNA"]] <- JoinLayers(obj[["RNA"]])
+
+markers <- presto::wilcoxauc(
+  obj,
+  group_by = "ident"
+)
+```
+
+```{r}
+markers_positive <- markers %>%
+  filter(logFC > 0)
+
+markers_positive <- markers_positive %>%
+  filter(
+    !str_detect(feature, "^mt-"),
+    !str_detect(feature, "^Rpl"),
+    !str_detect(feature, "^Rps")
+  )
+```
+
+```{r}
+top30_markers <- markers_positive %>%
+  group_by(group) %>%
+  slice_max(
+    order_by = logFC,
+    n = 30,
+    with_ties = FALSE
+  ) %>%
+  ungroup() %>%
+  rename(cell_type = group)
+```
+
+```{r}
+top30_markers %>%
+  select(cell_type, feature, logFC, auc) %>%
+  print(n = 100)
+```
+
+```{r}
+write.csv(
+  markers,
+  file.path(fig_dir, "final_cell_type_all_markers.csv"),
+  row.names = FALSE
+)
+
+write.csv(
+  top30_markers,
+  file.path(fig_dir, "final_cell_type_top30_markers.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+top10_markers <- markers_positive %>%
+  group_by(group) %>%
+  slice_max(
+    order_by = logFC,
+    n = 10,
+    with_ties = FALSE
+  ) %>%
+  ungroup() %>%
+  rename(cell_type = group)
+
+write.csv(
+  top10_markers,
+  file.path(fig_dir, "final_cell_type_top10_markers.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+top30_markers %>%
+  select(cell_type, feature, logFC) %>%
+  arrange(cell_type, desc(logFC))
+```
+
+```{r, fig.height=7, fig.width=9}
+# checking cycling endothelial 
+cycling_endo <- subset(
+  obj,
+  idents = "Cycling Endothelial"
+)
+
+VlnPlot(
+  cycling_endo,
+  features = c(
+    "Mki67",
+    "Top2a",
+    "Birc5",
+    "Ube2c",
+    "Cenpf",
+    "Pcna"
+  ),
+  ncol = 3
+)
+```
+```{r}
+obj$cell_type[obj$cell_type == "Cycling Endothelial"] <- "Endothelial"
+
+table(obj$cell_type)
+```
+```{r}
+Idents(obj) <- "cell_type"
+
+markers <- presto::wilcoxauc(
+  obj,
+  group_by = "ident"
+)
+
+markers_positive <- markers %>%
+  filter(logFC > 0) %>%
+  filter(
+    !str_detect(feature, "^mt-"),
+    !str_detect(feature, "^Rpl"),
+    !str_detect(feature, "^Rps")
+  )
+
+top30_markers <- markers_positive %>%
+  group_by(group) %>%
+  slice_max(
+    order_by = logFC,
+    n = 30,
+    with_ties = FALSE
+  ) %>%
+  ungroup() %>%
+  rename(cell_type = group)
+
+write.csv(
+  markers,
+  file.path(fig_dir, "final_updated_cell_type_all_markers.csv"),
+  row.names = FALSE
+)
+
+write.csv(
+  top30_markers,
+  file.path(fig_dir, "final_updated_type_top30_markers.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+composition_condition <- obj@meta.data %>%
+  mutate(
+    injury_status = recode(
+      condition,
+      "Control" = "Uninjured",
+      "Injured" = "Injured"
+    )
+  ) %>%
+  count(dataset, injury_status, cell_type) %>%
+  group_by(dataset, injury_status) %>%
+  mutate(percent = 100 * n / sum(n)) %>%
+  ungroup()
+```
+
+```{r}
+composition_condition$injury_status <- factor(
+  composition_condition$injury_status,
+  levels = c("Uninjured", "Injured")
+)
+
+composition_condition$dataset <- factor(
+  composition_condition$dataset,
+  levels = c("Adult", "Neonate")
+)
+```
+
+```{r}
+celltype_order <- c(
+  "Developmental Mesenchymal Progenitor",
+  "Fibroblast",
+  "Activated Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte-like",
+  "Endothelial",
+  "Arterial Endothelial",
+  "Lymphatic Endothelial",
+  "Pericyte",
+  "Macrophage",
+  "Inflammatory Monocyte",
+  "Neutrophil",
+  "B cell",
+  "T cell",
+  "Mast cell",
+  "Schwann Cell",
+  "Myelinating Schwann Cell",
+  "Muscle Progenitor",
+  "Skeletal Muscle",
+  "Erythrocyte"
+)
+
+composition_condition$cell_type <- factor(
+  composition_condition$cell_type,
+  levels = celltype_order
+)
+```
+
+```{r}
+p_composition_condition <- ggplot(
+  composition_condition,
+  aes(
+    x = injury_status,
+    y = percent,
+    fill = cell_type
+  )
+) +
+  geom_col(width = 0.7) +
+  facet_wrap(~dataset) +
+  scale_fill_manual(
+    values = celltype_colors,
+    drop = FALSE
+  ) +
+  labs(
+    x = NULL,
+    y = "Cell percentage",
+    fill = "Cell type",
+    title = "Cell Composition by Age and Injury Status"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "bold"
+    ),
+    strip.text = element_text(
+      size = 11,
+      face = "bold"
+    ),
+    axis.text.x = element_text(size = 10),
+    axis.text.y = element_text(size = 10),
+    axis.title.y = element_text(size = 11),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  )
+
+p_composition_condition
+
+ggsave(
+  file.path(fig_dir, "final_composition_injurystatus_umap.png"),
+  p_composition_condition,
+  width = 12,
+  height = 8,
+  dpi = 300
+)
+```
+
+```{r}
+# final umap
+Idents(obj) <- "cell_type"
+
+table(obj$cell_type)
+```
+```{r}
+p_final_umap <- DimPlot(
+  obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  cols = celltype_colors,
+  label = TRUE,
+  repel = TRUE,
+  pt.size = 0.4
+) +
+  labs(
+    title = "Neonatal and Adult Tendon Cell Types",
+    x = "UMAP 1",
+    y = "UMAP 2"
+  ) +
+  theme_classic() + NoLegend() +
+  theme(
+    plot.title = element_text(
+      size = 14,
+      face = "bold"
+    ),
+    axis.title = element_text(size = 11),
+    axis.text = element_text(size = 9),
+    legend.title = element_blank(),
+    legend.text = element_text(size = 9)
+  )
+
+p_final_umap
+
+ggsave(
+  file.path(fig_dir, "finalupdatedannotated_umap.png"),
+  p_final_umap,
+  width = 10,
+  height = 9,
+  dpi = 300
+)
+```
+
+```{r}
+#investigating tenocyte population
+table(Idents(obj))
+
+markers_reanalyzed <- presto::wilcoxauc(
+  your_reanalyzed_object,
+  group_by = "ident"
+)
+
+markers_reanalyzed %>%
+  filter(logFC > 0) %>%
+  group_by(group) %>%
+  slice_max(logFC, n = 30, with_ties = FALSE) %>%
+  ungroup()
+```
+

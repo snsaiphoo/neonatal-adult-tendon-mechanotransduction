@@ -1,0 +1,293 @@
+---
+title: "01_subset"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+
+neo_data <- "../../data/neonate"
+neo_figs <- "../../results/neonate"
+
+adult_data <- "../../data/adult"
+adult_figs <- "../../results/adult"
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/combined"
+
+obj <- readRDS(file.path(neo_data, "combined_neonate_adult_full.rds"))
+```
+
+```{r}
+colnames(obj@meta.data)
+```
+
+```{r}
+set.seed(123)
+# Recalculate neighbors on the combined object
+obj <- FindNeighbors(
+  obj,
+  reduction = "pca",
+  dims = 1:30
+)
+
+# Test multiple resolutions
+resolutions <- c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
+
+for (res in resolutions) {
+  
+  obj <- FindClusters(
+    obj,
+    resolution = res,
+    cluster.name = paste0("combined_res_", res)
+  )
+}
+```
+
+```{r}
+plots <- lapply(resolutions, function(res) {
+  
+  DimPlot(
+    obj,
+    reduction = "umap",
+    group.by = paste0("combined_res_", res),
+    label = TRUE,
+    repel = TRUE
+  ) +
+    ggtitle(paste0("Resolution ", res)) +
+    theme(
+      plot.title = element_text(hjust = 0.5)
+    )
+})
+
+combined_res_plot <- wrap_plots(
+  plots,
+  ncol = 2
+)
+
+combined_res_plot
+```
+
+```{r}
+ggsave(
+  file.path(fig_dir, "combined_clustering_resolutions.png"),
+  combined_res_plot,
+  width = 12,
+  height = 18,
+  dpi = 300
+)
+```
+
+```{r}
+# chosen resolution is 0.3 
+Idents(obj) <- "combined_res_0.3"
+
+DimPlot(obj, reduction = "umap", label = TRUE)
+```
+```{r}
+mesenchymal <- subset(
+  obj,
+  idents = c(0, 3, 5, 6, 7, 9, 11, 13, 14)
+)
+
+myeloid <- subset(
+  obj,
+  idents = c(1, 17, 18, 19)
+)
+
+endothelial <- subset(
+  obj,
+  idents = c(2, 23)
+)
+
+neural <- subset(
+  obj,
+  idents = c(10, 15)
+)
+
+other <- subset(
+  obj,
+  idents = c(4, 8, 10, 12, 15, 16, 20, 21, 22)
+)
+
+```
+
+```{r}
+table(Idents(mesenchymal))
+table(Idents(myeloid))
+table(Idents(endothelial))
+```
+```{r}
+table(mesenchymal$dataset)
+table(myeloid$dataset)
+table(endothelial$dataset)
+```
+
+```{r}
+table(mesenchymal$condition)
+table(myeloid$condition)
+table(endothelial$condition)
+```
+```{r}
+# annotate remaining 
+library(presto)
+
+other[["RNA"]] <- JoinLayers(other[["RNA"]])
+
+other_markers <- presto::wilcoxauc(
+  other,
+  group_by = "ident"
+)
+
+top_other_markers <- other_markers %>%
+  filter(logFC > 0) %>%
+  group_by(group) %>%
+  slice_max(order_by = logFC, n = 30) %>%
+  ungroup()
+
+table(top_other_markers$group)
+```
+
+```{r}
+top_other_markers %>% filter(group == 10) %>% arrange(desc(logFC)) %>% head(30)
+```
+
+```{r}
+# Annotation map
+annotation_map <- c(
+  "4"  = "Fibroblast",
+  "8"  = "Pericyte",
+  "10" = "Schwann Cell",
+  "12" = "Developmental Mesenchymal Progenitor",
+  "15" = "Myelinating Schwann Cell",
+  "16" = "Lymphatic Endothelial",
+  "20" = "Erythrocyte",
+  "21" = "Muscle Progenitor",
+  "22" = "Skeletal Muscle"
+)
+
+# Convert current cluster identities to cell-type labels
+cell_type <- unname(annotation_map[as.character(Idents(other))])
+names(cell_type) <- colnames(other)
+
+# Add annotations to metadata
+other$cell_type <- cell_type
+
+# Make cell type the active identity
+Idents(other) <- "cell_type"
+
+# Check annotations
+table(Idents(other))
+
+
+```
+
+
+```{r}
+saveRDS(
+  mesenchymal,
+  file.path(data_dir, "mesenchymal_combined_neonate_adult.rds")
+)
+
+saveRDS(
+  myeloid,
+  file.path(data_dir, "myeloid_combined_neonate_adult.rds")
+)
+
+saveRDS(
+  endothelial,
+  file.path(data_dir, "endothelial_combined_neonate_adult.rds")
+)
+
+saveRDS(
+  neural,
+  file.path(data_dir, "neural_combined_neonate_adult.rds")
+)
+
+saveRDS(
+  obj,
+  file.path(data_dir, "full_combined.rds")
+)
+
+saveRDS(
+  other,
+  file.path(data_dir, "other_annotated.rds")
+)
+
+```
+
+```{r}
+colnames(other@meta.data)
+```
+```{r}
+table(other$dataset)
+```
+```{r}
+library(dplyr)
+library(ggplot2)
+
+other_composition <- other@meta.data %>%
+  count(dataset, cell_type) %>%
+  group_by(dataset) %>%
+  mutate(percent = 100 * n / sum(n)) %>%
+  ungroup()
+```
+
+```{r}
+celltype_order <- c(
+  "Fibroblast",
+  "Developmental Mesenchymal Progenitor",
+  "Pericyte",
+  "Lymphatic Endothelial",
+  "Schwann Cell",
+  "Myelinating Schwann Cell",
+  "Muscle Progenitor",
+  "Skeletal Muscle",
+  "Erythrocyte"
+)
+
+other_composition$cell_type <- factor(
+  other_composition$cell_type,
+  levels = celltype_order
+)
+```
+
+```{r}
+ggplot(
+  other_composition,
+  aes(x = dataset, y = percent, fill = cell_type)
+) +
+  geom_col(width = 0.7) +
+  labs(
+    x = NULL,
+    y = "Cell percentage",
+    fill = "Cell type",
+    title = "Other Cell Composition in Neonatal and Adult Tendon"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(size = 11),
+    axis.text.y = element_text(size = 10),
+    axis.title.y = element_text(size = 11),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9),
+    plot.title = element_text(size = 13, face = "bold")
+  )
+
+ggsave(
+  filename = file.path(fig_dir, "other_annotated_umap.png"),
+  width = 9,
+  height = 7,
+  dpi = 300
+)
+```
+
