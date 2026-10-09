@@ -15,13 +15,13 @@ library(pheatmap)
 library(scCustomize)
 library(stringr)
 
-data_dir <- "../../data/neonate"
+data_dir <- "../../data/combined"
 fig_dir <- "../../results/neonate"
 
 ```
 
 ```{r}
-neonate <- readRDS(file.path(data_dir, "neonate_annotated.rds"))
+neonate <- readRDS(file.path(data_dir, "neonate_final_annotated.rds"))
 gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
 ```
 
