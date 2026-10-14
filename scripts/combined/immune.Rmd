@@ -26,11 +26,11 @@ dir.create(paste0(fig_dir, "/immune"), recursive = TRUE, showWarnings = FALSE)
 
 im_dir <- "../../results/combined/immune"
 
-obj <- readRDS(file.path(data_dir, "immune_combined.rds"))
+#obj <- readRDS(file.path(data_dir, "immune_combined.rds"))
 
 #saveRDS(obj, file.path(data_dir, "immune_processed.rds"))
 
-#obj <- readRDS(file.path(data_dir, "immune_processed.rds"))
+obj <- readRDS(file.path(data_dir, "immune_processed.rds"))
 
 ```
 
@@ -764,6 +764,17 @@ p_immune_abundance <- ggplot(
   )
 
 p_immune_abundance
+
+ggsave(
+  filename = file.path(
+    im_dir,
+    "immune_abundance.png"
+  ),
+  plot = p_immune_abundance,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
 ```
 
 

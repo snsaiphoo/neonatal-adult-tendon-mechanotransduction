@@ -1,0 +1,1643 @@
+---
+title: "slingshot"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+library(slingshot)
+
+data_dir <- "../../data/neonate"
+fig_dir <- "../../results/neonate/slingshot"
+
+obj_path <- file.path(data_dir, "neonate_mesenchymal_subset.rds")
+```
+
+
+```{r}
+# ---- Load existing Seurat object ----
+obj <- readRDS(obj_path)
+```
+
+```{r}
+# Convert the Seurat object
+sce <- as.SingleCellExperiment(obj)
+
+# Explicitly store the cell type grouping
+colData(sce)$cell_type <- factor(
+  obj$cell_type
+)
+
+# Transfer the existing UMAP coordinates
+reducedDim(sce, "UMAP") <- Embeddings(
+  obj,
+  reduction = "umap"
+)
+
+# Verify the input
+table(colData(sce)$cell_type)
+dim(reducedDim(sce, "UMAP"))
+```
+```{r}
+set.seed(123)
+
+# Inspect the smallest groups
+sort(table(colData(sce)$cell_type))
+
+# Temporarily exclude only the one-cell Fibroblast annotation
+keep <- as.character(colData(sce)$cell_type) != "Fibroblast"
+
+sce_test <- sce[, keep]
+
+colData(sce_test)$cell_type <- droplevels(
+  factor(as.character(colData(sce_test)$cell_type))
+)
+
+# Check group sizes
+table(colData(sce_test)$cell_type)
+
+# Retry Slingshot
+sce_test <- slingshot(
+  sce_test,
+  clusterLabels = "cell_type",
+  reducedDim = "UMAP",
+  start.clus = "Developmental Mesenchymal Progenitor"
+)
+
+# Inspect the inferred lineages
+slingLineages(sce_test)
+```
+```{r}
+library(SingleCellExperiment)
+library(slingshot)
+
+# Exclude Cycling Activated Fibroblast
+keep <- as.character(colData(sce_test)$cell_type) !=
+  "Cycling Activated Fibroblast"
+
+sce_no_cycling <- sce_test[, keep]
+
+# Drop unused cell-type factor levels
+colData(sce_no_cycling)$cell_type <- droplevels(
+  factor(as.character(colData(sce_no_cycling)$cell_type))
+)
+
+# Check remaining populations
+table(colData(sce_no_cycling)$cell_type)
+
+# Rerun Slingshot using the same UMAP and starting population
+sce_no_cycling <- slingshot(
+  sce_no_cycling,
+  clusterLabels = "cell_type",
+  reducedDim = "UMAP",
+  start.clus = "Developmental Mesenchymal Progenitor"
+)
+
+# Inspect the new lineages
+slingLineages(sce_no_cycling)
+```
+
+
+```{r}
+sce_test_dmc <- slingshot(
+  sce_test,
+  clusterLabels = "cell_type",
+  reducedDim = "UMAP",
+  start.clus = "Developmental Mesenchymal Cells"
+)
+
+# Inspect the inferred lineages
+slingLineages(sce_test_dmc)
+```
+```{r}
+sce_test_single <- slingshot(
+  sce_test,
+  clusterLabels = "cell_type",
+  reducedDim = "UMAP",
+  start.clus = "Developmental Mesenchymal Progenitor",
+  end.clus = "Tenocyte"
+)
+
+slingLineages(sce_test_single)
+```
+```{r}
+library(SingleCellExperiment)
+library(slingshot)
+
+# Remove chondrogenic cells
+keep_cells <- colData(sce_test)$cell_type !=
+  "Chondrogenic Mesenchymal Cells"
+
+sce_no_chondro <- sce_test[, keep_cells]
+
+# Remove unused factor levels from cell-type labels
+colData(sce_no_chondro)$cell_type <- droplevels(
+  factor(colData(sce_no_chondro)$cell_type)
+)
+
+# Re-run Slingshot using the filtered cell-type labels
+sce_no_chondro <- slingshot(
+  sce_no_chondro,
+  clusterLabels = "cell_type",
+  reducedDim = "UMAP",
+  start.clus = "Developmental Mesenchymal Progenitor"
+)
+
+# Check which cell types remain
+table(colData(sce_no_chondro)$cell_type)
+
+# Inspect inferred lineages
+slingLineages(sce_no_chondro)
+
+# Check cells assigned pseudotime
+colSums(!is.na(slingPseudotime(sce_no_chondro)))
+```
+```{r}
+library(slingshot)
+library(ggplot2)
+
+# Use existing figure directory
+fig_dir <- "../../results/neonate/slingshot"
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Extract pseudotime and cell types
+pt <- slingPseudotime(sce_no_chondro)
+cell_type <- colData(sce_no_chondro)$cell_type
+
+# Cell-type order
+cell_type_order <- c(
+  "Developmental Mesenchymal Progenitor",
+  "Developmental Mesenchymal Cells",
+  "Activated Fibroblast",
+  "Cycling Activated Fibroblast",
+  "Tenocyte"
+)
+
+# Create one dot plot per lineage
+for (i in seq_len(ncol(pt))) {
+
+  plot_df <- data.frame(
+    cell_id = colnames(sce_no_chondro),
+    pseudotime = pt[, i],
+    cell_type = as.character(cell_type)
+  )
+
+  # Keep cells assigned pseudotime in this lineage
+  plot_df <- plot_df[!is.na(plot_df$pseudotime), ]
+
+  plot_df$cell_type <- factor(
+    plot_df$cell_type,
+    levels = cell_type_order
+  )
+
+  p <- ggplot(
+    plot_df,
+    aes(
+      x = pseudotime,
+      y = cell_type,
+      colour = cell_type
+    )
+  ) +
+    geom_point(
+      position = position_jitter(height = 0.18, width = 0),
+      size = 0.5,
+      alpha = 0.6
+    ) +
+    theme_classic(base_size = 12) +
+    labs(
+      title = paste("Cell types along pseudotime - Lineage", i),
+      x = "Pseudotime",
+      y = NULL,
+      colour = "Cell type"
+    ) +
+    theme(
+      legend.position = "none",
+      axis.text.y = element_text(size = 10)
+    )
+
+  print(p)
+
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0("pseudotime_celltype_no_chondro_lineage", i, ".png")
+    ),
+    plot = p,
+    width = 11,
+    height = 5,
+    dpi = 300
+  )
+}
+```
+
+```{r}
+# Keep only the cell types along the proposed path
+path_cell_types <- c(
+  "Developmental Mesenchymal Progenitor",
+  "Developmental Mesenchymal Cells",
+  "Activated Fibroblast",
+  "Tenocyte"
+)
+
+keep_cells <- colData(sce_test)$cell_type %in% path_cell_types
+
+sce_single_test <- sce_test[, keep_cells]
+
+# Reset cell-type factor levels
+colData(sce_single_test)$cell_type <- droplevels(
+  factor(colData(sce_single_test)$cell_type)
+)
+
+# Run Slingshot
+sce_single_test <- slingshot(
+  sce_single_test,
+  clusterLabels = "cell_type",
+  reducedDim = "UMAP",
+  start.clus = "Developmental Mesenchymal Progenitor",
+  end.clus = "Tenocyte"
+)
+
+# Check the result
+slingLineages(sce_single_test)
+
+# Count cells assigned pseudotime
+colSums(!is.na(slingPseudotime(sce_single_test)))
+```
+```{r}
+library(slingshot)
+
+# Plot the single trajectory on the existing UMAP
+umap <- reducedDim(sce_single_test, "UMAP")
+cell_type <- factor(colData(sce_single_test)$cell_type)
+
+png(
+  file.path(fig_dir, "trajectory_single_lineage.png"),
+  width = 3000,
+  height = 2400,
+  res = 300
+)
+
+plot(
+  umap,
+  col = as.integer(cell_type),
+  pch = 16,
+  cex = 0.35,
+  asp = 1,
+  xlab = "UMAP 1",
+  ylab = "UMAP 2",
+  main = "Single Slingshot Lineage"
+)
+
+lines(
+  SlingshotDataSet(sce_single_test),
+  type = "curves",
+  col = "black",
+  lwd = 3
+)
+
+legend(
+  "topright",
+  legend = levels(cell_type),
+  col = seq_along(levels(cell_type)),
+  pch = 16,
+  cex = 0.7,
+  bty = "n",
+  xpd = TRUE
+)
+
+dev.off()
+```
+```{r}
+# Save single-lineage Slingshot object
+saveRDS(
+  sce_single_test,
+  file = "../../data/neonate/slingshot/sce_single_test.rds"
+)
+```
+
+```{r}
+library(ggplot2)
+
+fig_dir <- "../../results/neonate/slingshot"
+
+# Extract pseudotime and cell type
+pt <- slingPseudotime(sce_single_test)[, 1]
+
+plot_df <- data.frame(
+  cell_id = colnames(sce_single_test),
+  pseudotime = pt,
+  cell_type = colData(sce_single_test)$cell_type
+)
+
+plot_df <- plot_df[!is.na(plot_df$pseudotime), ]
+
+# Set cell-type order
+plot_df$cell_type <- factor(
+  plot_df$cell_type,
+  levels = c(
+    "Developmental Mesenchymal Progenitor",
+    "Developmental Mesenchymal Cells",
+    "Activated Fibroblast",
+    "Tenocyte"
+  )
+)
+
+# Horizontal dot plot
+p <- ggplot(
+  plot_df,
+  aes(x = pseudotime, y = cell_type, colour = cell_type)
+) +
+  geom_point(
+    position = position_jitter(height = 0.18, width = 0),
+    size = 0.5,
+    alpha = 0.6
+  ) +
+  theme_classic(base_size = 12) +
+  labs(
+    title = "Cell types along single-lineage pseudotime",
+    x = "Pseudotime",
+    y = NULL,
+    colour = "Cell type"
+  ) +
+  theme(
+    legend.position = "none",
+    axis.text.y = element_text(size = 10)
+  )
+
+print(p)
+
+ggsave(
+  file.path(fig_dir, "pseudotime_celltype_dotplot.png"),
+  p,
+  width = 11,
+  height = 5,
+  dpi = 300
+)
+```
+
+```{r}
+library(slingshot)
+library(ggplot2)
+
+fig_dir <- "../../results/neonate/slingshot"
+
+# Extract UMAP coordinates and pseudotime
+umap <- reducedDim(sce_single_test, "UMAP")
+pt <- slingPseudotime(sce_single_test)[, 1]
+
+plot_df <- data.frame(
+  UMAP_1 = umap[, 1],
+  UMAP_2 = umap[, 2],
+  pseudotime = pt,
+  cell_type = colData(sce_single_test)$cell_type
+)
+
+p_pseudotime <- ggplot(
+  plot_df,
+  aes(x = UMAP_1, y = UMAP_2, colour = pseudotime)
+) +
+  geom_point(size = 0.5) +
+  scale_colour_viridis_c(option = "plasma", na.value = "grey80") +
+  theme_classic() +
+  labs(
+    title = "Single-lineage Slingshot pseudotime",
+    colour = "Pseudotime",
+    x = "UMAP 1",
+    y = "UMAP 2"
+  )
+
+print(p_pseudotime)
+
+ggsave(
+  file.path(fig_dir, "pseudotime_single_lineage.png"),
+  p_pseudotime,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+```
+
+
+```{r}
+library(Seurat)
+library(ggplot2)
+library(dplyr)
+
+# Desired cell-state order
+path_order <- c(
+  "Developmental Mesenchymal Progenitor",
+  "Developmental Mesenchymal Cells",
+  "Activated Fibroblast",
+  "Cycling Activated Fibroblast",
+  "Tenocyte"
+)
+
+# Get existing UMAP coordinates and cell annotations
+umap <- Embeddings(obj, "umap")[, 1:2]
+
+df <- data.frame(
+  cell_id = rownames(umap),
+  UMAP_1 = umap[, 1],
+  UMAP_2 = umap[, 2],
+  cell_type = obj$cell_type
+) %>%
+  filter(cell_type %in% path_order)
+
+# Calculate cell-type centroids
+centroids <- df %>%
+  group_by(cell_type) %>%
+  summarise(
+    UMAP_1 = median(UMAP_1),
+    UMAP_2 = median(UMAP_2),
+    .groups = "drop"
+  ) %>%
+  mutate(order = match(cell_type, path_order)) %>%
+  arrange(order)
+
+# Plot cells and the proposed single path
+p <- ggplot(df, aes(UMAP_1, UMAP_2, colour = cell_type)) +
+  geom_point(size = 0.4, alpha = 0.5) +
+  geom_path(
+    data = centroids,
+    aes(UMAP_1, UMAP_2, group = 1),
+    inherit.aes = FALSE,
+    colour = "black",
+    linewidth = 1.2
+  ) +
+  geom_point(
+    data = centroids,
+    aes(UMAP_1, UMAP_2),
+    inherit.aes = FALSE,
+    colour = "black",
+    size = 2
+  ) +
+  theme_classic() +
+  labs(
+    title = "Proposed linear cell-state progression",
+    subtitle = "Centroid-based path; not inferred pseudotime",
+    x = "UMAP 1",
+    y = "UMAP 2",
+    colour = "Cell type"
+  )
+
+print(p)
+
+# Save figure
+ggsave(
+  file.path(fig_dir, "proposed_linear_trajectory.png"),
+  p,
+  width = 9,
+  height = 7,
+  dpi = 300
+)
+```
+
+```{r}
+library(slingshot)
+library(SingleCellExperiment)
+library(ggplot2)
+
+# Output directory
+out_dir <- "../../data/neonate/slingshot"
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Save both fitted objects
+saveRDS(
+  sce_test,
+  file.path(out_dir, "slingshot_with_cycling.rds")
+)
+
+saveRDS(
+  sce_no_cycling,
+  file.path(out_dir, "slingshot_without_cycling.rds")
+)
+
+# Save inferred lineage definitions
+capture.output(
+  print(slingLineages(sce_test)),
+  file = file.path(out_dir, "lineages_with_cycling.txt")
+)
+
+capture.output(
+  print(slingLineages(sce_no_cycling)),
+  file = file.path(out_dir, "lineages_without_cycling.txt")
+)
+```
+
+```{r}
+# Helper function to export pseudotime
+save_pseudotime <- function(sce, filename) {
+
+  pt <- slingPseudotime(sce)
+
+  df <- data.frame(
+    cell_id = colnames(sce),
+    cell_type = as.character(colData(sce)$cell_type),
+    pt,
+    check.names = FALSE
+  )
+
+  write.csv(
+    df,
+    file.path(out_dir, filename),
+    row.names = FALSE
+  )
+
+  return(df)
+}
+
+pt_with_cycling <- save_pseudotime(
+  sce_test,
+  "pseudotime_with_cycling.csv"
+)
+
+pt_without_cycling <- save_pseudotime(
+  sce_no_cycling,
+  "pseudotime_without_cycling.csv"
+)
+
+pt_with_cycling <- save_pseudotime(
+  sce_single_test,
+  "pseudotime_single.csv"
+)
+```
+
+```{r}
+plot_pseudotime <- function(sce, prefix, out_dir) {
+
+  umap <- as.data.frame(reducedDim(sce, "UMAP"))
+  colnames(umap) <- c("UMAP_1", "UMAP_2")
+
+  umap$cell_type <- as.character(colData(sce)$cell_type)
+
+  pt <- slingPseudotime(sce)
+
+  for (i in seq_len(ncol(pt))) {
+
+    plot_df <- umap
+    plot_df$pseudotime <- pt[, i]
+
+    p <- ggplot(
+      plot_df,
+      aes(UMAP_1, UMAP_2, color = pseudotime)
+    ) +
+      geom_point(size = 0.4, na.rm = TRUE) +
+      scale_color_viridis_c(
+        option = "plasma",
+        na.value = "grey85"
+      ) +
+      theme_classic() +
+      labs(
+        title = paste(prefix, "- Lineage", i),
+        color = "Pseudotime"
+      )
+
+    ggsave(
+      filename = file.path(
+        fig_dir,
+        paste0(prefix, "_lineage_", i, ".png")
+      ),
+      plot = p,
+      width = 8,
+      height = 6,
+      dpi = 300
+    )
+  }
+}
+
+plot_pseudotime(
+  sce_test,
+  "with_cycling",
+  out_dir
+)
+
+plot_pseudotime(
+  sce_no_cycling,
+  "without_cycling",
+  out_dir
+)
+
+plot_pseudotime(
+  sce_single_test,
+  "single",
+  fig_dir
+)
+
+
+```
+
+### Slingshot sensitivity analysis
+
+Slingshot was run using annotated cell types as cluster labels and the existing UMAP embedding, with Developmental Mesenchymal Progenitor specified as the starting group. The initial analysis inferred three lineages, each passing through Cycling Activated Fibroblasts. A sensitivity analysis excluding Cycling Activated Fibroblasts inferred two lineages, with Developmental Mesenchymal Cells appearing as an intermediate in both paths. Tenocytes were included in both analyses. The singleton Fibroblast annotation was excluded from both runs because the initial Slingshot fit failed when this group was included.
+
+These results indicate that inferred lineage topology is sensitive to the inclusion of Cycling Activated Fibroblasts. The proposed differentiation relationships require further validation using gene-expression patterns and alternative embeddings.
+
+```{r}
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(slingshot)
+library(SingleCellExperiment)
+
+# ============================================================
+# 2. Identify UCell pathway scores
+# ============================================================
+
+pathway_cols <- grep(
+  "_UCell$",
+  colnames(obj@meta.data),
+  value = TRUE
+)
+
+pathway_cols <- grep(
+  "YAP|TEAD|Integrin|FAK|RhoA|ROCK|Myofibroblast|ECM|TGF|SMAD|Fibroblast",
+  pathway_cols,
+  value = TRUE,
+  ignore.case = TRUE
+)
+
+print(pathway_cols)
+
+# ============================================================
+# 3. Combine pseudotime with pathway scores
+# ============================================================
+
+make_pathway_df <- function(
+    sce,
+    seurat_obj,
+    pathway_cols,
+    model_name
+) {
+
+  cell_ids <- colnames(sce)
+
+  # Match cells by barcode
+  idx <- match(
+    cell_ids,
+    rownames(seurat_obj@meta.data)
+  )
+
+  if (anyNA(idx)) {
+    stop("Some trajectory cells could not be matched to Seurat metadata.")
+  }
+
+  # Extract pseudotime for each lineage
+  pt <- as.matrix(slingPseudotime(sce))
+
+  pt_df <- data.frame(
+    cell_id = cell_ids,
+    cell_type = as.character(colData(sce)$cell_type),
+    pt,
+    check.names = FALSE
+  )
+
+  colnames(pt_df)[3:ncol(pt_df)] <- paste0(
+    "Lineage",
+    seq_len(ncol(pt))
+  )
+
+  pt_long <- pivot_longer(
+    pt_df,
+    cols = starts_with("Lineage"),
+    names_to = "lineage",
+    values_to = "pseudotime"
+  )
+
+  # Extract pathway scores
+  score_df <- data.frame(
+    cell_id = cell_ids,
+    seurat_obj@meta.data[
+      idx,
+      pathway_cols,
+      drop = FALSE
+    ],
+    check.names = FALSE
+  )
+
+  score_long <- pivot_longer(
+    score_df,
+    cols = all_of(pathway_cols),
+    names_to = "pathway",
+    values_to = "score"
+  )
+
+  # Combine scores with pseudotime
+  result <- pt_long |>
+    inner_join(score_long, by = "cell_id") |>
+    mutate(model = model_name) |>
+    filter(
+      is.finite(pseudotime),
+      is.finite(score)
+    )
+
+  result
+}
+
+# Model with cycling cells
+pathway_with_cycling <- make_pathway_df(
+  sce = sce_test,
+  seurat_obj = obj,
+  pathway_cols = pathway_cols,
+  model_name = "With cycling"
+)
+
+# Model without cycling cells
+pathway_without_cycling <- make_pathway_df(
+  sce = sce_no_cycling,
+  seurat_obj = obj,
+  pathway_cols = pathway_cols,
+  model_name = "Without cycling"
+)
+
+pathway_data <- bind_rows(
+  pathway_with_cycling,
+  pathway_without_cycling
+)
+
+# Save the combined long-format data
+write.csv(
+  pathway_data,
+  file.path(
+    fig_dir,
+    "mechanotransduction_scores_by_pseudotime.csv"
+  ),
+  row.names = FALSE
+)
+
+# ============================================================
+# 4. Standardize pathway scores within each model/lineage
+# ============================================================
+
+pathway_data <- pathway_data |>
+  group_by(model, lineage, pathway) |>
+  mutate(
+    score_z = {
+      score_sd <- sd(score, na.rm = TRUE)
+
+      if (is.finite(score_sd) && score_sd > 0) {
+        (score - mean(score, na.rm = TRUE)) / score_sd
+      } else {
+        NA_real_
+      }
+    }
+  ) |>
+  ungroup()
+
+# ============================================================
+# 5. Plot one figure per lineage
+#    All pathways overlaid as LOESS curves
+# ============================================================
+
+plot_lineage_pathways <- function(
+    df,
+    model_name,
+    lineage_name,
+    fig_dir
+) {
+
+  plot_df <- df |>
+    filter(
+      model == model_name,
+      lineage == lineage_name,
+      is.finite(score_z)
+    )
+
+  if (nrow(plot_df) == 0) {
+    warning(
+      "No usable data for ",
+      model_name, " / ", lineage_name
+    )
+    return(NULL)
+  }
+
+  p <- ggplot(
+    plot_df,
+    aes(
+      x = pseudotime,
+      y = score_z,
+      color = pathway
+    )
+  ) +
+    geom_smooth(
+      method = "loess",
+      formula = y ~ x,
+      se = FALSE,
+      linewidth = 1.1,
+      span = 0.75
+    ) +
+    theme_classic() +
+    labs(
+      title = paste(
+        "Mechanotransduction Along",
+        lineage_name,
+        "-",
+        model_name
+      ),
+      x = "Slingshot pseudotime",
+      y = "Standardized UCell score (z-score)",
+      color = "Pathway"
+    ) +
+    theme(
+      plot.title = element_text(
+        face = "bold",
+        size = 12
+      ),
+      legend.position = "right",
+      legend.text = element_text(size = 8)
+    )
+
+  # Construct filename
+  model_prefix <- if (model_name == "With cycling") {
+    "with_cycling"
+  } else {
+    "without_cycling"
+  }
+
+  lineage_suffix <- gsub(
+    "[^A-Za-z0-9]+",
+    "_",
+    lineage_name
+  )
+
+  filename <- paste0(
+    "pathways_",
+    model_prefix,
+    "_",
+    lineage_suffix,
+    ".png"
+  )
+
+  ggsave(
+    filename = file.path(fig_dir, filename),
+    plot = p,
+    width = 11,
+    height = 7,
+    dpi = 300
+  )
+
+  return(p)
+}
+
+# ============================================================
+# 6. Generate one plot per lineage for each model
+# ============================================================
+
+models <- c(
+  "With cycling",
+  "Without cycling"
+)
+
+plots <- list()
+
+for (model_name in models) {
+
+  model_lineages <- unique(
+    pathway_data$lineage[pathway_data$model == model_name]
+  )
+
+  for (lineage_name in model_lineages) {
+
+    plot_name <- paste(
+      gsub(" ", "_", model_name),
+      lineage_name,
+      sep = "_"
+    )
+
+    plots[[plot_name]] <- plot_lineage_pathways(
+      df = pathway_data,
+      model_name = model_name,
+      lineage_name = lineage_name,
+      fig_dir = fig_dir
+    )
+  }
+}
+
+# ============================================================
+# 7. List saved plots
+# ============================================================
+
+list.files(
+  fig_dir,
+  pattern = "^pathways_.*\\.png$",
+  full.names = TRUE
+)
+
+
+```
+```{r}
+#IMPORTN
+library(slingshot)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# Use your existing figure directory
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Pathways to plot
+pathways <- c(
+  "YAP_TEAD_UCell",
+  "Integrin_FAK_UCell",
+  "RhoA_ROCK_UCell",
+  "Myofibroblast_UCell",
+  "TGFb_Core_UCell","HALLMARK_TGF_BETA_SIGNALING_UCell"    ,  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell"
+  
+)
+
+pathways <- intersect(pathways, colnames(obj@meta.data))
+
+# Extract pseudotime from the single lineage
+pt <- slingPseudotime(sce_single_test)[, 1]
+
+pt_df <- data.frame(
+  cell_id = colnames(sce_single_test),
+  pseudotime = pt
+) %>%
+  filter(!is.na(pseudotime))
+
+# Extract UCell scores and condition
+score_df <- FetchData(
+  obj,
+  vars = c("condition", pathways),
+  cells = pt_df$cell_id
+)
+
+score_df$cell_id <- rownames(score_df)
+
+# Join pseudotime, scores, and condition
+plot_df <- inner_join(pt_df, score_df, by = "cell_id") %>%
+  pivot_longer(
+    cols = all_of(pathways),
+    names_to = "pathway",
+    values_to = "score"
+  ) %>%
+  filter(!is.na(score))
+
+# Standardize scores within each pathway for visualization
+plot_df <- plot_df %>%
+  group_by(pathway) %>%
+  mutate(score_z = as.numeric(scale(score))) %>%
+  ungroup()
+
+# Save plotting data
+write.csv(
+  plot_df,
+  file.path(fig_dir, "single_lineage_pathway_loess_data.csv"),
+  row.names = FALSE
+)
+
+# Generate one LOESS plot per pathway
+for (pw in pathways) {
+
+  df_pw <- filter(plot_df, pathway == pw)
+
+  p <- ggplot(
+    df_pw,
+    aes(x = pseudotime, y = score_z, colour = condition)
+  ) +
+    geom_smooth(
+      method = "loess",
+      formula = y ~ x,
+      span = 0.75,
+      se = TRUE,
+      linewidth = 1
+    ) +
+    theme_classic(base_size = 12) +
+    labs(
+      title = pw,
+      subtitle = "Single-lineage pseudotime",
+      x = "Pseudotime",
+      y = "Standardized UCell score",
+      colour = "Condition"
+    )
+
+  print(p)
+
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0("loess_single_lineage_", pw, ".png")
+    ),
+    plot = p,
+    width = 7,
+    height = 5,
+    dpi = 300
+  )
+}
+```
+
+```{r}
+
+library(ggplot2)
+library(slingshot)
+library(SingleCellExperiment)
+
+# Function to plot Slingshot curves on the UMAP
+plot_slingshot_curves <- function(sce, plot_title, filename, fig_dir) {
+
+  # Extract UMAP coordinates
+  umap_df <- as.data.frame(
+    reducedDim(sce, "UMAP")
+  )
+
+  colnames(umap_df) <- c("UMAP_1", "UMAP_2")
+
+  umap_df$cell_type <- factor(
+    as.character(colData(sce)$cell_type)
+  )
+
+  # Plot cells coloured by annotated cell type
+  p <- ggplot(
+    umap_df,
+    aes(x = UMAP_1, y = UMAP_2, color = cell_type)
+  ) +
+    geom_point(
+      size = 0.4,
+      alpha = 0.75
+    ) +
+    theme_classic() +
+    labs(
+      title = plot_title,
+      x = "UMAP 1",
+      y = "UMAP 2",
+      color = "Cell type"
+    ) +
+    theme(
+      plot.title = element_text(
+        face = "bold",
+        hjust = 0.5
+      ),
+      legend.position = "right"
+    )
+
+  # Extract Slingshot fitted curves
+  curves <- slingCurves(sce)
+
+  # Add each fitted lineage as a black curve
+  for (i in seq_along(curves)) {
+
+    curve <- curves[[i]]
+
+    curve_df <- data.frame(
+      UMAP_1 = curve$s[curve$ord, 1],
+      UMAP_2 = curve$s[curve$ord, 2]
+    )
+
+    p <- p +
+      geom_path(
+        data = curve_df,
+        aes(x = UMAP_1, y = UMAP_2),
+        inherit.aes = FALSE,
+        color = "black",
+        linewidth = 1.1
+      )
+  }
+
+  # Save figure
+  ggsave(
+    filename = file.path(fig_dir, filename),
+    plot = p,
+    width = 10,
+    height = 7.5,
+    dpi = 300
+  )
+
+  return(p)
+}
+
+# ============================================================
+# 1. Slingshot WITH Cycling Activated Fibroblasts
+# ============================================================
+
+p_with_cycling <- plot_slingshot_curves(
+  sce = sce_test,
+  plot_title = "Neonatal Slingshot Trajectories (With Cycling Cells)",
+  filename = "slingshot_curves_with_cycling.png",
+  fig_dir = fig_dir
+)
+
+# ============================================================
+# 2. Slingshot WITHOUT Cycling Activated Fibroblasts
+# ============================================================
+
+p_without_cycling <- plot_slingshot_curves(
+  sce = sce_no_cycling,
+  plot_title = "Neonatal Slingshot Trajectories (Without Cycling Cells)",
+  filename = "slingshot_curves_without_cycling.png",
+  fig_dir = fig_dir
+)
+
+# Display plots
+print(p_with_cycling)
+print(p_without_cycling)
+
+```
+```{r}
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(slingshot)
+library(SingleCellExperiment)
+library(Seurat)
+
+# Store the two fitted models
+slingshot_models <- list(
+  "With cycling" = sce_test,
+  "Without cycling" = sce_no_cycling
+)
+
+# Plot cell density for each model and lineage
+for (model_name in names(slingshot_models)) {
+
+  sce <- slingshot_models[[model_name]]
+  pt <- as.matrix(slingPseudotime(sce))
+
+  for (i in seq_len(ncol(pt))) {
+
+    density_df <- data.frame(
+      pseudotime = pt[, i]
+    ) |>
+      filter(is.finite(pseudotime))
+
+    p <- ggplot(
+      density_df,
+      aes(x = pseudotime)
+    ) +
+      geom_histogram(
+        bins = 30,
+        color = "white"
+      ) +
+      theme_classic() +
+      labs(
+        title = paste(
+          "Cell Density -",
+          model_name,
+          "- Lineage",
+          i
+        ),
+        x = "Slingshot pseudotime",
+        y = "Number of cells"
+      )
+
+    model_prefix <- if (model_name == "With cycling") {
+      "with_cycling"
+    } else {
+      "without_cycling"
+    }
+
+    ggsave(
+      file.path(
+        fig_dir,
+        paste0(
+          "cell_density_",
+          model_prefix,
+          "_lineage_",
+          i,
+          ".png"
+        )
+      ),
+      p,
+      width = 7,
+      height = 5,
+      dpi = 300
+    )
+  }
+}
+
+```
+
+```{r}
+
+# Standardize pathway scores separately within each model/lineage
+pathway_validation <- pathway_data |>
+  group_by(model, lineage, pathway) |>
+  mutate(
+    score_z = {
+      s <- sd(score, na.rm = TRUE)
+      if (is.finite(s) && s > 0) {
+        (score - mean(score, na.rm = TRUE)) / s
+      } else {
+        NA_real_
+      }
+    }
+  ) |>
+  ungroup() |>
+  filter(is.finite(score_z))
+
+# Function to compare LOESS and binned medians
+plot_smoother_comparison <- function(
+    df,
+    model_name,
+    lineage_name,
+    fig_dir
+) {
+
+  plot_df <- df |>
+    filter(
+      model == model_name,
+      lineage == lineage_name
+    )
+
+  if (nrow(plot_df) == 0) return(NULL)
+
+  # Divide each lineage into 20 pseudotime bins
+  binned_df <- plot_df |>
+    group_by(pathway) |>
+    mutate(
+      pt_bin = ntile(pseudotime, 20)
+    ) |>
+    group_by(pathway, pt_bin) |>
+    summarise(
+      pseudotime = median(pseudotime),
+      median_score = median(score_z, na.rm = TRUE),
+      n_cells = n(),
+      .groups = "drop"
+    )
+
+  p <- ggplot(
+    plot_df,
+    aes(x = pseudotime, y = score_z, color = pathway)
+  ) +
+    # Original LOESS trend
+    geom_smooth(
+      method = "loess",
+      formula = y ~ x,
+      span = 0.75,
+      se = FALSE,
+      linewidth = 0.8
+    ) +
+    # More robust binned median trend
+    geom_line(
+      data = binned_df,
+      aes(
+        x = pseudotime,
+        y = median_score,
+        color = pathway
+      ),
+      inherit.aes = FALSE,
+      linetype = "dashed",
+      linewidth = 0.8
+    ) +
+    theme_classic() +
+    labs(
+      title = paste(
+        "Smoother Validation -",
+        model_name,
+        "-",
+        lineage_name
+      ),
+      subtitle = "Solid = LOESS; dashed = binned median",
+      x = "Slingshot pseudotime",
+      y = "Standardized UCell score",
+      color = "Pathway"
+    ) +
+    theme(
+      plot.title = element_text(face = "bold"),
+      legend.position = "right"
+    )
+
+  prefix <- if (model_name == "With cycling") {
+    "with_cycling"
+  } else {
+    "without_cycling"
+  }
+
+  ggsave(
+    file.path(
+      fig_dir,
+      paste0(
+        "smoother_validation_",
+        prefix,
+        "_",
+        lineage_name,
+        ".png"
+      )
+    ),
+    p,
+    width = 12,
+    height = 7,
+    dpi = 300
+  )
+
+  p
+}
+
+# Generate a plot for each inferred lineage
+smoother_plots <- list()
+
+for (model_name in unique(pathway_validation$model)) {
+
+  lineages <- unique(
+    pathway_validation$lineage[
+      pathway_validation$model == model_name
+    ]
+  )
+
+  for (lin in lineages) {
+
+    plot_id <- paste(model_name, lin, sep = "_")
+
+    smoother_plots[[plot_id]] <- plot_smoother_comparison(
+      pathway_validation,
+      model_name,
+      lin,
+      fig_dir
+    )
+  }
+}
+
+```
+
+```{r}
+
+library(SingleCellExperiment)
+
+# ============================================================
+# Save all analysis objects generated so far
+# ============================================================
+
+slingshot_dir <- file.path(data_dir, "slingshot")
+
+dir.create(
+  slingshot_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Objects to save
+objects_to_save <- list(
+  obj = obj,
+  sce_test = sce_test,
+  sce_no_cycling = sce_no_cycling,
+  pathway_data = pathway_data,
+  pathway_validation = pathway_validation
+)
+
+# Save each object as an individual RDS file
+for (object_name in names(objects_to_save)) {
+
+  saveRDS(
+    objects_to_save[[object_name]],
+    file = file.path(
+      slingshot_dir,
+      paste0(object_name, ".rds")
+    )
+  )
+
+  message("Saved: ", object_name, ".rds")
+}
+
+# ============================================================
+# Confirm saved files
+# ============================================================
+
+list.files(
+  slingshot_dir,
+  full.names = TRUE
+)
+
+```
+```{r}
+library(Seurat)
+library(SingleCellExperiment)
+library(slingshot)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# Keep your existing figure directory
+fig_dir <- "../../results/neonate/slingshot"
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+marker_genes <- c(
+  "Pdgfra", "Ly6a", "Cd34",
+  "Postn", "Cthrc1", "Col1a1", "Acta2",
+  "Scx", "Tnmd", "Mkx",
+  "Sox9", "Acan", "Col2a1"
+)
+
+# Extract normalized expression from Seurat
+available_genes <- intersect(marker_genes, rownames(obj))
+
+if (length(available_genes) == 0) {
+  stop("None of the candidate marker genes were found in obj.")
+}
+
+expr <- FetchData(
+  obj,
+  vars = available_genes,
+  cells = colnames(obj),
+  layer = "data"
+)
+
+expr$cell_id <- rownames(expr)
+
+# Function to prepare and plot marker expression along each lineage
+plot_marker_validation <- function(sce, model_name, expr, fig_dir) {
+
+  pt <- slingPseudotime(sce, na = TRUE)
+  cell_ids <- colnames(sce)
+
+  # Match expression and pseudotime by cell barcode
+  common_cells <- intersect(cell_ids, expr$cell_id)
+
+  if (length(common_cells) == 0) {
+    stop("No matching cell barcodes between SCE and Seurat object.")
+  }
+
+  pt_df <- as.data.frame(pt[common_cells, , drop = FALSE])
+  pt_df$cell_id <- common_cells
+
+  expr_df <- expr[match(common_cells, expr$cell_id), , drop = FALSE]
+
+  plot_df <- bind_cols(
+    pt_df,
+    expr_df[, available_genes, drop = FALSE]
+  ) %>%
+    pivot_longer(
+      cols = all_of(available_genes),
+      names_to = "gene",
+      values_to = "expression"
+    ) %>%
+    pivot_longer(
+      cols = starts_with("Lineage"),
+      names_to = "lineage",
+      values_to = "pseudotime"
+    ) %>%
+    filter(!is.na(pseudotime), is.finite(pseudotime))
+
+  # Save the data used for plotting
+  write.csv(
+    plot_df,
+    file.path(fig_dir, paste0("marker_pseudotime_", model_name, ".csv")),
+    row.names = FALSE
+  )
+
+  p <- ggplot(
+    plot_df,
+    aes(x = pseudotime, y = expression)
+  ) +
+    geom_point(alpha = 0.12, size = 0.25) +
+    geom_smooth(
+      method = "loess",
+      formula = y ~ x,
+      se = TRUE,
+      span = 0.75,
+      colour = "black"
+    ) +
+    facet_grid(gene ~ lineage, scales = "free_y") +
+    theme_bw(base_size = 10) +
+    labs(
+      title = paste("Marker expression along pseudotime:", model_name),
+      x = "Slingshot pseudotime",
+      y = "Normalized expression"
+    )
+
+  ggsave(
+    file.path(fig_dir, paste0("marker_pseudotime_", model_name, ".png")),
+    p,
+    width = 12,
+    height = max(8, 0.65 * length(available_genes)),
+    dpi = 300
+  )
+
+  return(p)
+}
+
+p_markers_cycling <- plot_marker_validation(
+  sce_test, "with_cycling", expr, fig_dir
+)
+
+p_markers_no_cycling <- plot_marker_validation(
+  sce_no_cycling, "without_cycling", expr, fig_dir
+)
+```
+
+```{r}
+library(SingleCellExperiment)
+library(slingshot)
+library(Seurat)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Keep your existing figure directory
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+pathways <- c(
+  "YAP_TEAD_UCell",
+  "Integrin_FAK_UCell",
+  "RhoA_ROCK_UCell",
+  "Myofibroblast_UCell",
+  "TGFb_Core_UCell","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell", "HALLMARK_TGF_BETA_SIGNALING_UCell"
+)
+
+pathways <- intersect(pathways, colnames(obj@meta.data))
+
+# Prepare pathway scores and metadata from Seurat
+score_df <- FetchData(
+  obj,
+  vars = c("condition", "cell_type", pathways),
+  cells = colnames(obj)
+)
+
+score_df$cell_id <- rownames(score_df)
+
+plot_pathway_pseudotime <- function(sce, model_name, score_df, fig_dir) {
+
+  pt <- slingPseudotime(sce, na = TRUE)
+
+  pt_df <- as.data.frame(pt)
+  pt_df$cell_id <- rownames(pt_df)
+
+  # Join scores and metadata by cell barcode
+  joined <- inner_join(pt_df, score_df, by = "cell_id")
+
+  # Convert pseudotime columns into long format
+  long_df <- joined %>%
+    pivot_longer(
+      cols = all_of(colnames(pt)),
+      names_to = "lineage",
+      values_to = "pseudotime"
+    ) %>%
+    filter(!is.na(pseudotime), is.finite(pseudotime)) %>%
+    pivot_longer(
+      cols = all_of(pathways),
+      names_to = "pathway",
+      values_to = "score"
+    ) %>%
+    filter(!is.na(score)) %>%
+    group_by(lineage, pathway) %>%
+    mutate(
+      score_z = as.numeric(scale(score))
+    ) %>%
+    ungroup()
+
+  write.csv(
+    long_df,
+    file.path(fig_dir, paste0("pathway_pseudotime_", model_name, ".csv")),
+    row.names = FALSE
+  )
+
+  lineages <- unique(long_df$lineage)
+
+  for (lin in lineages) {
+
+    df_lin <- filter(long_df, lineage == lin)
+
+    p <- ggplot(
+      df_lin,
+      aes(x = pseudotime, y = score_z, colour = condition)
+    ) +
+      geom_smooth(
+        method = "loess",
+        formula = y ~ x,
+        se = TRUE,
+        span = 0.75
+      ) +
+      facet_wrap(~ pathway, scales = "free_y", ncol = 2) +
+      theme_bw(base_size = 11) +
+      labs(
+        title = paste(model_name, "-", lin),
+        subtitle = "UCell scores standardized within each lineage and pathway",
+        x = "Slingshot pseudotime",
+        y = "Standardized UCell score",
+        colour = "Condition"
+      )
+
+    ggsave(
+      file.path(
+        fig_dir,
+        paste0("pathway_", model_name, "_", lin, ".png")
+      ),
+      p,
+      width = 10,
+      height = 8,
+      dpi = 300
+    )
+  }
+
+  return(long_df)
+}
+
+pathway_with_cycling <- plot_pathway_pseudotime(
+  sce_test, "with_cycling", score_df, fig_dir
+)
+
+pathway_without_cycling <- plot_pathway_pseudotime(
+  sce_no_cycling, "without_cycling", score_df, fig_dir
+)
+```
+
+Along pseudotime, mechanotransduction signatures showed dynamic, non-monotonic patterns, with YAP–TEAD and RhoA–ROCK generally declining after early peaks, while integrin–FAK exhibited intermediate peaks followed by decreases. The myofibroblast signature often increased at intermediate pseudotime before declining, while TGF-β-related signatures displayed distinct trends, including intermediate peaks in core TGF-β and receptor–SMAD scores. These patterns varied across lineages and between control and injured cells, suggesting that mechanotransduction-associated transcriptional programs change throughout the inferred cell-state progression.

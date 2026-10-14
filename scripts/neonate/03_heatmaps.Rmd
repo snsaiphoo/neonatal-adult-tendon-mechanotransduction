@@ -21,7 +21,7 @@ fig_dir <- "../../results/neonate"
 ```
 
 ```{r}
-neonate <- readRDS(file.path(data_dir, "neonate_final_annotated.rds"))
+neonate <- readRDS(file.path(data_dir, "neonate__full_annotated.rds"))
 gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
 ```
 
@@ -66,12 +66,11 @@ table(avg_scores$condition, avg_scores$cell_type)
 ```
 ```{r}
 # count cells by cell type and condition
-celltype_condition <- neonate@meta.data %>% 
-  count(condition, cell_type, name = "n_cells")
-
+celltype_condition <- neonate@meta.data %>%
+  dplyr::count(condition, cell_type, name = "n_cells")
 # condition totals 
 condition_totals <- neonate@meta.data %>% 
-  count(condition, name = "total_cells")
+  dplyr::count(condition, name = "total_cells")
 
 head(condition_totals)
 
@@ -103,35 +102,46 @@ head(mechano)
 
 ```{r}
 
-celltype_order <- c(
-  "Tendon Progenitor",
+cell_type_order <- c(
   "Developmental Mesenchymal Progenitor",
-  "Mesenchymal Progenitor",
+  "Developmental Mesenchymal Cells",
+  "Signalling-associated Mesenchymal Cells",
+  "Activated Fibroblast",
+  "Cycling Activated Fibroblast",
   "Fibroblast",
-  "Stromal Fibroblast",
   "Tenocyte",
-  "Fibrochondrocyte",
-  "Proliferating",
+  "Chondrogenic Mesenchymal Cells",
+  "Muscle-associated Cells",
   "Pericyte",
-  "Endothelial",
-  "Lymphatic Endothelial",
-  "Smooth Muscle",
-  "Skeletal Muscle",
-  "Glial / Schwann-like",
+  "Pericytes/Mural Cells",
+  "Endothelial Cells",
+  "Capillary Endothelial",
+  "Arterial Endothelial",
+  "Activated/Venous Endothelial",
+  "Lymphatic Endothelial Cell",
+  "Cycling Endothelial",
+  "Unresolved Endothelial/Stromal",
+  "Macrophages",
+  "Cycling macrophages",
+  "Inflammatory myeloid cells",
+  "Dendritic cells",
+  "Neutrophils",
+  "Mast cells",
+  "B cells",
+  "T cells",
+  "Erythroid cells",
+  "Basal Epithelial Cells",
+  "Muscle Progenitor",
+  "Myelinating Schwann Cell",
   "Schwann Cell",
-  "Proliferating Glial",
-  "Macrophage",
-  "Myeloid",
-  "Mast Cell",
-  "Lymphoid",
-  "Immune"
+  "Mixed Immune-Stromal"
 )
 
 mechano <- mechano %>%
   mutate(
     cell_type = factor(
       cell_type,
-      levels = rev(celltype_order)
+      levels = rev(cell_type_order)
     ),
     condition = factor(
       condition,
@@ -233,12 +243,12 @@ for (gene_set in geneset_names) {
 
 ```{r}
 mesenchymal_types <- c(
-  "Tendon Progenitor",
-  "Fibroblast",
-  "Stromal Fibroblast",
-  "Tenocyte",
   "Developmental Mesenchymal Progenitor",
-  "Mesenchymal Progenitor"
+  "Developmental Mesenchymal Cells",
+  "Activated Fibroblast",
+  "Cycling Activated Fibroblast",
+  "Tenocyte",
+  "Chondrogenic Mesenchymal Cells"
 )
 
 mesenchymal_meta <- neonate@meta.data %>%
@@ -276,11 +286,12 @@ mesenchymal_avg_scores <- mesenchymal_geneset_info %>%
 ```
 
 ```{r}
+library(dplyr)
 mesenchymal_celltype_condition <- mesenchymal_meta %>%
-  count(condition, cell_type, name = "n_cells")
+  dplyr::count(condition, cell_type, name = "n_cells")
 
 mesenchymal_condition_totals <- mesenchymal_meta %>%
-  count(condition, name = "total_cells")
+  dplyr::count(condition, name = "total_cells")
 ```
 
 ```{r}

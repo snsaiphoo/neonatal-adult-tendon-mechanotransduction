@@ -15,13 +15,13 @@ library(pheatmap)
 library(scCustomize)
 library(stringr)
 
-data_dir <- "../../data/adult"
+data_dir <- "../../data/combined"
 fig_dir <- "../../results/adult"
 
 ```
 
 ```{r}
-adult <- readRDS(file.path(data_dir, "adult_annotated.rds"))
+adult <- readRDS(file.path(data_dir, "adult_full_annotated.rds"))
 gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
 ```
 
@@ -67,11 +67,11 @@ table(avg_scores$condition, avg_scores$cell_type)
 ```{r}
 # count cells by cell type and condition
 celltype_condition <- adult@meta.data %>% 
-  count(condition, cell_type, name = "n_cells")
+  dplyr::count(condition, cell_type, name = "n_cells")
 
 # condition totals 
 condition_totals <- adult@meta.data %>% 
-  count(condition, name = "total_cells")
+  dplyr::count(condition, name = "total_cells")
 
 head(condition_totals)
 
@@ -103,28 +103,57 @@ head(mechano)
 
 ```{r}
 
-celltype_order <- c(
+cell_type_order <- c(
+  # Mesenchymal / tendon populations
+  "Developmental Mesenchymal Progenitor",
+  "Developmental Mesenchymal Cells",
+  "Fibroblast",
   "Activated Fibroblast",
-  "Inflammatory Fibroblast",
-  "Proliferating Fibroblast",
-  "Fibroblast Progenitor",
-  "Tenocyte Progenitor",
+  "Cycling Activated Fibroblast",
   "Tenocyte",
-  "Endothelial Cell",
-  "Angiogenic Endothelial Cell",
+  "Fibrochondrocyte-like Tenocyte",
+  "Signalling-associated Mesenchymal Cells",
+  "Muscle-associated Cells",
+  "Muscle Progenitor",
+
+  # Endothelial / vascular populations
+  "Endothelial Cells",
+  "Capillary Endothelial",
+  "Arterial Endothelial",
+  "Activated/Venous Endothelial",
   "Lymphatic Endothelial Cell",
-  "Arterial Endothelial Cell",
-  "Inflammatory Endothelial Cell",
-  "Cycling Lymphatic Endothelial Cell",
+  "Cycling Endothelial",
+  "Unresolved Endothelial/Stromal",
   "Pericyte",
-  "Smooth Muscle Cell",
-  "Mature Myeloid",
-  "Dendritic Cell",
-  "Neutrophil",
-  "T Cell",
-  "B Cell",
-  "Schwann Cell",
-  "Skeletal Muscle Cell"
+  "Pericytes/Mural Cells",
+
+  # Immune populations
+  "Macrophages",
+  "Cycling macrophages",
+  "Inflammatory myeloid cells",
+  "Dendritic cells",
+  "Neutrophils",
+  "Mast cells",
+  "B cells",
+  "T cells",
+
+  # Other populations
+  "Myelinating Schwann Cell",
+    "Schwann Cell",
+  "Basal Epithelial Cells",
+  "Erythroid cells",
+  "Mixed Immune-Stromal"
+)
+
+# Apply the order
+adult$cell_type <- factor(
+  adult$cell_type,
+  levels = cell_type_order
+)
+# Apply the order to your adult object
+adult$cell_type <- factor(
+  adult$cell_type,
+  levels = cell_type_order
 )
 
 mechano <- mechano %>%
@@ -235,15 +264,23 @@ Mesenchymal Subset
 
 ```{r}
 mesenchymal_types <- c(
+ "Developmental Mesenchymal Progenitor",
+  "Developmental Mesenchymal Cells",
+  "Fibroblast",
   "Activated Fibroblast",
-  "Inflammatory Fibroblast",
-  "Fibroblast Progenitor",
-  "Tenocyte Progenitor",
-  "Tenocyte"
+  #"Cycling Activated Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte-like Tenocyte"
+  #"Signalling-associated Mesenchymal Cells"
 )
 
 mesenchymal_meta <- adult@meta.data %>%
   filter(cell_type %in% mesenchymal_types)
+
+mesenchymal_meta$cell_type <- droplevels(
+  mesenchymal_meta$cell_type
+)
+
 
 table(mesenchymal_meta$condition, mesenchymal_meta$cell_type)
 ```
@@ -272,10 +309,10 @@ mesenchymal_avg_scores <- mesenchymal_geneset_info %>%
 
 ```{r}
 mesenchymal_celltype_condition <- mesenchymal_meta %>%
-  count(condition, cell_type, name = "n_cells")
+  dplyr::count(condition, cell_type, name = "n_cells")
 
 mesenchymal_condition_totals <- mesenchymal_meta %>%
-  count(condition, name = "total_cells")
+  dplyr::count(condition, name = "total_cells")
 ```
 
 ```{r}

@@ -1,0 +1,284 @@
+---
+title: "merge"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+library(presto)
+library(clustree)
+library(scDblFinder)
+library(SingleCellExperiment)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/combined"
+
+other <- readRDS(file.path(data_dir, "other_annotated.rds"))
+immune <- readRDS(file.path(data_dir, "immune_annotated.rds"))
+mesenchymal <- readRDS(file.path(data_dir, "mesenchymal_annotated.rds"))
+endothelial <- readRDS(file.path(data_dir, "endothelial_annotated.rds"))
+merge_not_clean <- readRDS(file.path(data_dir, "full_processed_combined.rds"))
+merged_not_clean <- merge_not_clean
+```
+
+```{r}
+# Create annotation vectors keyed by cell barcode
+annotations_other <- setNames(
+  as.character(Idents(other)), Cells(other)
+)
+
+annotations_mesenchymal <- setNames(
+  as.character(Idents(mesenchymal)), Cells(mesenchymal)
+)
+
+annotations_immune <- setNames(
+  as.character(Idents(immune)), Cells(immune)
+)
+
+annotations_endothelial <- setNames(
+  as.character(Idents(endothelial)), Cells(endothelial)
+)
+
+# Combine all annotations
+annotation_map <- c(
+  annotations_other,
+  annotations_mesenchymal,
+  annotations_immune,
+  annotations_endothelial
+)
+
+# Check that barcodes are unique
+stopifnot(!anyDuplicated(names(annotation_map)))
+```
+
+
+```{r}
+# Check that every cell has an annotation
+stopifnot(all(Cells(merge_not_clean) %in% names(annotation_map)))
+
+# Transfer annotations using exact barcode matching
+merge_not_clean$cell_type <- unname(
+  annotation_map[Cells(merge_not_clean)]
+)
+
+# Set the annotated cell types as active identities
+Idents(merge_not_clean) <- "cell_type"
+```
+
+```{r, fig.width=12, fig.height=14}
+p <- DimPlot(
+  merge_not_clean,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE
+) +
+  ggtitle("Combined Annotated UMAP") +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    legend.position = "bottom",
+    legend.text = element_text(size = 7),
+    legend.key.size = unit(0.3, "cm"),
+    legend.spacing.x = unit(0.1, "cm")
+  ) +
+  guides(
+    color = guide_legend(
+      nrow = 5,
+      byrow = TRUE,
+      override.aes = list(size = 2)
+    )
+  ) + NoLegend()
+
+p
+
+ggsave(file.path(fig_dir, "commbined_annotated_umap.png"), p, width = 14, height = 10, dpi = 300)
+```
+
+```{r}
+# Check dataset labels
+table(merge_not_clean$dataset)
+
+# Subset into separate objects
+neonate_obj <- subset(
+  merge_not_clean,
+  subset = dataset == "Neonate"
+)
+
+adult_obj <- subset(
+  merge_not_clean,
+  subset = dataset == "Adult"
+)
+```
+```{r}
+# Check cell counts
+ncol(neonate_obj)
+ncol(adult_obj)
+
+# Check annotations
+table(neonate_obj$cell_type)
+table(adult_obj$cell_type)
+
+# Confirm UMAPs are preserved
+Reductions(neonate_obj)
+Reductions(adult_obj)
+```
+```{r}
+library(Seurat)
+library(ggplot2)
+
+# Preserve the specific annotations
+table(merged_not_clean$cell_type, useNA = "ifany")
+
+# Reprocess the full dataset jointly
+merged_not_clean <- NormalizeData(merged_not_clean)
+
+merged_not_clean <- FindVariableFeatures(
+  merged_not_clean,
+  selection.method = "vst",
+  nfeatures = 2000
+)
+
+merged_not_clean <- ScaleData(
+  merged_not_clean,
+  features = VariableFeatures(merged_not_clean)
+)
+
+merged_not_clean <- RunPCA(
+  merged_not_clean,
+  features = VariableFeatures(merged_not_clean)
+)
+
+# Calculate a unified UMAP
+merged_not_clean <- RunUMAP(
+  merged_not_clean,
+  dims = 1:30,
+  reduction = "pca"
+)
+```
+```{r}
+p <- DimPlot(
+  merged_not_clean,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE
+) +
+  ggtitle("Combined Annotated UMAP") +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    legend.position = "bottom",
+    legend.text = element_text(size = 7),
+    legend.key.size = unit(0.3, "cm")
+  ) +
+  guides(
+    color = guide_legend(
+      nrow = 5,
+      byrow = TRUE,
+      override.aes = list(size = 2)
+    )
+  ) + NoLegend()
+
+p
+
+ggsave(file.path(fig_dir, "commbined_annotated2_umap.png"), p, width = 14, height = 10, dpi = 300)
+```
+
+```{r}
+neonate_obj <- subset(
+  merged_not_clean,
+  subset = dataset == "Neonate"
+)
+
+adult_obj <- subset(
+  merged_not_clean,
+  subset = dataset == "Adult"
+)
+```
+
+```{r}
+p_neonate <- DimPlot(
+  neonate_obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = FALSE,
+  repel = FALSE
+) +
+  ggtitle("Neonate Tendon") +
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 16),
+    legend.position = "right",
+    legend.text = element_text(size = 6),
+    legend.title = element_blank(),
+    legend.key.size = unit(0.2, "cm"),
+    legend.spacing.y = unit(0, "cm"),
+    legend.spacing.x = unit(0.1, "cm")
+  ) +
+  guides(
+    color = guide_legend(
+      ncol = 1,
+      byrow = TRUE,
+      override.aes = list(size = 1.5)
+    )
+  )
+
+p_adult <- DimPlot(
+  adult_obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = FALSE
+) +
+  ggtitle("Adult Tendon") +
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 16),
+    legend.position = "right",
+    legend.text = element_text(size = 6),
+    legend.title = element_blank(),
+    legend.key.size = unit(0.2, "cm"),
+    legend.spacing.y = unit(0, "cm"),
+    legend.spacing.x = unit(0.1, "cm")
+  ) +
+  guides(
+    color = guide_legend(
+      ncol = 1,
+      byrow = TRUE,
+      override.aes = list(size = 1.5)
+    )
+  )
+
+ggsave(file.path(fig_dir, "commbined_annotated_adult_umap.png"), p_adult, width = 14, height = 10, dpi = 300)
+ggsave(file.path(fig_dir, "commbined_annotated_neonate_umap.png"), p_neonate, width = 14, height = 10, dpi = 300)
+
+p_adult
+p_neonate
+
+```
+
+```{r}
+#re-ran umap
+saveRDS(
+  merged_not_clean,
+  file.path(data_dir, "combined_full_annotated.rds")
+)
+
+# Save the adult object
+saveRDS(
+  adult_obj,
+  file.path(data_dir, "adult_full_annotated.rds")
+)
+
+# Save the neonate object
+saveRDS(
+  neonate_obj,
+  file.path(data_dir, "neonate__full_annotated.rds")
+)
+```
+

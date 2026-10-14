@@ -341,9 +341,12 @@ saveRDS(
   obj_other,
   file.path(data_dir, "other_annotated.rds")
 )
+
+obj_other <- readRDS(file.path(data_dir, "other_annotated.rds"))
 ```
 
 ```{r}
-DimPlot(obj_other, reduction = "umap", label = T, repel = T) + NoLegend()
+library(Seurat)
+DimPlot(obj_other, reduction = "umap", label = TRUE, repel = TRUE) + NoLegend()
 ```
 
