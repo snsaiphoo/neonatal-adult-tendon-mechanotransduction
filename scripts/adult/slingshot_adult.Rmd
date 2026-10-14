@@ -1,0 +1,421 @@
+---
+title: "slingshot_adult"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+library(slingshot)
+
+data_dir <- "../../data/adult"
+fig_dir <- "../../results/adult/slingshot/dmc_wo_c"
+
+obj_path <- file.path(data_dir, "adult_mesenchymal_subset.rds")
+```
+
+```{r}
+# ---- Load existing Seurat object ----
+obj <- readRDS(obj_path)
+```
+
+```{r}
+library(SingleCellExperiment)
+library(Seurat)
+
+# Convert the Seurat object
+sce <- as.SingleCellExperiment(obj)
+
+# Remove Cycling Activated Fibroblast
+keep <- as.character(colData(sce)$cell_type) !=
+  "Cycling Activated Fibroblast"
+
+sce <- sce[, keep]
+
+# Drop unused cell-type levels
+colData(sce)$cell_type <- droplevels(
+  factor(as.character(colData(sce)$cell_type))
+)
+
+# Transfer existing UMAP coordinates, matched by cell barcode
+umap <- Embeddings(obj, reduction = "umap")
+
+reducedDim(sce, "UMAP") <- umap[
+  colnames(sce),
+  ,
+  drop = FALSE
+]
+
+# Verify the input
+print(dim(sce))
+print(table(colData(sce)$cell_type))
+print(dim(reducedDim(sce, "UMAP")))
+
+# Confirm cell alignment
+stopifnot(
+  nrow(reducedDim(sce, "UMAP")) == ncol(sce),
+  identical(rownames(reducedDim(sce, "UMAP")), colnames(sce))
+)
+```
+
+```{r}
+set.seed(123)
+
+# Inspect the smallest groups
+sort(table(colData(sce)$cell_type))
+
+# Check group sizes
+table(colData(sce)$cell_type)
+
+# Retry Slingshot
+sce <- slingshot(
+  sce,
+  clusterLabels = "cell_type",
+  reducedDim = "UMAP",
+  start.clus = "Developmental Mesenchymal Cells"
+)
+
+# Inspect the inferred lineages
+slingLineages(sce)
+```
+
+```{r}
+# Extract pseudotime
+pseudotime <- slingPseudotime(sce)
+
+# Add lineage pseudotime to metadata
+colData(sce)$Pseudotime_Lineage1 <- pseudotime[, 1]
+colData(sce)$Pseudotime_Lineage2 <- pseudotime[, 2]
+colData(sce)$Pseudotime_Lineage3 <- pseudotime[, 3]
+```
+
+```{r}
+library(SingleCellExperiment)
+library(slingshot)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+# Extract pseudotime for each lineage
+pt <- slingPseudotime(sce)
+
+# Add pseudotime to cell metadata
+for (i in seq_len(ncol(pt))) {
+  colData(sce)[[paste0("pseudotime_lineage", i)]] <- pt[, i]
+}
+
+# Check available pseudotime columns
+colnames(colData(sce))[grepl("pseudotime_lineage", colnames(colData(sce)))]
+
+# Check existing UCell scores
+grep("_UCell$", colnames(colData(sce)), value = TRUE)
+```
+```{r}
+library(slingshot)
+library(SingleCellExperiment)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(viridis)
+
+# Extract UMAP, cell types, and pseudotime
+umap <- reducedDim(sce, "UMAP")
+pt <- slingPseudotime(sce)
+
+plot_df <- data.frame(
+  cell_id = colnames(sce),
+  UMAP_1 = umap[, 1],
+  UMAP_2 = umap[, 2],
+  cell_type = colData(sce)$cell_type,
+  pseudotime_lineage1 = pt[, 1],
+  pseudotime_lineage2 = pt[, 2],
+  pseudotime_lineage3 = pt[, 3]
+)
+
+# Include condition if present
+if ("condition" %in% colnames(colData(sce))) {
+  plot_df$condition <- colData(sce)$condition
+}
+
+# Set cell-type ordering
+cell_type_order <- c(
+  "Developmental Mesenchymal Progenitor",
+  "Developmental Mesenchymal Cells",
+  "Fibroblast",
+  "Signalling-associated Mesenchymal Cells",
+  "Activated Fibroblast",
+  "Cycling Activated Fibroblast",
+  "Tenocyte",
+  "Fibrochondrocyte-like Tenocyte"
+)
+
+plot_df$cell_type <- factor(
+  plot_df$cell_type,
+  levels = cell_type_order
+)
+
+write.csv(
+  plot_df,
+  file.path(fig_dir, "slingshot_pseudotime_metadata.csv"),
+  row.names = FALSE
+)
+```
+```{r}
+png(
+  file.path(fig_dir, "trajectory_celltypes.png"),
+  width = 3000,
+  height = 2400,
+  res = 300
+)
+
+cell_type <- droplevels(plot_df$cell_type)
+
+plot(
+  umap,
+  col = as.integer(cell_type),
+  pch = 16,
+  cex = 0.35,
+  asp = 1,
+  xlab = "UMAP 1",
+  ylab = "UMAP 2",
+  main = "Adult Tendon Slingshot Trajectories"
+)
+
+lines(
+  SlingshotDataSet(sce),
+  type = "curves",
+  col = "black",
+  lwd = 3
+)
+
+legend(
+  "topright",
+  legend = levels(cell_type),
+  col = seq_along(levels(cell_type)),
+  pch = 16,
+  cex = 0.65,
+  bty = "n",
+  xpd = TRUE
+)
+
+dev.off()
+```
+```{r}
+for (i in seq_len(ncol(pt))) {
+
+  pt_col <- paste0("pseudotime_lineage", i)
+
+  p <- ggplot(
+    plot_df,
+    aes(
+      x = UMAP_1,
+      y = UMAP_2,
+      colour = .data[[pt_col]]
+    )
+  ) +
+    geom_point(size = 0.6) +
+    scale_colour_viridis_c(
+      option = "plasma",
+      na.value = "grey85"
+    ) +
+    coord_equal() +
+    theme_classic(base_size = 12) +
+    labs(
+      title = paste("Adult Tendon Pseudotime - Lineage", i),
+      x = "UMAP 1",
+      y = "UMAP 2",
+      colour = "Pseudotime"
+    )
+
+  print(p)
+
+  ggsave(
+    file.path(fig_dir, paste0("pseudotime_lineage", i, ".png")),
+    p,
+    width = 8,
+    height = 6,
+    dpi = 300
+  )
+
+}
+```
+```{r}
+for (i in seq_len(ncol(pt))) {
+
+  pt_col <- paste0("pseudotime_lineage", i)
+
+  df <- plot_df %>%
+    filter(!is.na(.data[[pt_col]])) %>%
+    mutate(pseudotime = .data[[pt_col]])
+
+  p <- ggplot(
+    df,
+    aes(
+      x = pseudotime,
+      y = cell_type,
+      colour = cell_type
+    )
+  ) +
+    geom_point(
+      position = position_jitter(height = 0.15, width = 0),
+      size = 0.5,
+      alpha = 0.6
+    ) +
+    theme_classic(base_size = 12) +
+    labs(
+      title = paste("Cell Types Along Pseudotime - Lineage", i),
+      x = "Slingshot pseudotime",
+      y = NULL
+    ) +
+    theme(
+      legend.position = "none",
+      axis.text.y = element_text(size = 9)
+    )
+
+  print(p)
+
+  ggsave(
+    file.path(fig_dir, paste0("celltypes_pseudotime_lineage", i, ".png")),
+    p,
+    width = 11,
+    height = 5,
+    dpi = 300
+  )
+}
+```
+```{r}
+pathways <- c(
+  "YAP_TEAD_UCell",
+  "Integrin_FAK_UCell",
+  "RhoA_ROCK_UCell",
+  "Myofibroblast_UCell",
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION_UCell",
+  "GOBP_FIBROBLAST_ACTIVATION_UCell",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION_UCell",
+  "HALLMARK_INFLAMMATORY_RESPONSE_UCell",
+  "HALLMARK_TGF_BETA_SIGNALING_UCell",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell",
+  "TGFb_Core_UCell",
+  "TGFb_Inhibitory_UCell"
+)
+
+# Keep pathways present in the SCE metadata
+pathways <- intersect(pathways, colnames(colData(sce)))
+
+# Extract pathway scores directly from sce metadata
+score_df <- data.frame(
+  cell_id = colnames(sce),
+  as.list(
+    lapply(pathways, function(pw) {
+      colData(sce)[[pw]]
+    })
+  ),
+  check.names = FALSE
+)
+
+colnames(score_df) <- c("cell_id", pathways)
+# Join scores to pseudotime
+plot_df_scores <- plot_df %>%
+  select(
+    cell_id,
+    starts_with("pseudotime_lineage"),
+    any_of("condition")
+  ) %>%
+  inner_join(score_df, by = "cell_id") %>%
+  pivot_longer(
+    cols = all_of(pathways),
+    names_to = "pathway",
+    values_to = "score"
+  ) %>%
+  filter(is.finite(score))
+
+# Standardize each pathway across all cells for visualization
+plot_df_scores <- plot_df_scores %>%
+  group_by(pathway) %>%
+  mutate(score_z = as.numeric(scale(score))) %>%
+  ungroup()
+
+write.csv(
+  plot_df_scores,
+  file.path(fig_dir, "ucell_pseudotime_plot_data.csv"),
+  row.names = FALSE
+)
+
+# Generate plots for every lineage and pathway
+for (i in seq_len(ncol(pt))) {
+
+  pt_col <- paste0("pseudotime_lineage", i)
+
+  df_lineage <- plot_df_scores %>%
+    mutate(pseudotime = .data[[pt_col]]) %>%
+    filter(is.finite(pseudotime))
+
+  for (pw in pathways) {
+
+    df_pw <- df_lineage %>%
+      filter(pathway == pw)
+
+    if (nrow(df_pw) < 10) next
+
+    p <- ggplot(
+      df_pw,
+      aes(x = pseudotime, y = score_z)
+    )
+
+    if ("condition" %in% colnames(df_pw)) {
+      p <- p +
+        geom_smooth(
+          aes(colour = condition),
+          method = "loess",
+          formula = y ~ x,
+          span = 0.75,
+          se = TRUE,
+          linewidth = 1
+        )
+    } else {
+      p <- p +
+        geom_smooth(
+          method = "loess",
+          formula = y ~ x,
+          span = 0.75,
+          se = TRUE,
+          colour = "#2166AC",
+          linewidth = 1
+        )
+    }
+
+    p <- p +
+      theme_classic(base_size = 12) +
+      labs(
+        title = pw,
+        subtitle = paste("Adult tendon - Lineage", i),
+        x = "Slingshot pseudotime",
+        y = "Standardized UCell score",
+        colour = "Condition"
+      )
+
+    print(p)
+
+    ggsave(
+      file.path(
+        fig_dir,
+        paste0("UCell_", pw, "_lineage", i, ".png")
+      ),
+      p,
+      width = 7,
+      height = 5,
+      dpi = 300
+    )
+
+  }
+}
+```
+

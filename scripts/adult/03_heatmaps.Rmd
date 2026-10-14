@@ -15,7 +15,7 @@ library(pheatmap)
 library(scCustomize)
 library(stringr)
 
-data_dir <- "../../data/combined"
+data_dir <- "../../data/adult"
 fig_dir <- "../../results/adult"
 
 ```
@@ -23,6 +23,8 @@ fig_dir <- "../../results/adult"
 ```{r}
 adult <- readRDS(file.path(data_dir, "adult_full_annotated.rds"))
 gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
+
+adult <- readRDS(file.path(data_dir, "adult_annotated_fullscored.rds"))
 ```
 
 ```{r}
@@ -103,20 +105,20 @@ head(mechano)
 
 ```{r}
 
-cell_type_order <- c(
+celltype_order <- c(
   # Mesenchymal / tendon populations
   "Developmental Mesenchymal Progenitor",
   "Developmental Mesenchymal Cells",
+  "Muscle Progenitor",
+  "Muscle-associated Cells",
   "Fibroblast",
   "Activated Fibroblast",
   "Cycling Activated Fibroblast",
   "Tenocyte",
   "Fibrochondrocyte-like Tenocyte",
   "Signalling-associated Mesenchymal Cells",
-  "Muscle-associated Cells",
-  "Muscle Progenitor",
 
-  # Endothelial / vascular populations
+  # Endothelial populations
   "Endothelial Cells",
   "Capillary Endothelial",
   "Arterial Endothelial",
@@ -124,22 +126,26 @@ cell_type_order <- c(
   "Lymphatic Endothelial Cell",
   "Cycling Endothelial",
   "Unresolved Endothelial/Stromal",
+
+  # Mural populations
   "Pericyte",
   "Pericytes/Mural Cells",
 
-  # Immune populations
+  # Myeloid populations
   "Macrophages",
   "Cycling macrophages",
   "Inflammatory myeloid cells",
   "Dendritic cells",
   "Neutrophils",
   "Mast cells",
+
+  # Lymphoid populations
   "B cells",
   "T cells",
 
   # Other populations
   "Myelinating Schwann Cell",
-    "Schwann Cell",
+  "Schwann Cell",
   "Basal Epithelial Cells",
   "Erythroid cells",
   "Mixed Immune-Stromal"
@@ -188,7 +194,9 @@ gene_set_titles <- c(
   "HALLMARK_TGF_BETA_SIGNALING_UCell" =
     "TGF-β Signaling",
   "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell" =
-    "TGF-β Receptor → SMAD Signaling"
+    "TGF-β Receptor → SMAD Signaling",
+  "TGFb_Core_UCell" = "TGF-β Core",                                           
+  "TGFb_Inhibitory_UCell" =  "TGF-β Inhibitory"
 )
 
 ```
@@ -215,15 +223,16 @@ for (gene_set in geneset_names) {
       color = "black",
       size = 3
     ) +
-    scale_fill_gradientn(
-      colors = c(
-        "#4575B4",  # blue
-        "#ABD9E9",  # light blue
-        "#FFFFBF",  # pale yellow
-        "#FDAE61",  # orange
-        "#D73027"   # red
-      )
-    ) +
+   scale_fill_gradientn(
+  colors = c(
+    "#4575B4",  # blue
+    "#ABD9E9",  # light blue
+    "#FFFFBF",  # pale yellow
+    "#FDAE61",  # orange
+    "#D73027"   # red
+  ),
+  na.value = "#4575B4"
+) + 
     labs(
       title = gene_set_titles[gene_set],
       subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
