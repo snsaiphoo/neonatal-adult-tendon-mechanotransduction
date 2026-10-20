@@ -1,0 +1,105 @@
+---
+title: "scenic"
+output: html_document
+---
+```{r}
+library(SCopeLoomR)
+library(Seurat)
+library(Matrix)
+
+packageVersion("SCopeLoomR")
+```
+
+```{r}
+# non-immune & immune
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/pyscenic/immune"
+
+if (!dir.exists(fig_dir)) {
+  dir.create(fig_dir, recursive = TRUE)
+}
+
+obj <- readRDS(file.path(data_dir, "combined_immune_NMF.rds"))
+
+```
+
+```{r}
+# Join Seurat v5 layers if needed
+print(Layers(obj[["RNA"]]))
+
+if (!"counts" %in% Layers(obj[["RNA"]])) {
+  obj <- JoinLayers(obj, assay = "RNA")
+}
+
+# Extract raw counts
+counts <- LayerData(
+  object = obj,
+  assay = "RNA",
+  layer = "counts"
+)
+
+# Filter genes detected in at least 200 cells
+detected_cells <- Matrix::rowSums(counts > 0)
+keep_genes <- detected_cells >= 200
+
+cat("Genes before filtering:", nrow(counts), "\n")
+cat("Genes retained:", sum(keep_genes), "\n")
+cat("Genes removed:", sum(!keep_genes), "\n")
+
+counts <- counts[keep_genes, , drop = FALSE]
+
+stopifnot(
+  ncol(counts) == ncol(obj),
+  identical(colnames(counts), colnames(obj)),
+  !anyDuplicated(rownames(counts))
+)
+
+cat("Filtered matrix:", nrow(counts), "genes x",
+    ncol(counts), "cells\n")
+```
+```{r}
+metadata <- obj[[]][colnames(counts), , drop = FALSE]
+
+metadata_out <- data.frame(
+  cell_id = rownames(metadata),
+  metadata,
+  check.names = FALSE
+)
+
+write.table(
+  metadata_out,
+  file = file.path(
+    fig_dir,
+    "combined_neonate_adult_immune_metadata.tsv"
+  ),
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE
+)
+```
+
+```{r}
+loom_file <- file.path(
+  data_dir,
+  "combined_neonate_adult_immune.loom"
+)
+
+SCopeLoomR::build_loom(
+  file.name = loom_file,
+  dgem = counts,
+  title = "Combined neonatal and adult immune tendon",
+  genome = "Mouse",
+  chunk.size = 1000,
+  display.progress = TRUE
+)
+
+stopifnot(file.exists(loom_file))
+
+file.info(loom_file)[, c("size", "mtime")]
+
+cat("Loom file:", normalizePath(loom_file), "\n")
+```
+
+```
+
