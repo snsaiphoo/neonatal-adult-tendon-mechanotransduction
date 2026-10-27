@@ -19,3 +19,5 @@ adult_annotation.RData
 
 results/combined2/final_cell_type_all_markers.csv
 
+pyscenic/resources/*.feather
+pyscenic/resources/*.tbl
