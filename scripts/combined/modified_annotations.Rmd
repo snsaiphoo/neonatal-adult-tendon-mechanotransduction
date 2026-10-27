@@ -1,0 +1,247 @@
+---
+title: "modified_annotations"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+
+obj <- readRDS("../../data/combined3/Seurat_Object_2.rds")
+```
+```{r}
+DimPlot(obj, reduction = "umap", group.by = "Annotation", label = TRUE, repel = TRUE) + NoLegend()
+```
+```{r}
+DimPlot(obj, reduction = "umap", label = TRUE, repel = TRUE) + NoLegend()
+```
+```{r}
+DimPlot(obj, reduction = "umap", group.by = "Fine_Clusters", label = TRUE, repel = TRUE) + NoLegend()
+```
+```{r}
+obj1 <- subset(obj, obj$Broad_Cluster == "SMC")
+table(obj1$Broad_Cluster)
+```
+```{r}
+FeaturePlot(obj1, features = c("Abcc9", "Vtn"))
+FeaturePlot(obj1, features = c("Acta2", "Cnn1"))
+```
+```{r}
+FeaturePlot(
+  obj,
+  features = c(
+    "Cdh15", "Mybpc1", "Fgfr4", "Dlk1"
+    #"Acta2", "Col15a1", "Pdgfra",
+    #"Scx", "Tnmd", "Col1a1",
+    #"Myod1", "Myog", "Des", "Pax7"
+  )
+)
+```
+
+```{r}
+obj2 <- subset(obj, obj$Broad_Cluster == "Myofibroblast")
+table(obj2$Broad_Cluster)
+table(obj2$Fine_Clusters)
+
+library(presto)
+
+obj2_markers <- presto::wilcoxauc(
+  obj2,
+  group_by = "Fine_Clusters"
+)
+```
+```{r}
+library(dplyr)
+obj2_top_markers <- obj2_markers %>%
+  filter(logFC > 0) %>%
+  group_by(group) %>%
+  slice_max(order_by = logFC, n = 20, with_ties = FALSE) %>%
+  arrange(group, desc(logFC))
+
+```
+
+```{r}
+obj3 <- subset(obj, obj$Broad_Cluster == "Fibro_Tc")
+table(obj3$Fine_Clusters)
+
+obj3_markers <- presto::wilcoxauc(
+  obj3,
+  group_by = "Fine_Clusters"
+)
+```
+
+```{r}
+obj4 <- subset(obj, obj$Broad_Cluster == "EC")
+
+table(obj4$Fine_Clusters)
+
+obj4_markers <- presto::wilcoxauc(
+  obj4,
+  group_by = "Fine_Clusters"
+)
+```
+```{r}
+obj5 <- subset(obj, obj$Broad_Cluster == "Immune")
+
+table(obj5$Fine_Clusters)
+
+obj5_markers <- presto::wilcoxauc(
+  obj5,
+  group_by = "Fine_Clusters"
+)
+```
+Adding final annotations 
+```{r}
+# Map fine clusters to final annotations
+annotation_map <- c(
+  "LEC" = "LEC",
+
+  "SMC_0" = "Pericyte",
+  "SMC_1" = "SMC",
+  "SMC_2" = "SMC",
+  "SMC_3" = "Pericyte",
+
+  "Schwann_0" = "Schwann Cell",
+  "Schwann_1" = "Myelinating Schwann Cell",
+  "Schwann_2" = "Schwann Cell",
+  "Schwann_3" = "Schwann Cell",
+  "Schwann_4" = "Cycling Schwann Cell",
+  "Schwann_5" = "Schwann Cell",
+
+  "Myofibroblast_0" = "Developmental Mesenchymal Cell",
+  "Myofibroblast_1" = "Cycling Mesenchymal Cell",
+  "Myofibroblast_2" = "Developmental Mesenchymal Cell",
+  "Myofibroblast_3" = "Differentiating Myogenic Cell",
+  "Myofibroblast_4" = "Muscle Progenitor",
+
+  "Fibro_Tc_0" = "ECM Fibroblast",
+  "Fibro_Tc_1" = "Neonatal TSPCs",
+  "Fibro_Tc_2" = "ECM Fibroblast",
+  "Fibro_Tc_3" = "ECM Fibroblast",
+  "Fibro_Tc_4" = "Neonatal Immature Tenocyte",
+  "Fibro_Tc_5" = "Adult Fibrochondrocyte-like Tenocyte",
+  "Fibro_Tc_6" = "Resident Fibroblast",
+  "Fibro_Tc_7" = "Activated Fibroblast",
+  "Fibro_Tc_8" = "Neonatal Mature Tenocyte",
+  "Fibro_Tc_9" = "Cycling Fibroblast",
+  "Fibro_Tc_10" = "Chondrocyte",
+  "Fibro_Tc_11" = "Fibroblast Progenitor",
+  "Fibro_Tc_12" = "Adult Tenocyte",
+  "Fibro_Tc_13" = "Fibroblast",
+  "Fibro_Tc_14" = "Fibroblast",
+  "Fibro_Tc_15" = "ECM Fibroblast",
+  "Fibro_Tc_18" = "Cycling Chondrocyte",
+
+  "EC_0" = "Neonate Capillary EC",
+  "EC_1" = "Cycling EC",
+  "EC_2" = "Adult Capillary EC",
+  "EC_4" = "Mural Cell",
+  "EC_5" = "Arterial EC",
+
+  "Immune_0" = "Macrophage",
+  "Immune_1" = "Macrophage",
+  "Immune_2" = "DC",
+  "Immune_3" = "Resident Macrophage",
+  "Immune_4" = "Injury-Associated Macrophage",
+  "Immune_5" = "Cycling Immune",
+  "Immune_6" = "B-Cell",
+  "Immune_7" = "Erythrocyte",
+  "Immune_8" = "Neutrophil",
+  "Immune_9" = "T-Cell",
+  "Immune_10" = "T-Cell",
+  "Immune_11" = "Mast cell",
+  "Immune_12" = "Neutrophil",
+  "Immune_14" = "DC"
+)
+
+# Add the new metadata column
+obj$final_annotations <- unname(
+  annotation_map[as.character(obj$Fine_Clusters)]
+)
+
+# Check annotation coverage
+table(obj$Fine_Clusters, useNA = "ifany")
+table(obj$final_annotations, useNA = "ifany")
+
+# Identify any clusters without a matching annotation
+unique(obj$Fine_Clusters[is.na(obj$final_annotations)])
+```
+```{r}
+DimPlot(obj, reduction = "umap", group.by = "final_annotations", label = TRUE, repel = TRUE) + NoLegend()
+```
+
+```{r}
+saveRDS(
+  obj,
+  file = file.path(data_dir, "full_final_annotated.rds")
+)
+```
+
+```{r}
+# 2. Split into Adult and Neonate objects
+adult_obj <- subset(obj, subset = dataset == "Adult")
+neonate_obj <- subset(obj, subset = dataset == "Neonate")
+
+```
+
+```{r}
+saveRDS(
+  adult_obj,
+  file = file.path(data_dir, "adult_annotated.rds")
+)
+
+saveRDS(
+  neonate_obj,
+  file = file.path(data_dir, "neonate_annotated.rds")
+)
+```
+
+```{r}
+# 5. Split into immune and non-immune objects
+immune_obj <- subset(obj, subset = Broad_Cluster == "Immune")
+
+non_immune_obj <- subset(obj, subset = Broad_Cluster != "Immune")
+
+# 6. Save both objects
+saveRDS(
+  immune_obj,
+  file = file.path(data_dir, "immune_annotated.rds")
+)
+
+saveRDS(
+  non_immune_obj,
+  file = file.path(data_dir, "non_immune_annotated.rds")
+)
+
+# 7. Verify the split
+table(immune_obj$Broad_Cluster)
+table(non_immune_obj$Broad_Cluster)
+
+# Confirm cell counts
+ncol(immune_obj)
+ncol(non_immune_obj)
+
+# Check that all cells are accounted for
+ncol(obj) == ncol(immune_obj) + ncol(non_immune_obj)
+```
+```{r}
+# Subset to Fibro_Tc populations only
+nmf_obj <- subset(
+  obj,
+  subset = Broad_Cluster == "Fibro_Tc"
+)
+
+# Check cell counts
+ncol(nmf_obj)
+table(nmf_obj$Fine_Clusters)
+table(nmf_obj$final_annotations)
+
+# Check adult vs. neonatal composition
+table(nmf_obj$dataset)
+
+# Save the subsetted object
+saveRDS(
+  nmf_obj,
+  file = file.path(data_dir, "nmf_fibro_tc_subset.rds")
+)
+```
+

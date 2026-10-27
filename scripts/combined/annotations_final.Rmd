@@ -1,0 +1,27 @@
+---
+title: "annotations_final"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+library(presto)
+library(clustree)
+library(scDblFinder)
+library(SingleCellExperiment)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/combined"
+
+obj <- readRDS(file.path(data_dir, "combined_full_annotated.rds"))
+```
+

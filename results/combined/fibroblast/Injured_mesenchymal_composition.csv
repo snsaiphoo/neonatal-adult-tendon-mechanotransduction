@@ -1,0 +1,17 @@
+"dataset","cell_type","n_cells","percent"
+"Adult","Activated Fibroblast",294,15.2886115444618
+"Adult","Cycling Activated Fibroblast",1350,70.2028081123245
+"Adult","Developmental Mesenchymal Cells",9,0.46801872074883
+"Adult","Developmental Mesenchymal Progenitor",3,0.15600624024961
+"Adult","Fibroblast",106,5.51222048881955
+"Adult","Fibrochondrocyte-like Tenocyte",22,1.14404576183047
+"Adult","Signalling-associated Mesenchymal Cells",7,0.364014560582423
+"Adult","Tenocyte",132,6.86427457098284
+"Neonate","Activated Fibroblast",3498,39.4674489450525
+"Neonate","Chondrogenic Mesenchymal Cells",27,0.304637256008124
+"Neonate","Cycling Activated Fibroblast",314,3.54281845876114
+"Neonate","Developmental Mesenchymal Cells",155,1.7488435067133
+"Neonate","Developmental Mesenchymal Progenitor",271,3.05765542141487
+"Neonate","Fibroblast",1,0.0112828613336342
+"Neonate","Signalling-associated Mesenchymal Cells",717,8.08981157621573
+"Neonate","Tenocyte",3880,43.7775019745007

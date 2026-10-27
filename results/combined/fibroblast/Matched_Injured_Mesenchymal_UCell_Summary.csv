@@ -1,0 +1,21 @@
+cell_type,gene_set,n_cells_Adult,n_cells_Neonate,median_score_Adult,median_score_Neonate,median_difference_Neonate_minus_Adult
+Activated Fibroblast,YAP/TEAD,294,3498,0,0,0
+Activated Fibroblast,Integrin/FAK,294,3498,0.214994426,0.14342252,-0.071571906
+Activated Fibroblast,Myofibroblast,294,3498,0.497621035,0.481135225,-0.01648581
+Activated Fibroblast,TGF-beta core,294,3498,0.191620216,0.13649201,-0.055128205
+Cycling Activated Fibroblast,YAP/TEAD,1350,314,0,0.095110772,0.095110772
+Cycling Activated Fibroblast,Integrin/FAK,1350,314,0.279803047,0.168060201,-0.111742847
+Cycling Activated Fibroblast,Myofibroblast,1350,314,0.743113523,0.485851419,-0.257262104
+Cycling Activated Fibroblast,TGF-beta core,1350,314,0.173151245,0.118338907,-0.054812337
+Pericyte,YAP/TEAD,121,408,0,0,0
+Pericyte,Integrin/FAK,121,408,0.289929394,0.227424749,-0.062504645
+Pericyte,Myofibroblast,121,408,0.615358932,0.452128548,-0.163230384
+Pericyte,TGF-beta core,121,408,0.092047566,0.060386473,-0.031661093
+Pericytes/Mural Cells,YAP/TEAD,61,175,0.081073338,0.099789916,0.018716578
+Pericytes/Mural Cells,Integrin/FAK,61,175,0.246525455,0.263991081,0.017465626
+Pericytes/Mural Cells,Myofibroblast,61,175,0.216861436,0.185893155,-0.03096828
+Pericytes/Mural Cells,TGF-beta core,61,175,0.091527313,0.10572278,0.014195466
+Tenocyte,YAP/TEAD,132,3880,0,0,0
+Tenocyte,Integrin/FAK,132,3880,0.194518766,0.139706429,-0.054812337
+Tenocyte,Myofibroblast,132,3880,0.677796327,0.566694491,-0.111101836
+Tenocyte,TGF-beta core,132,3880,0.203920476,0.154589372,-0.049331104
