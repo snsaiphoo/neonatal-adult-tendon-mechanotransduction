@@ -1124,3 +1124,74 @@ p <- ggplot(
 p
 ```
 
+```{r}
+cells <- rownames(data@meta.data)
+ 
+cells <- sample(cells,size = length(cells),replace = F)
+ 
+split_cells <- split(cells, cut(seq_along(cells), 3, labels=FALSE))
+ 
+ 
+d1 <- data[,split_cells$`1`]
+d2 <- data[,split_cells$`2`]
+d3 <- data[,split_cells$`3`]
+```
+
+```{r}
+library(dplyr)
+
+obj <- obj %>% NormalizeData() %>% FindVariableFeatures() %>% ScaleData() %>% RunPCA() %>% RunUMAP(dims = 1:20)
+```
+```{r}
+# separate into 4 objs adult (WT and injured) & neonate (WT & injured)
+
+adult_C <- subset(obj, subset = dataset == "Adult" & condition == "Control")
+adult_I <- subset(obj, subset = dataset == "Adult" & condition == "Injured")
+
+neonate_C <- subset(obj, subset = dataset == "Neonate" & condition == "Control")
+neonate_I <- subset(obj, subset = dataset == "Neonate" & condition == "Injured")
+
+
+```
+
+```{r}
+
+var_names <- c(adult_C, adult_I, neonate_C, neonate_I)
+
+for (i in seq_along(var_names)) {
+var_names[[i]] <- var_names[[i]] %>% NormalizeData() %>% FindVariableFeatures() %>% ScaleData() %>% RunPCA() %>% RunUMAP(dims = 1:20)
+}
+```
+
+```{r}
+
+for (i in seq_along(var_names)) {
+  print(DimPlot(var_names[[i]], reduction = "umap", group.by = "final_annotations", label = TRUE, repel = TRUE) + NoLegend())
+}
+```
+
+```{r}
+# sampling the whole adult + neonate + all conditions into 3 objs 
+
+obj1 <- var_names[[4]]
+
+cells <- rownames(obj1@meta.data)
+cells <- sample(cells, size = length(cells), replace = FALSE)
+
+split_cells <- split(cells, cut(seq_along(cells), 3, labels = FALSE))
+
+ni1 <- obj1[,split_cells$`1`]
+ni2 <- obj1[,split_cells$`2`]
+ni3 <- obj1[,split_cells$`3`]
+
+```
+
+```{r}
+for (i in 1:3) {
+  print(DimPlot(get(paste0("ni", i)), reduction = "umap", label = TRUE, repel = TRUE) + NoLegend())
+}
+```
+```{r}
+for (i in 1:3) {saveRDS(get(paste0("ni", i)), file.path(data_dir, "nmf_age_condition", "neonateI", paste0("ni", i, "_neonateI")))}
+```
+
