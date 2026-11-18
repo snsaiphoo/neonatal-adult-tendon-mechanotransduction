@@ -15,16 +15,16 @@ library(pheatmap)
 library(scCustomize)
 library(stringr)
 
-data_dir <- "../../data/neonate"
+data_dir <- "../../data/combined"
 fig_dir <- "../../results/neonate"
 
 ```
 
 ```{r}
-neonate <- readRDS(file.path(data_dir, "neonate__full_annotated.rds"))
+neonate <- readRDS(file.path(data_dir, "neonate_annotated.rds"))
 gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
 
-neonate <- readRDS(file.path(data_dir, "neonate_annotated_fullscored.rds"))
+#neonate <- readRDS(file.path(data_dir, "neonate_annotated_fullscored.rds"))
 ```
 
 ```{r}
@@ -42,7 +42,7 @@ geneset_names
 ```{r}
 geneset_info <- neonate@meta.data %>% 
   select(
-    cell_type,
+    final_annotations,
     condition,
     all_of(geneset_names)
   ) %>%
@@ -58,18 +58,18 @@ head(geneset_info)
 ```{r}
 # calculate the mean UCell score
 avg_scores <- geneset_info %>% 
-  group_by(cell_type, condition, gene_set) %>% 
+  group_by(final_annotations, condition, gene_set) %>% 
   summarise(mean_score = mean(score, na.rm = TRUE)
             )
   
 head(avg_scores)
 
-table(avg_scores$condition, avg_scores$cell_type)
+table(avg_scores$condition, avg_scores$final_annotations)
 ```
 ```{r}
 # count cells by cell type and condition
 celltype_condition <- neonate@meta.data %>%
-  dplyr::count(condition, cell_type, name = "n_cells")
+  dplyr::count(condition, final_annotations, name = "n_cells")
 # condition totals 
 condition_totals <- neonate@meta.data %>% 
   dplyr::count(condition, name = "total_cells")
@@ -96,75 +96,80 @@ head(celltype_condition_percent)
 mechano <- avg_scores %>% 
   left_join(
     celltype_condition_percent,
-    by = c("condition", "cell_type")
+    by = c("condition", "final_annotations")
   )
 
 head(mechano)
 ```
 
 ```{r}
+saveRDS(neonate, file.path(data_dir, "neonate_full_annotated_scored.rds"))
 
 # Set cell type order for neonatal dataset
 cell_type_order <- c(
   # Mesenchymal / tendon populations
-  "Developmental Mesenchymal Progenitor",
-  "Developmental Mesenchymal Cells",
-  "Chondrogenic Mesenchymal Cells",
-  "Muscle-associated Cells",
+  "Developmental Mesenchymal Cell",
+  "Fibroblast Progenitor",
   "Fibroblast",
   "Activated Fibroblast",
-  "Cycling Activated Fibroblast",
-  "Tenocyte",
-  "Signalling-associated Mesenchymal Cells",
+  "ECM Fibroblast",
+  "Cycling Fibroblast",
+  "Cycling Mesenchymal Cell",
+  "Neonatal TSPCs",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Chondrocyte",
+  "Cycling Chondrocyte",
+  "Differentiating Myogenic Cell",
 
   # Endothelial populations
-  "Endothelial Cells",
-  "Arterial Endothelial",
-  "Activated/Venous Endothelial",
-  "Lymphatic Endothelial Cell",
-  "Cycling Endothelial",
-  "Unresolved Endothelial/Stromal",
+  "Neonate Capillary EC",
+  "Arterial EC",
+  "Cycling EC",
+  "LEC",
 
   # Mural populations
   "Pericyte",
-  "Pericytes/Mural Cells",
+  "Mural Cell",
+  "SMC",
 
   # Myeloid populations
-  "Macrophages",
-  "Cycling macrophages",
-  "Inflammatory myeloid cells",
-  "Dendritic cells",
-  "Neutrophils",
-  "Mast cells",
+  "Macrophage",
+  "Resident Macrophage",
+  "Injury-Associated Macrophage",
+  "Cycling Immune",
+  "DC",
+  "Neutrophil",
+  "Mast cell",
 
   # Lymphoid populations
-  "B cells",
-  "T cells",
+  "B-Cell",
+  "T-Cell",
+
+  # Neural populations
+  "Schwann Cell",
+  "Myelinating Schwann Cell",
+  "Cycling Schwann Cell",
 
   # Other populations
-  "Myelinating Schwann Cell",
-  "Schwann Cell",
-  "Basal Epithelial Cells",
-  "Erythroid cells",
-  "Mixed Immune-Stromal"
+  "Erythrocyte"
 )
-
 # Apply ordering
-neonate$cell_type <- factor(
-  neonate$cell_type,
+neonate$final_annotations <- factor(
+  neonate$final_annotations,
   levels = cell_type_order
 )
 
 # Check for cell types missing from the ordering
 setdiff(
-  unique(as.character(neonate$cell_type)),
+  unique(as.character(neonate$final_annotations)),
   cell_type_order
 )
 
 mechano <- mechano %>%
   mutate(
-    cell_type = factor(
-      cell_type,
+    final_annotations = factor(
+      final_annotations,
       levels = rev(cell_type_order)
     ),
     condition = factor(
@@ -210,7 +215,7 @@ for (gene_set in geneset_names) {
     plot_data,
     aes(
       x = condition,
-      y = cell_type,
+      y = final_annotations,
       fill = mean_score
     )
   ) +
@@ -235,7 +240,7 @@ for (gene_set in geneset_names) {
       title = gene_set_titles[gene_set],
       subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
       x = "Condition",
-      y = "Cell type",
+      y = "Annotations",
       fill = "Mean UCell score"
     ) +
     theme_minimal() +
@@ -270,29 +275,34 @@ for (gene_set in geneset_names) {
 
 ```{r}
 mesenchymal_types <- c(
-  "Developmental Mesenchymal Progenitor",
-  "Developmental Mesenchymal Cells",
+  "Fibroblast Progenitor",
+  "Fibroblast",
   "Activated Fibroblast",
-  "Cycling Activated Fibroblast",
-  "Tenocyte",
-  "Chondrogenic Mesenchymal Cells"
+  "ECM Fibroblast",
+  "Cycling Fibroblast",
+  "Neonatal TSPCs",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
 )
 
 mesenchymal_meta <- neonate@meta.data %>%
-  filter(cell_type %in% mesenchymal_types)
+  filter(final_annotations %in% mesenchymal_types)
 
-mesenchymal_meta$cell_type <- droplevels(
-  mesenchymal_meta$cell_type
+mesenchymal_meta$final_annotations <- droplevels(
+  mesenchymal_meta$final_annotations
 )
 
-table(mesenchymal_meta$condition, mesenchymal_meta$cell_type)
+table(mesenchymal_meta$condition, mesenchymal_meta$final_annotations)
 
 
 ```
+
 ```{r}
 mesenchymal_geneset_info <- mesenchymal_meta %>%
   select(
-    cell_type,
+    final_annotations,
     condition,
     all_of(geneset_names)
   ) %>%
@@ -305,7 +315,7 @@ mesenchymal_geneset_info <- mesenchymal_meta %>%
 
 ```{r}
 mesenchymal_avg_scores <- mesenchymal_geneset_info %>%
-  group_by(cell_type, condition, gene_set) %>%
+  group_by(final_annotations, condition, gene_set) %>%
   summarise(
     mean_score = mean(score, na.rm = TRUE),
     .groups = "drop"
@@ -315,7 +325,7 @@ mesenchymal_avg_scores <- mesenchymal_geneset_info %>%
 ```{r}
 library(dplyr)
 mesenchymal_celltype_condition <- mesenchymal_meta %>%
-  dplyr::count(condition, cell_type, name = "n_cells")
+  dplyr::count(condition, final_annotations, name = "n_cells")
 
 mesenchymal_condition_totals <- mesenchymal_meta %>%
   dplyr::count(condition, name = "total_cells")
@@ -336,15 +346,15 @@ mesenchymal_celltype_percent <- mesenchymal_celltype_condition %>%
 mesenchymal_mechano <- mesenchymal_avg_scores %>%
   left_join(
     mesenchymal_celltype_percent,
-    by = c("condition", "cell_type")
+    by = c("condition", "final_annotations")
   )
 ```
 
 ```{r}
 mesenchymal_mechano <- mesenchymal_mechano %>%
   mutate(
-    cell_type = factor(
-      cell_type,
+    final_annotations = factor(
+      final_annotations,
       levels = rev(mesenchymal_types)
     ),
     condition = factor(
@@ -364,7 +374,7 @@ for (gene_set in geneset_names) {
     plot_data,
     aes(
       x = condition,
-      y = cell_type,
+      y = final_annotations,
       fill = mean_score
     )
   ) +
@@ -389,7 +399,7 @@ for (gene_set in geneset_names) {
       title = gene_set_titles[gene_set],
       subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
       x = "Condition",
-      y = "Cell type",
+      y = "Annotations",
       fill = "Mean UCell score"
     ) +
     theme_minimal() +
@@ -422,7 +432,7 @@ for (gene_set in geneset_names) {
 ```
 
 ```{r}
-saveRDS(neonate, file.path(data_dir, "neonate_annotated_scored.rds"))
+saveRDS(neonate, file.path(data_dir, "neonate_ftc_annotated_scored.rds"))
 ```
 
 

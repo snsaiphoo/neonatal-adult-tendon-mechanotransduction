@@ -15,14 +15,14 @@ library(pheatmap)
 library(scCustomize)
 library(stringr)
 
-data_dir <- "../../data/adult"
+data_dir <- "../../data/combined"
 fig_dir <- "../../results/adult"
 ```
 
 
 ```{r}
 gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
-adult <- readRDS(file.path(data_dir, "adult_annotated_scored.rds"))
+adult <- readRDS(file.path(data_dir, "adult_ftc_annotated_scored.rds"))
 ```
 
 ```{r}
@@ -87,7 +87,7 @@ library(tidyr)
 library(ggplot2)
 
 tgfb_heatmap_data <- adult@meta.data %>%
-  group_by(cell_type, condition) %>%
+  group_by(final_annotations, condition) %>%
   summarise(
     TGFb_Core = mean(TGFb_Core_UCell, na.rm = TRUE),
     TGFb_Inhibitory = mean(TGFb_Inhibitory_UCell, na.rm = TRUE),
@@ -107,7 +107,7 @@ tgfb_heatmap_long <- tgfb_heatmap_data %>%
 ```{r}
 p <- ggplot(
   tgfb_heatmap_long,
-  aes(x = condition, y = cell_type, fill = Score)
+  aes(x = condition, y = final_annotations, fill = Score)
 ) +
   geom_tile(color = "white") +
   facet_wrap(~ Gene_Set) +
@@ -150,33 +150,37 @@ p <- ggplot(
 ```{r}
 # Mesenchymal populations
 mesenchymal_types <- c(
- "Developmental Mesenchymal Progenitor",
-  "Developmental Mesenchymal Cells",
+  # Mesenchymal / tendon populations
+  "Fibroblast Progenitor",
   "Fibroblast",
+  "Resident Fibroblast",
   "Activated Fibroblast",
-  #"Cycling Activated Fibroblast",
-  "Tenocyte",
-  "Fibrochondrocyte-like Tenocyte"
-  #"Signalling-associated Mesenchymal Cells"
+  "Cycling Fibroblast",
+  "ECM Fibroblast",
+  "Neonatal TSPCs",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte"
 )
 
 # Subset
 adult_mes <- subset(
   adult,
-  subset = cell_type %in% mesenchymal_types
+  subset = final_annotations %in% mesenchymal_types
 )
 
 # Average custom TGF-beta core score
 tgfb_core_avg <- adult_mes@meta.data %>%
-  group_by(cell_type, condition) %>%
+  group_by(final_annotations, condition) %>%
   summarise(
     Score = mean(TGFb_Core_UCell, na.rm = TRUE),
     .groups = "drop"
   )
 
 # Set biological cell-type order
-tgfb_core_avg$cell_type <- factor(
-  tgfb_core_avg$cell_type,
+tgfb_core_avg$final_annotations <- factor(
+  tgfb_core_avg$final_annotations,
   levels = rev(mesenchymal_types)
 )
 
@@ -185,7 +189,7 @@ p <- ggplot(
   tgfb_core_avg,
   aes(
     x = condition,
-    y = cell_type,
+    y = final_annotations,
     fill = Score
   )
 ) +
@@ -261,11 +265,11 @@ library(tidyr)
 
 frequency_table <- adult@meta.data %>%
   dplyr::filter(
-    !is.na(cell_type),
+    !is.na(final_annotations),
     !is.na(condition)
   ) %>%
   dplyr::count(
-    cell_type,
+    final_annotations,
     condition,
     name = "n_cells"
   ) %>%
@@ -300,48 +304,56 @@ write.csv(
 ```{r}
 cell_type_order <- c(
   # Mesenchymal / tendon populations
-  "Developmental Mesenchymal Progenitor",
-  "Developmental Mesenchymal Cells",
-  "Fibroblast",
-  "Activated Fibroblast",
-  "Cycling Activated Fibroblast",
-  "Tenocyte",
-  "Fibrochondrocyte-like Tenocyte",
-  "Signalling-associated Mesenchymal Cells",
-  "Muscle-associated Cells",
+  "Developmental Mesenchymal Cell",
   "Muscle Progenitor",
+  "Fibroblast Progenitor",
+  "Fibroblast",
+  "Resident Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "ECM Fibroblast",
+  "Neonatal TSPCs",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
 
-  # Endothelial / vascular populations
-  "Endothelial Cells",
-  "Capillary Endothelial",
-  "Arterial Endothelial",
-  "Activated/Venous Endothelial",
-  "Lymphatic Endothelial Cell",
-  "Cycling Endothelial",
-  "Unresolved Endothelial/Stromal",
+  # Endothelial populations
+  "Adult Capillary EC",
+  "Neonate Capillary EC",
+  "Arterial EC",
+  "Cycling EC",
+  "LEC",
+
+  # Mural populations
   "Pericyte",
-  "Pericytes/Mural Cells",
+  "Mural Cell",
+  "SMC",
 
-  # Immune populations
-  "Macrophages",
-  "Cycling macrophages",
-  "Inflammatory myeloid cells",
-  "Dendritic cells",
-  "Neutrophils",
-  "Mast cells",
-  "B cells",
-  "T cells",
+  # Myeloid populations
+  "Macrophage",
+  "Resident Macrophage",
+  "Injury-Associated Macrophage",
+  "DC",
+  "Neutrophil",
+  "Mast cell",
+  "Cycling Immune",
+
+  # Lymphoid populations
+  "B-Cell",
+  "T-Cell",
+
+  # Neural populations
+  "Schwann Cell",
+  "Myelinating Schwann Cell",
+  "Cycling Schwann Cell",
 
   # Other populations
-  "Myelinating Schwann Cell",
-    "Schwann Cell",
-  "Basal Epithelial Cells",
-  "Erythroid cells",
-  "Mixed Immune-Stromal"
+  "Erythrocyte"
 )
 
-frequency_table$cell_type <- factor(
-  frequency_table$cell_type,
+frequency_table$final_annotations <- factor(
+  frequency_table$final_annotations,
   levels = rev(cell_type_order)
 )
 
@@ -351,53 +363,70 @@ celltype_colors <- c(
   # Mesenchymal / tendon populations
   # ----------------------------------------------------------
 
-  "Developmental Mesenchymal Progenitor" = "#8ECAE6",
-  "Developmental Mesenchymal Cells"      = "#219EBC",
+  "Developmental Mesenchymal Cell"       = "#8ECAE6",
+  "Muscle Progenitor"                    = "#59A14F",
+  "Fibroblast Progenitor"                = "#219EBC",
   "Fibroblast"                           = "#F4A261",
+  "Resident Fibroblast"                  = "#E9A66F",
   "Activated Fibroblast"                 = "#E76F51",
-  "Cycling Activated Fibroblast"         = "#F6BD60",
-  "Tenocyte"                             = "#7B61FF",
-  "Fibrochondrocyte-like Tenocyte"       = "#9B5DE5",
-  "Signalling-associated Mesenchymal Cells" = "#B07AA1",
-  "Muscle-associated Cells"              = "#59A14F",
-  "Muscle Progenitor"                    = "#8AB17D",
+  "Cycling Fibroblast"                   = "#F6BD60",
+  "ECM Fibroblast"                       = "#D97757",
+  "Neonatal TSPCs"                       = "#7B61FF",
+  "Neonatal Immature Tenocyte"           = "#B4A7F5",
+  "Neonatal Mature Tenocyte"             = "#9B8AFB",
+  "Adult Tenocyte"                       = "#5E4AE3",
+  "Adult Fibrochondrocyte-like Tenocyte" = "#9B5DE5",
 
   # ----------------------------------------------------------
-  # Endothelial / vascular populations
+  # Endothelial populations
   # ----------------------------------------------------------
 
-  "Endothelial Cells"                    = "#4C78A8",
-  "Capillary Endothelial"                = "#A0CBE8",
-  "Arterial Endothelial"                 = "#023E8A",
-  "Activated/Venous Endothelial"         = "#72B7B2",
-  "Lymphatic Endothelial Cell"           = "#17A398",
-  "Cycling Endothelial"                  = "#B3DEDE",
-  "Unresolved Endothelial/Stromal"       = "#9ECAE1",
+  "Adult Capillary EC"                   = "#4C78A8",
+  "Neonate Capillary EC"                 = "#72A0C1",
+  "Arterial EC"                          = "#023E8A",
+  "Cycling EC"                           = "#A0CBE8",
+  "LEC"                                  = "#17A398",
+
+  # ----------------------------------------------------------
+  # Mural populations
+  # ----------------------------------------------------------
+
   "Pericyte"                             = "#54A24B",
-  "Pericytes/Mural Cells"                = "#2E7D32",
+  "Mural Cell"                           = "#2E7D32",
+  "SMC"                                  = "#8CBF88",
 
   # ----------------------------------------------------------
-  # Immune populations
+  # Myeloid / immune populations
   # ----------------------------------------------------------
 
-  "Macrophages"                          = "#B07AA1",
-  "Cycling macrophages"                  = "#CC79A7",
-  "Inflammatory myeloid cells"           = "#8C6BB1",
-  "Dendritic cells"                      = "#9C89B8",
-  "Neutrophils"                          = "#E15759",
-  "Mast cells"                           = "#D45087",
-  "B cells"                              = "#C44E52",
-  "T cells"                              = "#F28E2B",
+  "Macrophage"                           = "#B07AA1",
+  "Resident Macrophage"                  = "#9C89B8",
+  "Injury-Associated Macrophage"         = "#8C6BB1",
+  "DC"                                   = "#D45087",
+  "Neutrophil"                           = "#E15759",
+  "Mast cell"                            = "#E6A0A0",
+  "Cycling Immune"                       = "#CC79A7",
+
+  # ----------------------------------------------------------
+  # Lymphoid populations
+  # ----------------------------------------------------------
+
+  "B-Cell"                               = "#C44E52",
+  "T-Cell"                               = "#F28E2B",
+
+  # ----------------------------------------------------------
+  # Neural populations
+  # ----------------------------------------------------------
+
+  "Schwann Cell"                         = "#DDAA33",
+  "Myelinating Schwann Cell"             = "#E69F00",
+  "Cycling Schwann Cell"                 = "#F5D080",
 
   # ----------------------------------------------------------
   # Other populations
   # ----------------------------------------------------------
 
-  "Myelinating Schwann Cell"             = "#E69F00",
-  "Schwann Cell"                         = "#DDAA33",
-  "Basal Epithelial Cells"               = "#A6761D",
-  "Erythroid cells"                      = "#D55E00",
-  "Mixed Immune-Stromal"                 = "#7F7F7F"
+  "Erythrocyte"                          = "#D55E00"
 )
 # ------------------------------------------------------------
 # Plot
@@ -408,7 +437,7 @@ p <- ggplot(
   aes(
     x = condition,
     y = percent,
-    fill = cell_type
+    fill = final_annotations
   )
 ) +
   geom_col(
@@ -465,19 +494,23 @@ ggsave(
 # ------------------------------------------------------------
 
 mesenchymal_types <- c(
- "Developmental Mesenchymal Progenitor",
-  "Developmental Mesenchymal Cells",
+  # Mesenchymal / tendon populations
+  "Fibroblast Progenitor",
   "Fibroblast",
+  "Resident Fibroblast",
   "Activated Fibroblast",
-  "Cycling Activated Fibroblast",
-  "Tenocyte",
-  "Fibrochondrocyte-like Tenocyte",
-  "Signalling-associated Mesenchymal Cells"
+  "Cycling Fibroblast",
+  "ECM Fibroblast",
+  "Neonatal TSPCs",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte"
 )
 
 adult_mesenchymal <- subset(
   adult,
-  subset = cell_type %in% mesenchymal_types
+  subset = final_annotations %in% mesenchymal_types
 )
 
 cat(
@@ -488,13 +521,13 @@ cat(
 
 # Check cell types
 print(
-  table(adult_mesenchymal$cell_type)
+  table(adult_mesenchymal$final_annotations)
 )
 
 # Check by condition
 print(
   table(
-    adult_mesenchymal$cell_type,
+    adult_mesenchymal$final_annotations,
     adult_mesenchymal$condition
   )
 )

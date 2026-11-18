@@ -1195,3 +1195,83 @@ for (i in 1:3) {
 for (i in 1:3) {saveRDS(get(paste0("ni", i)), file.path(data_dir, "nmf_age_condition", "neonateI", paste0("ni", i, "_neonateI")))}
 ```
 
+```{r}
+library(Seurat)
+library(Matrix)
+
+# Load object
+#obj <- readRDS("nmf_fibro_tc_subset.rds")
+
+counts <- LayerData(
+  obj,
+  assay = "RNA",
+  layer = "counts"
+)
+
+# Extract metadata
+metadata <- obj@meta.data
+
+# Check alignment
+stopifnot(
+  identical(colnames(counts), rownames(metadata))
+)
+
+dim(counts)
+
+# Inspect gene identifiers
+head(rownames(counts), 20)
+
+# Check for duplicate identifiers
+sum(duplicated(rownames(counts)))
+
+# Check cell barcodes
+head(colnames(counts))
+```
+```{r}
+library(Matrix)
+
+# Adult dataset
+adult_cells <- colnames(obj)[obj$dataset == "Adult"]
+
+adult_counts <- counts[, adult_cells, drop = FALSE]
+
+# Neonatal dataset
+neonate_cells <- colnames(obj)[obj$dataset == "Neonate"]
+
+neonate_counts <- counts[, neonate_cells, drop = FALSE]
+
+# Save sparse matrices in current working directory
+Matrix::writeMM(adult_counts, "adult_counts.mtx")
+
+Matrix::writeMM(neonate_counts, "neonate_counts.mtx")
+
+# Save gene identifiers
+write.table(
+  rownames(counts),
+  "gene_names.tsv",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+# Save corresponding cell barcodes
+write.table(
+  colnames(adult_counts),
+  "adult_barcodes.tsv",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+write.table(
+  colnames(neonate_counts),
+  "neonate_barcodes.tsv",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+```
+

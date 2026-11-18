@@ -1,0 +1,240 @@
+---
+title: "pyscenic"
+output: html_document
+---
+
+```{r}
+library(SCopeLoomR)
+library(ggpubr)
+```
+
+```{r}
+data_dir <- "../../data/combined"
+immune_dir <- "../../data/combined/pyscenic_immune/immune"
+nonimmune_dir <- "../../data/combined/pyscenic_nonimmune/non_immune"
+fig_dir <- "../../results/pyscenic"
+```
+
+
+```{r}
+nonimmune <- readRDS(file.path(data_dir, "non_immune_annotated.rds"))
+```
+
+```{r}
+loom <- open_loom(file.path(nonimmune_dir, "SCENIC_OUTPUT.loom"))
+
+auc <- get_regulons_AUC(loom,column.attr.name='RegulonsAUC')
+
+regulons <- get_regulons(loom,column.attr.name='Regulons')
+
+apply(regulons,1,function(x)names(x[x!=0]))
+
+nonimmune[["AUC"]] <- CreateAssayObject(data = auc)
+close_loom(loom)
+rm("loom")
+```
+
+```{r}
+
+nonimmune <- NormalizeData(nonimmune)%>%
+  FindVariableFeatures() %>% 
+  ScaleData() %>% 
+  RunPCA() %>% 
+  RunUMAP(dims=1:20)
+
+  
+DimPlot(nonimmune,label=T)+NoLegend()
+```
+```{r}
+deg <- wilcoxauc(X = GetAssayData(nonimmune,assay = "AUC",layer = 'data'),y=nonimmune@meta.data$final_annotations)
+top_markers(deg)
+```
+
+```{r}
+FeaturePlot(nonimmune,features = "E2f8(+)",assay = "AUC")
+```
+
+
+```{r}
+gene <- "Nr2f2(+)"
+df <- as.data.frame(nonimmune@reductions$umap@cell.embeddings)%>%
+  tibble::rownames_to_column("CellID")%>%
+  mutate(Expression=GetAssayData(nonimmune,assay = "AUC",layer = "data")[gene,CellID])%>%
+  .[sample(rownames(.),nrow(.),replace = F),]
+
+
+
+plot <- ggplot(df,aes(x=umap_1,y=umap_2))+
+  labs(x="UMAP 1",y="UMAP 2",fill="AUC Score",title=gene)+
+  geom_point_trace(aes(fill=Expression),stroke=0.5,color="darkgrey")+
+  theme_classic()+
+  scale_fill_gradient(low="white",high = "brown",limits=c(0,quantile(df$Expression,0.99)),
+                      oob = scales::squish
+                      )+
+  scale_color_manual(values=colors)+
+  theme(legend.position = "right",
+        plot.title = element_text(color="black",face="bold",size=30,hjust = 0.5),
+        legend.frame = element_rect(color="black"),
+        legend.ticks = element_line(color="black"),
+        legend.title.position = "left",
+        legend.title = element_text(color="black",angle = 90,hjust = 0.5,size=20),
+        legend.text = element_text(color="black",size=18),
+        axis.text = element_blank(),
+        legend.key.height = unit(1,'cm'),
+        axis.title = element_text(colour = "black",size=25),
+        axis.ticks = element_blank())
+
+ggsave(file.path(fig_dir, paste0(gene, "_umap.pdf")),plot,height = 10,width = 11)
+```
+
+
+```{r}
+annotations <- readxl::read_excel(file.path("../../results/final_figures/Colors.xlsx"),sheet = "Annotation")
+```
+```{r}
+deg <- wilcoxauc(X=GetAssayData(nonimmune,assay = "AUC",
+                                layer = "data"),
+                 y=nonimmune@meta.data$final_annotations)
+m <- top_markers(deg,2)%>%select(-rank)%>%as.list()%>%
+  .[annotations$Annotation]%>%unlist()%>%unique()
+
+
+```
+```{r}
+df <- DotPlot(object = nonimmune,features = m,group.by = "final_annotations",assay = "AUC")@data
+
+df$id <- as.character(df$id)
+
+df$Broad_Anno <- setNames(annotations$Broad_Group,annotations$Annotation)[df$id]
+
+df$Broad_Anno <- factor(df$Broad_Anno,
+                        levels=unique(annotations$Broad_Group),
+                        ordered = T)
+
+
+df$id <- factor(df$id,
+                levels=rev(annotations$Annotation),
+                ordered = T)
+
+df$features.plot <- as.character(df$features.plot)
+
+df$features.plot <- factor(df$features.plot,
+                levels=m,
+                ordered = T)
+
+df <- df %>% filter(pct.exp>0)
+
+```
+
+```{r}
+plot <- ggplot(df,aes(x=features.plot, y = id)) +
+  labs(x=NULL,y=NULL,fill="Scaled Average AUC Score")+
+  geom_tile(aes(fill=avg.exp.scaled))+
+  scale_x_discrete(expand = c(0,0))+
+  scale_y_discrete(expand = c(0,0))+
+  scale_fill_gradient2(low="blue",mid="white",high = "red")+
+  theme_bw()+
+  facet_grid(rows=vars(Broad_Anno),space="free",scales="free")+
+  theme(axis.text.x = element_text(color="black",angle = 90,hjust = 1,vjust = 0.5, size = 10,
+                                   face="plain"),
+        axis.text.y = element_text(color="black", size = 10 ),
+        panel.grid = element_blank(),
+        strip.text.y = element_text(color="black",angle = 270,hjust = 0.5,size=15),
+        strip.clip = "off", #to avoid cutting off
+        legend.position = "bottom",
+        legend.title.position = "top",
+        legend.title = element_text(color = "black", hjust= 0.5, size = 10),
+        legend.text = element_text(color='black',size=9),
+        legend.frame = element_rect(color="black"),
+        legend.ticks = element_line(color="black"),
+        strip.background = element_blank(),
+        )+
+  guides(fill=guide_colorbar(theme = theme(legend.key.width = unit(8,'cm'))))
+
+
+
+ggsave(file.path(fig_dir, "scenic_heatmap.pdf"), plot, height = 10, width = 10)
+```
+
+```{r}
+annotations <- readxl::read_excel(file.path("../../results/final_figures/Colors.xlsx"),sheet = "Annotation")
+```
+
+
+```{r}
+msc_ct <- annotations[annotations$Broad_Group=="Mesenchymal",]$Annotation
+
+obj <- subset(nonimmune, subset =final_annotations%in%msc_ct)%>%
+  NormalizeData()%>%
+  FindVariableFeatures() %>% 
+  ScaleData() %>% 
+  RunPCA() %>% 
+  RunUMAP(dims=1:20)
+
+DimPlot(object = obj,group.by = "")
+```
+
+
+```{r}
+mat <- GetAssayData(obj,assay = "AUC",layer = "data")
+
+df <- reshape2::melt(data = mat,as.is=TRUE)%>%
+  mutate(Age=setNames(obj@meta.data$dataset,rownames(obj@meta.data))[cells],
+         Condition=setNames(obj@meta.data$condition,rownames(obj@meta.data))[cells])
+  
+```
+
+```{r}
+tmp <- df%>%
+  filter(Condition=="Control")
+
+tmp$Age <- factor(tmp$Age,levels = c("Neonate","Adult"),ordered = T)
+stat.df <- compare_means(formula = value ~ Age, group.by = "regulons", data = tmp,method = "wilcox.test",p.adjust.method = "BH")
+
+
+stat.df <- stat.df%>%
+  filter(p.adj<0.05)%>%
+  arrange(p.adj)%>%
+  head(10)
+
+
+stat.df$y.position <- tmp %>%
+  group_by(regulons)%>%
+  summarise(m1=min(value),m2=max(value))%>%
+  mutate(ypos=0.1*(m2-m1)+m2)%>%
+  mutate(ypos=setNames(ypos,regulons))%>%
+  pull(ypos)%>%
+  .[stat.df$regulons]
+```
+
+```{r}
+colors <- c("Neonate"="dodgerblue","Adult"="firebrick2")
+plot <- tmp%>%
+  filter(regulons%in%stat.df$regulons)%>%
+  ggplot(aes(y=value,x=Age))+
+  labs(y="AUC Score",x=NULL,fill=NULL)+
+  geom_violin(aes(fill=Age))+
+  scale_fill_manual(values=colors)+
+  stat_pvalue_manual(data = stat.df,label = "p.signif",label.size = 8)+
+  scale_y_continuous(expand = expansion(mult=c(0,0.1)))+
+  facet_wrap(~regulons,scales="free",nrow=2)+
+  theme_classic()+
+  theme(strip.background = element_blank(),
+        strip.text = element_text(color="black",size=20),
+        strip.clip = "off",
+        axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.text.y = element_text(color="black",size=18),
+        axis.title = element_text(color="black",size=20),
+        legend.position = "bottom",
+        legend.text = element_text(color="black",size=19)
+        )+
+  guides(fill=guide_legend(theme=theme(legend.key.size = unit(0.5,"cm"))))
+
+ggsave(file.path(fig_dir, "violin_plots_top10_TF_control.pdf"), plot, height = 10, width = 15)
+```
+
+```{r}
+
+```
+

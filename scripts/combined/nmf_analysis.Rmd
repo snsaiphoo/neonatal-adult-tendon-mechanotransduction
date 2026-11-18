@@ -1,0 +1,196 @@
+---
+title: "nmf_analysis"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(ggplot2)
+library(dplyr)
+library(viridis)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/nmf"
+```
+
+```{r}
+ucell_obj <- readRDS(file.path(data_dir, "nmf_fibro_tc_subset_UCell_scored.rds"))
+auc_obj <- readRDS(file.path(data_dir, "nmf_fibro_tc_subset_AUCell_scored.rds"))
+```
+
+```{r}
+# Check that both objects contain the same cells
+stopifnot(setequal(colnames(ucell_obj), colnames(auc_obj)))
+```
+
+```{r}
+# Transfer AUCell scores into the UCell object
+auc_scores <- auc_obj[[]][
+  colnames(ucell_obj),
+  grep("^AUCell_Module_", colnames(auc_obj[[]])),
+  drop = FALSE
+]
+
+ucell_obj <- AddMetaData(
+  object = ucell_obj,
+  metadata = auc_scores
+)
+```
+
+```{r}
+#  Check available score columns
+grep("Module_.*UCell|AUCell_Module",
+     colnames(ucell_obj[[]]),
+     value = TRUE)
+```
+```{r}
+# Re-run UMAP using existing PCA
+dims_use <- 1:min(30, ncol(Embeddings(ucell_obj, "pca")))
+
+ucell_obj <- RunUMAP(
+  ucell_obj,
+  reduction = "pca",
+  dims = dims_use,
+  reduction.name = "umap_nmf",
+  reduction.key = "UMAPNMF_",
+  n.neighbors = 30,
+  min.dist = 0.3,
+  spread = 1,
+  seed.use = 123
+)
+```
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(ggrepel)
+library(viridis)
+
+plot_module_umap <- function(obj, score_col) {
+
+  umap <- as.data.frame(Embeddings(obj, "umap_nmf"))
+  meta <- obj[[]]
+
+  plot_df <- data.frame(
+    UMAP_1 = umap[, 1],
+    UMAP_2 = umap[, 2],
+    final_annotations = meta[rownames(umap), "final_annotations"],
+    score = meta[rownames(umap), score_col]
+  )
+
+  label_df <- plot_df %>%
+    group_by(final_annotations) %>%
+    summarise(
+      UMAP_1 = median(UMAP_1),
+      UMAP_2 = median(UMAP_2),
+      .groups = "drop"
+    )
+
+  ggplot(plot_df, aes(x = UMAP_1, y = UMAP_2)) +
+
+    geom_point(
+      aes(color = score),
+      size = 0.3,
+      alpha = 0.9
+    ) +
+
+    geom_label_repel(
+      data = label_df,
+      aes(
+        x = UMAP_1,
+        y = UMAP_2,
+        label = final_annotations
+      ),
+      inherit.aes = FALSE,
+      size = 3,
+      fontface = "bold",
+      color = "black",
+      fill = "white",
+      alpha = 0.9,
+      label.size = 0.15,
+      box.padding = 0.8,
+      point.padding = 0.5,
+      force = 2,
+      max.overlaps = Inf,
+      min.segment.length = 0,
+      seed = 123
+    ) +
+
+    scale_color_viridis_c(
+      option = "viridis",
+      name = "UCell score"
+    ) +
+
+    coord_equal() +
+
+    labs(title = score_col) +
+
+    theme_classic() +
+
+    theme(
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 14
+      ),
+      axis.title = element_blank(),
+      axis.text = element_blank(),
+      axis.ticks = element_blank(),
+      legend.position = "right"
+    )
+}
+```
+
+```{r}
+# UCell
+p1 <- plot_module_umap(
+  ucell_obj,
+  "Module_E_UCell"
+)
+
+# AUCell
+p2 <- plot_module_umap(
+  ucell_obj,
+  "AUCell_Module_E"
+)
+
+p1
+p2
+```
+
+```{r}
+modules <- LETTERS
+
+# Add AA
+modules <- c(modules, "AA")
+
+# Generate UCell plots
+ucell_plots <- lapply(modules, function(m) {
+  plot_module_umap(
+    ucell_obj,
+    paste0("Module_", m, "_UCell")
+  )
+})
+
+names(ucell_plots) <- modules
+
+# Generate AUCell plots
+auc_plots <- lapply(modules, function(m) {
+  plot_module_umap(
+    ucell_obj,
+    paste0("AUCell_Module_", m)
+  )
+})
+
+names(auc_plots) <- modules
+```
+
+```{r}
+ucell_plots[["U"]]
+
+```
+
+```{r}
+auc_plots[["W"]]
+```
+
