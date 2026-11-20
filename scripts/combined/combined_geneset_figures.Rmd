@@ -1,0 +1,544 @@
+---
+title: "combined_geneset_figures"
+output: html_document
+---
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(presto)
+library(readxl)
+library(tidyr)
+library(tibble)
+library(patchwork)
+library(reshape2)
+library(ggpubr)
+```
+
+```{r}
+color_dir <- "../../results/final_figures"
+fig_dir <- "../../results/final_figures/combined_violin_pathways"
+data_dir <- "../../data/combined"
+```
+
+```{r}
+adult <- readRDS(file.path(data_dir, "adult_annotated_fullscored.rds"))
+neonate <- readRDS(file.path(data_dir, "neonate_annotated_fullscored.rds"))
+```
+
+```{r}
+# This is for the facet grid, to separate the different cell types into their respective groups 
+annotations <- readxl::read_excel(file.path(color_dir, "Colors.xlsx"), sheet = "Annotation")
+
+```
+
+```{r}
+geneset_names <- intersect(
+  grep("UCell$|^ECM$", colnames(adult@meta.data), value = TRUE),
+  grep("UCell$|^ECM$", colnames(neonate@meta.data), value = TRUE)
+)
+
+geneset_names
+length(geneset_names)
+```
+```{r}
+df <- bind_rows(
+  adult@meta.data,
+  neonate@meta.data
+) %>%
+  select(
+    dataset,
+    condition,
+    all_of(geneset_names)
+  ) %>%
+  pivot_longer(
+    cols = all_of(geneset_names),
+    names_to = "gene_set",
+    values_to = "UCell_score"
+  ) %>%
+  mutate(
+    dataset = factor(dataset, levels = c("Neonate", "Adult")),
+    condition = factor(condition, levels = c("Control", "Injured"))
+  )
+```
+
+```{r}
+table(df$dataset, df$condition)
+```
+```{r}
+df %>%
+  group_by(dataset, condition, gene_set) %>%
+  summarise(
+    n_cells = n(),
+    missing_scores = sum(is.na(UCell_score)),
+    .groups = "drop"
+  )
+```
+```{r}
+stat_results <- df %>%
+  group_by(condition, gene_set) %>%
+  group_modify(~ {
+    test <- wilcox.test(
+      UCell_score ~ dataset,
+      data = .x
+    )
+
+    tibble(
+      p = test$p.value
+    )
+  }) %>%
+  ungroup() %>%
+  group_by(condition) %>%
+  mutate(
+    p.adj = p.adjust(p, method = "BH")
+  ) %>%
+  ungroup()
+```
+
+```{r}
+stat_results %>%
+  arrange(condition, p.adj)
+```
+```{r}
+gene_set_labels <- c(
+  "YAP_TEAD_UCell" = "YAP-TEAD",
+  "Integrin_FAK_UCell" = "Integrin-FAK",
+  "RhoA_ROCK_UCell" = "RhoA-ROCK",
+  "Myofibroblast_UCell" = "Myofibroblast",
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION_UCell" = "ECM Organization",
+  "GOBP_FIBROBLAST_ACTIVATION_UCell" = "Fibroblast Activation",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION_UCell" = "EMT",
+  "HALLMARK_INFLAMMATORY_RESPONSE_UCell" = "Inflammatory Response",
+  "HALLMARK_TGF_BETA_SIGNALING_UCell" = "TGF-Beta Signaling",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell" = "TGF-Beta / SMAD",
+  "TGFb_Core_UCell" = "TGF-Beta Core",
+  "TGFb_Inhibitory_UCell" = "TGF-Beta Inhibitory"
+)
+```
+
+```{r}
+colors <- c(
+  "Neonate" = "dodgerblue",
+  "Adult" = "firebrick2"
+)
+
+for (cond in c("Control", "Injured")) {
+
+  tmp <- df %>%
+    filter(condition == cond)
+
+  stat.df <- stat_results %>%
+    filter(condition == cond) %>%
+    mutate(
+      group1 = "Neonate",
+      group2 = "Adult",
+      p.signif = case_when(
+        p.adj <= 0.0001 ~ "****",
+        p.adj <= 0.001 ~ "***",
+        p.adj <= 0.01 ~ "**",
+        p.adj <= 0.05 ~ "*",
+        TRUE ~ "ns"
+      )
+    )
+
+  # Calculate significance label positions
+  stat.df <- stat.df %>%
+  select(-any_of("y.position")) %>%
+  left_join(
+    tmp %>%
+      group_by(gene_set) %>%
+      summarise(
+        y.position = max(UCell_score, na.rm = TRUE) +
+          0.15 * diff(range(UCell_score, na.rm = TRUE)),
+        .groups = "drop"
+      ),
+    by = "gene_set"
+  )
+
+  # Generate violin plot
+  p <- tmp %>%
+    ggplot(aes(y = UCell_score, x = dataset)) +
+
+    geom_violin(aes(fill = dataset)) +
+
+    scale_fill_manual(values = colors) +
+
+  stat_pvalue_manual(
+  data = stat.df,
+  label = "p.signif",
+  y.position = "y.position",
+  label.size = 5,
+  tip.length = 0.01
+)  +
+
+    scale_y_continuous(
+    expand = expansion(mult = c(0, 0.08))
+  )  +
+
+    facet_wrap(
+  ~gene_set,
+  scales = "free",
+  nrow = 2,
+  labeller = labeller(
+    gene_set = as_labeller(gene_set_labels)
+  )
+)  +
+
+    theme_classic() +
+
+    theme(
+      strip.background = element_blank(),
+      strip.text = element_text(
+        color = "black",
+        size = 14
+      ),
+      strip.clip = "off",
+      axis.text.x = element_text(
+        color = "black",
+        size = 11
+      ),
+      axis.text.y = element_text(
+        color = "black",
+        size = 11
+      ),
+      axis.title = element_text(
+        color = "black",
+        size = 14
+      ),
+      legend.position = "bottom",
+      legend.text = element_text(
+        color = "black",
+        size = 12
+      ),
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 16
+      )
+    ) +
+
+    labs(
+      title = paste(cond, "Tendon"),
+      y = "UCell Score",
+      x = NULL,
+      fill = NULL
+    )
+
+  ggsave(
+    file.path(
+      fig_dir,
+      paste0("UCell_Neonate_vs_Adult_", cond, ".png")
+    ),
+    plot = p,
+    height = 10,
+    width = 15,
+    dpi = 300
+  )
+}
+```
+
+```{r}
+adult_tmp <- df %>%
+  filter(dataset == "Adult") %>%
+  droplevels()
+```
+
+```{r}
+table(adult_tmp$condition)
+```
+```{r}
+adult_stat_results <- adult_tmp %>%
+  group_by(gene_set) %>%
+  group_modify(~ {
+    test <- wilcox.test(
+      UCell_score ~ condition,
+      data = .x
+    )
+
+    tibble(
+      p = test$p.value
+    )
+  }) %>%
+  ungroup() %>%
+  mutate(
+    p.adj = p.adjust(p, method = "BH")
+  )
+```
+
+```{r}
+adult_stat_results <- adult_stat_results %>%
+  mutate(
+    group1 = "Control",
+    group2 = "Injured",
+    p.signif = case_when(
+      p.adj <= 0.0001 ~ "****",
+      p.adj <= 0.001  ~ "***",
+      p.adj <= 0.01   ~ "**",
+      p.adj <= 0.05   ~ "*",
+      TRUE ~ "ns"
+    )
+  )
+
+adult_stat_results <- adult_stat_results %>%
+  left_join(
+    adult_tmp %>%
+      group_by(gene_set) %>%
+      summarise(
+        y.position = max(UCell_score, na.rm = TRUE) +
+          0.15 * diff(range(UCell_score, na.rm = TRUE)),
+        .groups = "drop"
+      ),
+    by = "gene_set"
+  )
+```
+
+```{r}
+adult_stat_results %>%
+  select(gene_set, p.adj, p.signif, y.position)
+```
+
+```{r}
+colors <- c(
+  "Control" = "dodgerblue",
+  "Injured" = "firebrick2"
+)
+
+p_adult <- adult_tmp %>%
+  ggplot(aes(y = UCell_score, x = condition)) +
+
+  geom_violin(aes(fill = condition)) +
+
+  scale_fill_manual(values = colors) +
+
+  stat_pvalue_manual(
+    data = adult_stat_results,
+    label = "p.signif",
+    label.size = 5,
+    tip.length = 0.01
+  ) +
+
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.08))
+  ) +
+
+  facet_wrap(
+    ~gene_set,
+    scales = "free",
+    nrow = 2,
+    labeller = labeller(
+      gene_set = as_labeller(gene_set_labels)
+    )
+  ) +
+
+  theme_classic() +
+
+  theme(
+    strip.background = element_blank(),
+    strip.text = element_text(color = "black", size = 14),
+    strip.clip = "off",
+    axis.text.x = element_text(color = "black", size = 11),
+    axis.text.y = element_text(color = "black", size = 11),
+    axis.title = element_text(color = "black", size = 14),
+    legend.position = "bottom",
+    legend.text = element_text(color = "black", size = 12),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 16
+    )
+  ) +
+
+  labs(
+    title = "Adult Tendon",
+    y = "UCell Score",
+    x = NULL,
+    fill = NULL
+  )
+
+ggsave(
+  file.path(fig_dir, "UCell_Adult_Control_vs_Injured.png"),
+  plot = p_adult,
+  height = 10,
+  width = 15,
+  dpi = 300
+)
+```
+
+```{r}
+
+# ============================================
+# Neonate Control vs Neonate Injured
+# ============================================
+
+# 1. Filter Neonate cells
+neonate_tmp <- df %>%
+  filter(dataset == "Neonate") %>%
+  filter(!is.na(UCell_score)) %>%
+  droplevels()
+
+neonate_tmp$condition <- factor(
+  neonate_tmp$condition,
+  levels = c("Control", "Injured")
+)
+
+# Check cell counts
+table(neonate_tmp$condition)
+
+
+# 2. Wilcoxon tests for all 12 gene sets
+neonate_stat_results <- neonate_tmp %>%
+  group_by(gene_set) %>%
+  group_modify(~ {
+    test <- wilcox.test(
+      UCell_score ~ condition,
+      data = .x
+    )
+
+    tibble(p = test$p.value)
+  }) %>%
+  ungroup() %>%
+  mutate(
+    p.adj = p.adjust(p, method = "BH")
+  )
+
+
+# 3. Prepare significance annotations
+neonate_stat_results <- neonate_stat_results %>%
+  mutate(
+    group1 = "Control",
+    group2 = "Injured",
+    p.signif = case_when(
+      p.adj <= 0.0001 ~ "****",
+      p.adj <= 0.001  ~ "***",
+      p.adj <= 0.01   ~ "**",
+      p.adj <= 0.05   ~ "*",
+      TRUE ~ "ns"
+    )
+  )
+
+
+# 4. Calculate significance bracket positions
+neonate_stat_results <- neonate_stat_results %>%
+  left_join(
+    neonate_tmp %>%
+      group_by(gene_set) %>%
+      summarise(
+        y.position = max(UCell_score, na.rm = TRUE) +
+          0.15 * diff(range(UCell_score, na.rm = TRUE)),
+        .groups = "drop"
+      ),
+    by = "gene_set"
+  )
+
+
+# 5. Shortened pathway titles
+gene_set_labels <- c(
+  GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION_UCell = "ECM Organization",
+  GOBP_FIBROBLAST_ACTIVATION_UCell = "Fibroblast Activation",
+  HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION_UCell = "EMT",
+  HALLMARK_INFLAMMATORY_RESPONSE_UCell = "Inflammatory Response",
+  HALLMARK_TGF_BETA_SIGNALING_UCell = "TGF-Beta Signaling",
+  Integrin_FAK_UCell = "Integrin-FAK",
+  Myofibroblast_UCell = "Myofibroblast",
+  REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell = "TGF-Beta / SMAD",
+  RhoA_ROCK_UCell = "RhoA-ROCK",
+  TGFb_Core_UCell = "TGF-Beta Core",
+  TGFb_Inhibitory_UCell = "TGF-Beta Inhibitory",
+  YAP_TEAD_UCell = "YAP-TEAD"
+)
+
+
+# 6. Plot all 12 pathways
+colors <- c(
+  "Control" = "dodgerblue",
+  "Injured" = "firebrick2"
+)
+
+p_neonate <- neonate_tmp %>%
+  ggplot(aes(y = UCell_score, x = condition)) +
+
+  geom_violin(aes(fill = condition)) +
+
+  scale_fill_manual(values = colors) +
+
+  ggpubr::stat_pvalue_manual(
+    data = neonate_stat_results,
+    label = "p.signif",
+    label.size = 5,
+    tip.length = 0.01
+  ) +
+
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.08))
+  ) +
+
+  facet_wrap(
+    ~gene_set,
+    scales = "free",
+    nrow = 2,
+    labeller = labeller(
+      gene_set = as_labeller(gene_set_labels)
+    )
+  ) +
+
+  theme_classic() +
+
+  theme(
+    strip.background = element_blank(),
+    strip.text = element_text(
+      color = "black",
+      size = 14
+    ),
+    strip.clip = "off",
+    axis.text.x = element_text(
+      color = "black",
+      size = 11
+    ),
+    axis.text.y = element_text(
+      color = "black",
+      size = 11
+    ),
+    axis.title = element_text(
+      color = "black",
+      size = 14
+    ),
+    legend.position = "bottom",
+    legend.text = element_text(
+      color = "black",
+      size = 12
+    ),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 16
+    )
+  ) +
+
+  labs(
+    title = "Neonate Tendon",
+    y = "UCell Score",
+    x = NULL,
+    fill = NULL
+  )
+
+
+# 7. Save figure
+ggsave(
+  file.path(
+    fig_dir,
+    "UCell_Neonate_Control_vs_Injured.png"
+  ),
+  plot = p_neonate,
+  height = 10,
+  width = 15,
+  dpi = 300
+)
+
+
+# 8. View statistical results
+neonate_stat_results %>%
+  select(gene_set, p, p.adj, p.signif) %>%
+  arrange(p.adj)
+
+```
+
