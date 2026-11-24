@@ -1,0 +1,2111 @@
+"TF","n_predicted_targets","n_overlap","overlap_genes","gene_set","gene_set_size","gene_set_coverage","target_coverage","jaccard"
+"Arid3a",8,0,"","YAP_TEAD",7,0,0,0
+"Atf3",39,0,"","YAP_TEAD",7,0,0,0
+"Atf4",173,0,"","YAP_TEAD",7,0,0,0
+"Atf5",7,0,"","YAP_TEAD",7,0,0,0
+"Bach1",591,0,"","YAP_TEAD",7,0,0,0
+"Bach2",40,0,"","YAP_TEAD",7,0,0,0
+"Barx1",13,0,"","YAP_TEAD",7,0,0,0
+"Bcl11a",7,0,"","YAP_TEAD",7,0,0,0
+"Bcl6b",12,0,"","YAP_TEAD",7,0,0,0
+"Bclaf1",1575,0,"","YAP_TEAD",7,0,0,0
+"Bptf",23,0,"","YAP_TEAD",7,0,0,0
+"Brca1",112,0,"","YAP_TEAD",7,0,0,0
+"Cebpa",80,0,"","YAP_TEAD",7,0,0,0
+"Cebpb",219,0,"","YAP_TEAD",7,0,0,0
+"Cebpd",325,0,"","YAP_TEAD",7,0,0,0
+"Cebpg",115,0,"","YAP_TEAD",7,0,0,0
+"Chd1",363,0,"","YAP_TEAD",7,0,0,0
+"Churc1",17,0,"","YAP_TEAD",7,0,0,0
+"Creb3",27,0,"","YAP_TEAD",7,0,0,0
+"Creb3l1",885,0,"","YAP_TEAD",7,0,0,0
+"Creb3l2",32,0,"","YAP_TEAD",7,0,0,0
+"Crem",34,1,"Ankrd1","YAP_TEAD",7,0.142857142857143,0.0294117647058824,0.025
+"Cux1",435,1,"Ankrd1","YAP_TEAD",7,0.142857142857143,0.00229885057471264,0.00226757369614512
+"Dbp",164,0,"","YAP_TEAD",7,0,0,0
+"Dlx3",23,0,"","YAP_TEAD",7,0,0,0
+"E2f1",234,0,"","YAP_TEAD",7,0,0,0
+"E2f2",219,0,"","YAP_TEAD",7,0,0,0
+"E2f3",225,0,"","YAP_TEAD",7,0,0,0
+"E2f6",32,0,"","YAP_TEAD",7,0,0,0
+"E2f7",163,0,"","YAP_TEAD",7,0,0,0
+"E2f8",363,1,"Birc5","YAP_TEAD",7,0.142857142857143,0.00275482093663912,0.002710027100271
+"Ebf1",1189,0,"","YAP_TEAD",7,0,0,0
+"Egr1",505,0,"","YAP_TEAD",7,0,0,0
+"Elf1",328,0,"","YAP_TEAD",7,0,0,0
+"Elf2",503,0,"","YAP_TEAD",7,0,0,0
+"Elk1",7,0,"","YAP_TEAD",7,0,0,0
+"Elk3",1560,1,"Lats2","YAP_TEAD",7,0.142857142857143,0.000641025641025641,0.000638569604086846
+"Elk4",435,0,"","YAP_TEAD",7,0,0,0
+"Ep300",13,0,"","YAP_TEAD",7,0,0,0
+"Erg",570,0,"","YAP_TEAD",7,0,0,0
+"Esr1",9,0,"","YAP_TEAD",7,0,0,0
+"Esrra",11,0,"","YAP_TEAD",7,0,0,0
+"Ets1",954,2,"Ccnd1, Lats2","YAP_TEAD",7,0.285714285714286,0.00209643605870021,0.00208550573514077
+"Ets2",1216,2,"Ccnd1, Lats2","YAP_TEAD",7,0.285714285714286,0.00164473684210526,0.00163800163800164
+"Etv1",48,0,"","YAP_TEAD",7,0,0,0
+"Etv3",23,0,"","YAP_TEAD",7,0,0,0
+"Etv4",47,0,"","YAP_TEAD",7,0,0,0
+"Etv5",11,0,"","YAP_TEAD",7,0,0,0
+"Etv6",10,0,"","YAP_TEAD",7,0,0,0
+"Fli1",1066,2,"Ccnd1, Lats2","YAP_TEAD",7,0.285714285714286,0.00187617260787992,0.00186741363211951
+"Fos",49,0,"","YAP_TEAD",7,0,0,0
+"Fosb",35,0,"","YAP_TEAD",7,0,0,0
+"Fosl1",108,0,"","YAP_TEAD",7,0,0,0
+"Fosl2",233,0,"","YAP_TEAD",7,0,0,0
+"Foxc1",12,0,"","YAP_TEAD",7,0,0,0
+"Foxf1",5,0,"","YAP_TEAD",7,0,0,0
+"Foxo1",131,0,"","YAP_TEAD",7,0,0,0
+"Foxo4",15,0,"","YAP_TEAD",7,0,0,0
+"Foxp1",32,0,"","YAP_TEAD",7,0,0,0
+"Foxp2",8,0,"","YAP_TEAD",7,0,0,0
+"Gata2",330,0,"","YAP_TEAD",7,0,0,0
+"Gata6",26,0,"","YAP_TEAD",7,0,0,0
+"Gatad1",54,0,"","YAP_TEAD",7,0,0,0
+"Gli1",24,0,"","YAP_TEAD",7,0,0,0
+"Gtf2ird1",42,0,"","YAP_TEAD",7,0,0,0
+"Hes1",16,0,"","YAP_TEAD",7,0,0,0
+"Hey1",11,0,"","YAP_TEAD",7,0,0,0
+"Hif1a",1593,0,"","YAP_TEAD",7,0,0,0
+"Hlf",21,0,"","YAP_TEAD",7,0,0,0
+"Hmga2",42,0,"","YAP_TEAD",7,0,0,0
+"Hmgxb4",6,0,"","YAP_TEAD",7,0,0,0
+"Hoxa10",44,0,"","YAP_TEAD",7,0,0,0
+"Hoxa11",19,0,"","YAP_TEAD",7,0,0,0
+"Hoxb2",14,0,"","YAP_TEAD",7,0,0,0
+"Hoxb5",14,0,"","YAP_TEAD",7,0,0,0
+"Hoxb8",24,0,"","YAP_TEAD",7,0,0,0
+"Hoxc10",7,0,"","YAP_TEAD",7,0,0,0
+"Hoxc11",12,0,"","YAP_TEAD",7,0,0,0
+"Hoxc5",7,0,"","YAP_TEAD",7,0,0,0
+"Hoxd10",9,0,"","YAP_TEAD",7,0,0,0
+"Hoxd11",21,0,"","YAP_TEAD",7,0,0,0
+"Hoxd8",32,0,"","YAP_TEAD",7,0,0,0
+"Hoxd9",38,0,"","YAP_TEAD",7,0,0,0
+"Irf1",314,1,"Ccnd1","YAP_TEAD",7,0.142857142857143,0.00318471337579618,0.003125
+"Irf4",11,0,"","YAP_TEAD",7,0,0,0
+"Irf5",4,0,"","YAP_TEAD",7,0,0,0
+"Irf7",235,0,"","YAP_TEAD",7,0,0,0
+"Irf8",91,0,"","YAP_TEAD",7,0,0,0
+"Irf9",81,0,"","YAP_TEAD",7,0,0,0
+"Jun",62,0,"","YAP_TEAD",7,0,0,0
+"Junb",559,1,"Lats2","YAP_TEAD",7,0.142857142857143,0.00178890876565295,0.00176991150442478
+"Jund",2054,1,"Lats2","YAP_TEAD",7,0.142857142857143,0.000486854917234664,0.000485436893203883
+"Klf13",340,1,"Lats2","YAP_TEAD",7,0.142857142857143,0.00294117647058824,0.00289017341040462
+"Klf3",243,0,"","YAP_TEAD",7,0,0,0
+"Klf4",702,1,"Amotl2","YAP_TEAD",7,0.142857142857143,0.00142450142450142,0.00141242937853107
+"Klf5",26,0,"","YAP_TEAD",7,0,0,0
+"Klf6",1224,2,"Amotl2, Lats2","YAP_TEAD",7,0.285714285714286,0.00163398692810458,0.0016273393002441
+"Klf8",35,0,"","YAP_TEAD",7,0,0,0
+"Klf9",1614,0,"","YAP_TEAD",7,0,0,0
+"Lef1",31,0,"","YAP_TEAD",7,0,0,0
+"Lhx6",6,0,"","YAP_TEAD",7,0,0,0
+"Lhx9",35,0,"","YAP_TEAD",7,0,0,0
+"Lmo2",8,0,"","YAP_TEAD",7,0,0,0
+"Maf",196,0,"","YAP_TEAD",7,0,0,0
+"Mafa",30,0,"","YAP_TEAD",7,0,0,0
+"Mafb",37,0,"","YAP_TEAD",7,0,0,0
+"Mafg",41,0,"","YAP_TEAD",7,0,0,0
+"Mbd2",661,1,"Lats2","YAP_TEAD",7,0.142857142857143,0.00151285930408472,0.00149925037481259
+"Mef2d",31,0,"","YAP_TEAD",7,0,0,0
+"Meis1",3,0,"","YAP_TEAD",7,0,0,0
+"Mxd3",5,0,"","YAP_TEAD",7,0,0,0
+"Mxd4",1446,1,"Lats2","YAP_TEAD",7,0.142857142857143,0.000691562932226833,0.00068870523415978
+"Mybl1",23,0,"","YAP_TEAD",7,0,0,0
+"Myc",9,0,"","YAP_TEAD",7,0,0,0
+"Myod1",117,0,"","YAP_TEAD",7,0,0,0
+"Myog",328,0,"","YAP_TEAD",7,0,0,0
+"Mzf1",13,0,"","YAP_TEAD",7,0,0,0
+"Nfatc3",6,0,"","YAP_TEAD",7,0,0,0
+"Nfe2l1",173,0,"","YAP_TEAD",7,0,0,0
+"Nfe2l2",572,0,"","YAP_TEAD",7,0,0,0
+"Nfia",163,0,"","YAP_TEAD",7,0,0,0
+"Nfib",723,0,"","YAP_TEAD",7,0,0,0
+"Nfic",1319,0,"","YAP_TEAD",7,0,0,0
+"Nfkb1",28,0,"","YAP_TEAD",7,0,0,0
+"Nfya",4,0,"","YAP_TEAD",7,0,0,0
+"Nkx6-1",27,0,"","YAP_TEAD",7,0,0,0
+"Npas2",7,0,"","YAP_TEAD",7,0,0,0
+"Nr1d1",15,0,"","YAP_TEAD",7,0,0,0
+"Nr2f1",228,0,"","YAP_TEAD",7,0,0,0
+"Nr2f2",6,0,"","YAP_TEAD",7,0,0,0
+"Nr3c1",113,0,"","YAP_TEAD",7,0,0,0
+"Pbx1",34,0,"","YAP_TEAD",7,0,0,0
+"Pitx1",10,0,"","YAP_TEAD",7,0,0,0
+"Pitx3",22,0,"","YAP_TEAD",7,0,0,0
+"Pknox1",8,0,"","YAP_TEAD",7,0,0,0
+"Pou3f1",23,0,"","YAP_TEAD",7,0,0,0
+"Pou3f2",50,0,"","YAP_TEAD",7,0,0,0
+"Pou5f1",17,0,"","YAP_TEAD",7,0,0,0
+"Pparg",37,0,"","YAP_TEAD",7,0,0,0
+"Prdm1",5,0,"","YAP_TEAD",7,0,0,0
+"Prdm15",3,0,"","YAP_TEAD",7,0,0,0
+"Prdm5",9,0,"","YAP_TEAD",7,0,0,0
+"Pura",18,0,"","YAP_TEAD",7,0,0,0
+"Rad21",5,0,"","YAP_TEAD",7,0,0,0
+"Rarb",17,0,"","YAP_TEAD",7,0,0,0
+"Rel",153,0,"","YAP_TEAD",7,0,0,0
+"Relb",43,0,"","YAP_TEAD",7,0,0,0
+"Rfxap",5,0,"","YAP_TEAD",7,0,0,0
+"Rreb1",24,0,"","YAP_TEAD",7,0,0,0
+"Runx1",30,0,"","YAP_TEAD",7,0,0,0
+"Runx3",12,0,"","YAP_TEAD",7,0,0,0
+"Rxra",10,0,"","YAP_TEAD",7,0,0,0
+"Rxrb",12,0,"","YAP_TEAD",7,0,0,0
+"Rxrg",164,0,"","YAP_TEAD",7,0,0,0
+"Satb2",4,0,"","YAP_TEAD",7,0,0,0
+"Sirt6",21,0,"","YAP_TEAD",7,0,0,0
+"Smad6",15,0,"","YAP_TEAD",7,0,0,0
+"Sox10",13,0,"","YAP_TEAD",7,0,0,0
+"Sox11",120,0,"","YAP_TEAD",7,0,0,0
+"Sox17",4,0,"","YAP_TEAD",7,0,0,0
+"Sox2",11,0,"","YAP_TEAD",7,0,0,0
+"Sox4",10,0,"","YAP_TEAD",7,0,0,0
+"Sox5",118,0,"","YAP_TEAD",7,0,0,0
+"Sox6",48,0,"","YAP_TEAD",7,0,0,0
+"Sox7",46,0,"","YAP_TEAD",7,0,0,0
+"Sox9",72,0,"","YAP_TEAD",7,0,0,0
+"Spi1",52,0,"","YAP_TEAD",7,0,0,0
+"Srebf1",4,0,"","YAP_TEAD",7,0,0,0
+"Srebf2",17,0,"","YAP_TEAD",7,0,0,0
+"Stat1",211,0,"","YAP_TEAD",7,0,0,0
+"Stat2",206,0,"","YAP_TEAD",7,0,0,0
+"Stat5a",13,0,"","YAP_TEAD",7,0,0,0
+"Stat6",13,0,"","YAP_TEAD",7,0,0,0
+"Tal1",83,0,"","YAP_TEAD",7,0,0,0
+"Tbp",4,0,"","YAP_TEAD",7,0,0,0
+"Tcf12",708,0,"","YAP_TEAD",7,0,0,0
+"Tcf3",422,0,"","YAP_TEAD",7,0,0,0
+"Tcf7l1",34,0,"","YAP_TEAD",7,0,0,0
+"Tcf7l2",7,0,"","YAP_TEAD",7,0,0,0
+"Tead1",400,0,"","YAP_TEAD",7,0,0,0
+"Tead4",14,0,"","YAP_TEAD",7,0,0,0
+"Tef",27,0,"","YAP_TEAD",7,0,0,0
+"Tfap2a",72,0,"","YAP_TEAD",7,0,0,0
+"Tfdp1",392,0,"","YAP_TEAD",7,0,0,0
+"Tfdp2",49,0,"","YAP_TEAD",7,0,0,0
+"Tfe3",17,0,"","YAP_TEAD",7,0,0,0
+"Thra",21,0,"","YAP_TEAD",7,0,0,0
+"Trp53",3,0,"","YAP_TEAD",7,0,0,0
+"Twist1",87,0,"","YAP_TEAD",7,0,0,0
+"Ube2k",1121,1,"Lats2","YAP_TEAD",7,0.142857142857143,0.000892060660124889,0.000887311446317658
+"Xbp1",1297,0,"","YAP_TEAD",7,0,0,0
+"Ybx1",2135,2,"Ccnd1, Lats2","YAP_TEAD",7,0.285714285714286,0.000936768149882904,0.000934579439252336
+"Yy1",370,0,"","YAP_TEAD",7,0,0,0
+"Zbtb18",121,0,"","YAP_TEAD",7,0,0,0
+"Zbtb20",1779,0,"","YAP_TEAD",7,0,0,0
+"Zfp2",6,0,"","YAP_TEAD",7,0,0,0
+"Zfp263",4,0,"","YAP_TEAD",7,0,0,0
+"Zfp354c",31,0,"","YAP_TEAD",7,0,0,0
+"Zfp384",15,0,"","YAP_TEAD",7,0,0,0
+"Zfp423",14,0,"","YAP_TEAD",7,0,0,0
+"Zfp467",12,0,"","YAP_TEAD",7,0,0,0
+"Zfp580",5,0,"","YAP_TEAD",7,0,0,0
+"Zfp592",3,0,"","YAP_TEAD",7,0,0,0
+"Zfp595",13,0,"","YAP_TEAD",7,0,0,0
+"Zfp647",7,0,"","YAP_TEAD",7,0,0,0
+"Zfp74",10,0,"","YAP_TEAD",7,0,0,0
+"Zfp874b",3,0,"","YAP_TEAD",7,0,0,0
+"Zfp953",5,0,"","YAP_TEAD",7,0,0,0
+"Zfp979",10,0,"","YAP_TEAD",7,0,0,0
+"Zfp991",4,0,"","YAP_TEAD",7,0,0,0
+"Zscan2",8,0,"","YAP_TEAD",7,0,0,0
+"Arid3a",8,0,"","Integrin_FAK",9,0,0,0
+"Atf3",39,0,"","Integrin_FAK",9,0,0,0
+"Atf4",173,0,"","Integrin_FAK",9,0,0,0
+"Atf5",7,0,"","Integrin_FAK",9,0,0,0
+"Bach1",591,3,"Itgav, Pxn, Vcl","Integrin_FAK",9,0.333333333333333,0.0050761421319797,0.0050251256281407
+"Bach2",40,0,"","Integrin_FAK",9,0,0,0
+"Barx1",13,0,"","Integrin_FAK",9,0,0,0
+"Bcl11a",7,0,"","Integrin_FAK",9,0,0,0
+"Bcl6b",12,0,"","Integrin_FAK",9,0,0,0
+"Bclaf1",1575,2,"Itgb1, Tln1","Integrin_FAK",9,0.222222222222222,0.00126984126984127,0.00126422250316056
+"Bptf",23,0,"","Integrin_FAK",9,0,0,0
+"Brca1",112,0,"","Integrin_FAK",9,0,0,0
+"Cebpa",80,0,"","Integrin_FAK",9,0,0,0
+"Cebpb",219,0,"","Integrin_FAK",9,0,0,0
+"Cebpd",325,0,"","Integrin_FAK",9,0,0,0
+"Cebpg",115,0,"","Integrin_FAK",9,0,0,0
+"Chd1",363,1,"Itgav","Integrin_FAK",9,0.111111111111111,0.00275482093663912,0.00269541778975741
+"Churc1",17,0,"","Integrin_FAK",9,0,0,0
+"Creb3",27,0,"","Integrin_FAK",9,0,0,0
+"Creb3l1",885,0,"","Integrin_FAK",9,0,0,0
+"Creb3l2",32,0,"","Integrin_FAK",9,0,0,0
+"Crem",34,0,"","Integrin_FAK",9,0,0,0
+"Cux1",435,1,"Itgav","Integrin_FAK",9,0.111111111111111,0.00229885057471264,0.00225733634311512
+"Dbp",164,0,"","Integrin_FAK",9,0,0,0
+"Dlx3",23,0,"","Integrin_FAK",9,0,0,0
+"E2f1",234,0,"","Integrin_FAK",9,0,0,0
+"E2f2",219,0,"","Integrin_FAK",9,0,0,0
+"E2f3",225,0,"","Integrin_FAK",9,0,0,0
+"E2f6",32,0,"","Integrin_FAK",9,0,0,0
+"E2f7",163,0,"","Integrin_FAK",9,0,0,0
+"E2f8",363,0,"","Integrin_FAK",9,0,0,0
+"Ebf1",1189,2,"Ptk2, Zyx","Integrin_FAK",9,0.222222222222222,0.00168208578637511,0.00167224080267559
+"Egr1",505,0,"","Integrin_FAK",9,0,0,0
+"Elf1",328,0,"","Integrin_FAK",9,0,0,0
+"Elf2",503,1,"Pxn","Integrin_FAK",9,0.111111111111111,0.00198807157057654,0.00195694716242661
+"Elk1",7,0,"","Integrin_FAK",9,0,0,0
+"Elk3",1560,3,"Itgb1, Ptk2, Pxn","Integrin_FAK",9,0.333333333333333,0.00192307692307692,0.00191570881226054
+"Elk4",435,0,"","Integrin_FAK",9,0,0,0
+"Ep300",13,0,"","Integrin_FAK",9,0,0,0
+"Erg",570,0,"","Integrin_FAK",9,0,0,0
+"Esr1",9,0,"","Integrin_FAK",9,0,0,0
+"Esrra",11,0,"","Integrin_FAK",9,0,0,0
+"Ets1",954,3,"Ptk2, Pxn, Vcl","Integrin_FAK",9,0.333333333333333,0.00314465408805031,0.003125
+"Ets2",1216,2,"Ptk2, Pxn","Integrin_FAK",9,0.222222222222222,0.00164473684210526,0.00163532297628782
+"Etv1",48,0,"","Integrin_FAK",9,0,0,0
+"Etv3",23,0,"","Integrin_FAK",9,0,0,0
+"Etv4",47,0,"","Integrin_FAK",9,0,0,0
+"Etv5",11,0,"","Integrin_FAK",9,0,0,0
+"Etv6",10,0,"","Integrin_FAK",9,0,0,0
+"Fli1",1066,1,"Ptk2","Integrin_FAK",9,0.111111111111111,0.000938086303939962,0.000931098696461825
+"Fos",49,0,"","Integrin_FAK",9,0,0,0
+"Fosb",35,0,"","Integrin_FAK",9,0,0,0
+"Fosl1",108,2,"Itga5, Itgav","Integrin_FAK",9,0.222222222222222,0.0185185185185185,0.0173913043478261
+"Fosl2",233,1,"Pxn","Integrin_FAK",9,0.111111111111111,0.00429184549356223,0.004149377593361
+"Foxc1",12,0,"","Integrin_FAK",9,0,0,0
+"Foxf1",5,0,"","Integrin_FAK",9,0,0,0
+"Foxo1",131,0,"","Integrin_FAK",9,0,0,0
+"Foxo4",15,0,"","Integrin_FAK",9,0,0,0
+"Foxp1",32,0,"","Integrin_FAK",9,0,0,0
+"Foxp2",8,0,"","Integrin_FAK",9,0,0,0
+"Gata2",330,0,"","Integrin_FAK",9,0,0,0
+"Gata6",26,0,"","Integrin_FAK",9,0,0,0
+"Gatad1",54,0,"","Integrin_FAK",9,0,0,0
+"Gli1",24,0,"","Integrin_FAK",9,0,0,0
+"Gtf2ird1",42,0,"","Integrin_FAK",9,0,0,0
+"Hes1",16,0,"","Integrin_FAK",9,0,0,0
+"Hey1",11,0,"","Integrin_FAK",9,0,0,0
+"Hif1a",1593,5,"Itgav, Itgb1, Ptk2, Tln1, Vcl","Integrin_FAK",9,0.555555555555556,0.00313873195229127,0.00313087038196619
+"Hlf",21,0,"","Integrin_FAK",9,0,0,0
+"Hmga2",42,0,"","Integrin_FAK",9,0,0,0
+"Hmgxb4",6,0,"","Integrin_FAK",9,0,0,0
+"Hoxa10",44,0,"","Integrin_FAK",9,0,0,0
+"Hoxa11",19,0,"","Integrin_FAK",9,0,0,0
+"Hoxb2",14,0,"","Integrin_FAK",9,0,0,0
+"Hoxb5",14,0,"","Integrin_FAK",9,0,0,0
+"Hoxb8",24,0,"","Integrin_FAK",9,0,0,0
+"Hoxc10",7,0,"","Integrin_FAK",9,0,0,0
+"Hoxc11",12,0,"","Integrin_FAK",9,0,0,0
+"Hoxc5",7,0,"","Integrin_FAK",9,0,0,0
+"Hoxd10",9,0,"","Integrin_FAK",9,0,0,0
+"Hoxd11",21,0,"","Integrin_FAK",9,0,0,0
+"Hoxd8",32,0,"","Integrin_FAK",9,0,0,0
+"Hoxd9",38,0,"","Integrin_FAK",9,0,0,0
+"Irf1",314,0,"","Integrin_FAK",9,0,0,0
+"Irf4",11,0,"","Integrin_FAK",9,0,0,0
+"Irf5",4,0,"","Integrin_FAK",9,0,0,0
+"Irf7",235,1,"Vcl","Integrin_FAK",9,0.111111111111111,0.00425531914893617,0.00411522633744856
+"Irf8",91,0,"","Integrin_FAK",9,0,0,0
+"Irf9",81,0,"","Integrin_FAK",9,0,0,0
+"Jun",62,0,"","Integrin_FAK",9,0,0,0
+"Junb",559,0,"","Integrin_FAK",9,0,0,0
+"Jund",2054,3,"Itgav, Itgb1, Tln1","Integrin_FAK",9,0.333333333333333,0.00146056475170399,0.00145631067961165
+"Klf13",340,0,"","Integrin_FAK",9,0,0,0
+"Klf3",243,0,"","Integrin_FAK",9,0,0,0
+"Klf4",702,0,"","Integrin_FAK",9,0,0,0
+"Klf5",26,0,"","Integrin_FAK",9,0,0,0
+"Klf6",1224,1,"Itgav","Integrin_FAK",9,0.111111111111111,0.000816993464052288,0.000811688311688312
+"Klf8",35,0,"","Integrin_FAK",9,0,0,0
+"Klf9",1614,0,"","Integrin_FAK",9,0,0,0
+"Lef1",31,0,"","Integrin_FAK",9,0,0,0
+"Lhx6",6,0,"","Integrin_FAK",9,0,0,0
+"Lhx9",35,0,"","Integrin_FAK",9,0,0,0
+"Lmo2",8,0,"","Integrin_FAK",9,0,0,0
+"Maf",196,0,"","Integrin_FAK",9,0,0,0
+"Mafa",30,0,"","Integrin_FAK",9,0,0,0
+"Mafb",37,0,"","Integrin_FAK",9,0,0,0
+"Mafg",41,0,"","Integrin_FAK",9,0,0,0
+"Mbd2",661,2,"Itgb1, Ptk2","Integrin_FAK",9,0.222222222222222,0.00302571860816944,0.0029940119760479
+"Mef2d",31,0,"","Integrin_FAK",9,0,0,0
+"Meis1",3,0,"","Integrin_FAK",9,0,0,0
+"Mxd3",5,0,"","Integrin_FAK",9,0,0,0
+"Mxd4",1446,1,"Itgb1","Integrin_FAK",9,0.111111111111111,0.000691562932226833,0.000687757909215956
+"Mybl1",23,0,"","Integrin_FAK",9,0,0,0
+"Myc",9,0,"","Integrin_FAK",9,0,0,0
+"Myod1",117,0,"","Integrin_FAK",9,0,0,0
+"Myog",328,0,"","Integrin_FAK",9,0,0,0
+"Mzf1",13,0,"","Integrin_FAK",9,0,0,0
+"Nfatc3",6,0,"","Integrin_FAK",9,0,0,0
+"Nfe2l1",173,0,"","Integrin_FAK",9,0,0,0
+"Nfe2l2",572,0,"","Integrin_FAK",9,0,0,0
+"Nfia",163,0,"","Integrin_FAK",9,0,0,0
+"Nfib",723,1,"Pxn","Integrin_FAK",9,0.111111111111111,0.00138312586445367,0.00136798905608755
+"Nfic",1319,0,"","Integrin_FAK",9,0,0,0
+"Nfkb1",28,1,"Itgav","Integrin_FAK",9,0.111111111111111,0.0357142857142857,0.0277777777777778
+"Nfya",4,0,"","Integrin_FAK",9,0,0,0
+"Nkx6-1",27,0,"","Integrin_FAK",9,0,0,0
+"Npas2",7,0,"","Integrin_FAK",9,0,0,0
+"Nr1d1",15,0,"","Integrin_FAK",9,0,0,0
+"Nr2f1",228,0,"","Integrin_FAK",9,0,0,0
+"Nr2f2",6,0,"","Integrin_FAK",9,0,0,0
+"Nr3c1",113,0,"","Integrin_FAK",9,0,0,0
+"Pbx1",34,0,"","Integrin_FAK",9,0,0,0
+"Pitx1",10,0,"","Integrin_FAK",9,0,0,0
+"Pitx3",22,0,"","Integrin_FAK",9,0,0,0
+"Pknox1",8,0,"","Integrin_FAK",9,0,0,0
+"Pou3f1",23,0,"","Integrin_FAK",9,0,0,0
+"Pou3f2",50,0,"","Integrin_FAK",9,0,0,0
+"Pou5f1",17,0,"","Integrin_FAK",9,0,0,0
+"Pparg",37,0,"","Integrin_FAK",9,0,0,0
+"Prdm1",5,0,"","Integrin_FAK",9,0,0,0
+"Prdm15",3,0,"","Integrin_FAK",9,0,0,0
+"Prdm5",9,0,"","Integrin_FAK",9,0,0,0
+"Pura",18,0,"","Integrin_FAK",9,0,0,0
+"Rad21",5,0,"","Integrin_FAK",9,0,0,0
+"Rarb",17,0,"","Integrin_FAK",9,0,0,0
+"Rel",153,0,"","Integrin_FAK",9,0,0,0
+"Relb",43,0,"","Integrin_FAK",9,0,0,0
+"Rfxap",5,0,"","Integrin_FAK",9,0,0,0
+"Rreb1",24,0,"","Integrin_FAK",9,0,0,0
+"Runx1",30,0,"","Integrin_FAK",9,0,0,0
+"Runx3",12,0,"","Integrin_FAK",9,0,0,0
+"Rxra",10,0,"","Integrin_FAK",9,0,0,0
+"Rxrb",12,0,"","Integrin_FAK",9,0,0,0
+"Rxrg",164,0,"","Integrin_FAK",9,0,0,0
+"Satb2",4,0,"","Integrin_FAK",9,0,0,0
+"Sirt6",21,0,"","Integrin_FAK",9,0,0,0
+"Smad6",15,0,"","Integrin_FAK",9,0,0,0
+"Sox10",13,0,"","Integrin_FAK",9,0,0,0
+"Sox11",120,0,"","Integrin_FAK",9,0,0,0
+"Sox17",4,0,"","Integrin_FAK",9,0,0,0
+"Sox2",11,0,"","Integrin_FAK",9,0,0,0
+"Sox4",10,0,"","Integrin_FAK",9,0,0,0
+"Sox5",118,0,"","Integrin_FAK",9,0,0,0
+"Sox6",48,0,"","Integrin_FAK",9,0,0,0
+"Sox7",46,0,"","Integrin_FAK",9,0,0,0
+"Sox9",72,0,"","Integrin_FAK",9,0,0,0
+"Spi1",52,0,"","Integrin_FAK",9,0,0,0
+"Srebf1",4,0,"","Integrin_FAK",9,0,0,0
+"Srebf2",17,0,"","Integrin_FAK",9,0,0,0
+"Stat1",211,0,"","Integrin_FAK",9,0,0,0
+"Stat2",206,0,"","Integrin_FAK",9,0,0,0
+"Stat5a",13,0,"","Integrin_FAK",9,0,0,0
+"Stat6",13,0,"","Integrin_FAK",9,0,0,0
+"Tal1",83,0,"","Integrin_FAK",9,0,0,0
+"Tbp",4,0,"","Integrin_FAK",9,0,0,0
+"Tcf12",708,1,"Ptk2","Integrin_FAK",9,0.111111111111111,0.00141242937853107,0.00139664804469274
+"Tcf3",422,0,"","Integrin_FAK",9,0,0,0
+"Tcf7l1",34,0,"","Integrin_FAK",9,0,0,0
+"Tcf7l2",7,0,"","Integrin_FAK",9,0,0,0
+"Tead1",400,0,"","Integrin_FAK",9,0,0,0
+"Tead4",14,0,"","Integrin_FAK",9,0,0,0
+"Tef",27,0,"","Integrin_FAK",9,0,0,0
+"Tfap2a",72,0,"","Integrin_FAK",9,0,0,0
+"Tfdp1",392,1,"Zyx","Integrin_FAK",9,0.111111111111111,0.00255102040816327,0.0025
+"Tfdp2",49,0,"","Integrin_FAK",9,0,0,0
+"Tfe3",17,0,"","Integrin_FAK",9,0,0,0
+"Thra",21,0,"","Integrin_FAK",9,0,0,0
+"Trp53",3,0,"","Integrin_FAK",9,0,0,0
+"Twist1",87,0,"","Integrin_FAK",9,0,0,0
+"Ube2k",1121,2,"Itgav, Ptk2","Integrin_FAK",9,0.222222222222222,0.00178412132024978,0.00177304964539007
+"Xbp1",1297,1,"Zyx","Integrin_FAK",9,0.111111111111111,0.000771010023130301,0.000766283524904215
+"Ybx1",2135,5,"Ilk, Itgb1, Ptk2, Tln1, Vcl","Integrin_FAK",9,0.555555555555556,0.00234192037470726,0.00233754090696587
+"Yy1",370,2,"Itgb1, Ptk2","Integrin_FAK",9,0.222222222222222,0.00540540540540541,0.00530503978779841
+"Zbtb18",121,0,"","Integrin_FAK",9,0,0,0
+"Zbtb20",1779,0,"","Integrin_FAK",9,0,0,0
+"Zfp2",6,0,"","Integrin_FAK",9,0,0,0
+"Zfp263",4,0,"","Integrin_FAK",9,0,0,0
+"Zfp354c",31,0,"","Integrin_FAK",9,0,0,0
+"Zfp384",15,0,"","Integrin_FAK",9,0,0,0
+"Zfp423",14,0,"","Integrin_FAK",9,0,0,0
+"Zfp467",12,0,"","Integrin_FAK",9,0,0,0
+"Zfp580",5,0,"","Integrin_FAK",9,0,0,0
+"Zfp592",3,0,"","Integrin_FAK",9,0,0,0
+"Zfp595",13,0,"","Integrin_FAK",9,0,0,0
+"Zfp647",7,0,"","Integrin_FAK",9,0,0,0
+"Zfp74",10,0,"","Integrin_FAK",9,0,0,0
+"Zfp874b",3,0,"","Integrin_FAK",9,0,0,0
+"Zfp953",5,0,"","Integrin_FAK",9,0,0,0
+"Zfp979",10,0,"","Integrin_FAK",9,0,0,0
+"Zfp991",4,0,"","Integrin_FAK",9,0,0,0
+"Zscan2",8,0,"","Integrin_FAK",9,0,0,0
+"Arid3a",8,0,"","RhoA_ROCK",16,0,0,0
+"Atf3",39,0,"","RhoA_ROCK",16,0,0,0
+"Atf4",173,0,"","RhoA_ROCK",16,0,0,0
+"Atf5",7,0,"","RhoA_ROCK",16,0,0,0
+"Bach1",591,0,"","RhoA_ROCK",16,0,0,0
+"Bach2",40,0,"","RhoA_ROCK",16,0,0,0
+"Barx1",13,0,"","RhoA_ROCK",16,0,0,0
+"Bcl11a",7,0,"","RhoA_ROCK",16,0,0,0
+"Bcl6b",12,0,"","RhoA_ROCK",16,0,0,0
+"Bclaf1",1575,6,"Diaph1, Diaph2, Myh10, Myh9, Rock1, Rock2","RhoA_ROCK",16,0.375,0.00380952380952381,0.00378548895899054
+"Bptf",23,0,"","RhoA_ROCK",16,0,0,0
+"Brca1",112,0,"","RhoA_ROCK",16,0,0,0
+"Cebpa",80,0,"","RhoA_ROCK",16,0,0,0
+"Cebpb",219,0,"","RhoA_ROCK",16,0,0,0
+"Cebpd",325,0,"","RhoA_ROCK",16,0,0,0
+"Cebpg",115,0,"","RhoA_ROCK",16,0,0,0
+"Chd1",363,0,"","RhoA_ROCK",16,0,0,0
+"Churc1",17,0,"","RhoA_ROCK",16,0,0,0
+"Creb3",27,0,"","RhoA_ROCK",16,0,0,0
+"Creb3l1",885,1,"Arhgap1","RhoA_ROCK",16,0.0625,0.00112994350282486,0.00111111111111111
+"Creb3l2",32,0,"","RhoA_ROCK",16,0,0,0
+"Crem",34,0,"","RhoA_ROCK",16,0,0,0
+"Cux1",435,2,"Limk1, Limk2","RhoA_ROCK",16,0.125,0.00459770114942529,0.0044543429844098
+"Dbp",164,0,"","RhoA_ROCK",16,0,0,0
+"Dlx3",23,0,"","RhoA_ROCK",16,0,0,0
+"E2f1",234,0,"","RhoA_ROCK",16,0,0,0
+"E2f2",219,0,"","RhoA_ROCK",16,0,0,0
+"E2f3",225,0,"","RhoA_ROCK",16,0,0,0
+"E2f6",32,0,"","RhoA_ROCK",16,0,0,0
+"E2f7",163,0,"","RhoA_ROCK",16,0,0,0
+"E2f8",363,0,"","RhoA_ROCK",16,0,0,0
+"Ebf1",1189,4,"Diaph1, Diaph2, Myh10, Rock2","RhoA_ROCK",16,0.25,0.00336417157275021,0.00333055786844296
+"Egr1",505,0,"","RhoA_ROCK",16,0,0,0
+"Elf1",328,2,"Diaph1, Rock1","RhoA_ROCK",16,0.125,0.00609756097560976,0.00584795321637427
+"Elf2",503,0,"","RhoA_ROCK",16,0,0,0
+"Elk1",7,0,"","RhoA_ROCK",16,0,0,0
+"Elk3",1560,7,"Arhgef1, Cfl1, Limk2, Myh9, Myl12a, Myl12b, Rock1","RhoA_ROCK",16,0.4375,0.00448717948717949,0.00446144040790312
+"Elk4",435,2,"Arhgef2, Myh9","RhoA_ROCK",16,0.125,0.00459770114942529,0.0044543429844098
+"Ep300",13,0,"","RhoA_ROCK",16,0,0,0
+"Erg",570,1,"Arhgef1","RhoA_ROCK",16,0.0625,0.00175438596491228,0.00170940170940171
+"Esr1",9,0,"","RhoA_ROCK",16,0,0,0
+"Esrra",11,0,"","RhoA_ROCK",16,0,0,0
+"Ets1",954,3,"Diaph2, Myh9, Myl12b","RhoA_ROCK",16,0.1875,0.00314465408805031,0.0031023784901758
+"Ets2",1216,5,"Arhgef1, Limk2, Myh9, Myl12a, Myl12b","RhoA_ROCK",16,0.3125,0.00411184210526316,0.00407497962510187
+"Etv1",48,0,"","RhoA_ROCK",16,0,0,0
+"Etv3",23,0,"","RhoA_ROCK",16,0,0,0
+"Etv4",47,0,"","RhoA_ROCK",16,0,0,0
+"Etv5",11,0,"","RhoA_ROCK",16,0,0,0
+"Etv6",10,0,"","RhoA_ROCK",16,0,0,0
+"Fli1",1066,5,"Diaph2, Limk2, Myh9, Myl12a, Myl12b","RhoA_ROCK",16,0.3125,0.00469043151969981,0.00464252553389044
+"Fos",49,0,"","RhoA_ROCK",16,0,0,0
+"Fosb",35,0,"","RhoA_ROCK",16,0,0,0
+"Fosl1",108,0,"","RhoA_ROCK",16,0,0,0
+"Fosl2",233,0,"","RhoA_ROCK",16,0,0,0
+"Foxc1",12,0,"","RhoA_ROCK",16,0,0,0
+"Foxf1",5,0,"","RhoA_ROCK",16,0,0,0
+"Foxo1",131,0,"","RhoA_ROCK",16,0,0,0
+"Foxo4",15,0,"","RhoA_ROCK",16,0,0,0
+"Foxp1",32,0,"","RhoA_ROCK",16,0,0,0
+"Foxp2",8,0,"","RhoA_ROCK",16,0,0,0
+"Gata2",330,0,"","RhoA_ROCK",16,0,0,0
+"Gata6",26,0,"","RhoA_ROCK",16,0,0,0
+"Gatad1",54,0,"","RhoA_ROCK",16,0,0,0
+"Gli1",24,0,"","RhoA_ROCK",16,0,0,0
+"Gtf2ird1",42,0,"","RhoA_ROCK",16,0,0,0
+"Hes1",16,0,"","RhoA_ROCK",16,0,0,0
+"Hey1",11,0,"","RhoA_ROCK",16,0,0,0
+"Hif1a",1593,2,"Myh9, Myl12a","RhoA_ROCK",16,0.125,0.00125549278091651,0.00124455507156192
+"Hlf",21,0,"","RhoA_ROCK",16,0,0,0
+"Hmga2",42,0,"","RhoA_ROCK",16,0,0,0
+"Hmgxb4",6,0,"","RhoA_ROCK",16,0,0,0
+"Hoxa10",44,0,"","RhoA_ROCK",16,0,0,0
+"Hoxa11",19,0,"","RhoA_ROCK",16,0,0,0
+"Hoxb2",14,0,"","RhoA_ROCK",16,0,0,0
+"Hoxb5",14,0,"","RhoA_ROCK",16,0,0,0
+"Hoxb8",24,0,"","RhoA_ROCK",16,0,0,0
+"Hoxc10",7,0,"","RhoA_ROCK",16,0,0,0
+"Hoxc11",12,0,"","RhoA_ROCK",16,0,0,0
+"Hoxc5",7,0,"","RhoA_ROCK",16,0,0,0
+"Hoxd10",9,0,"","RhoA_ROCK",16,0,0,0
+"Hoxd11",21,0,"","RhoA_ROCK",16,0,0,0
+"Hoxd8",32,0,"","RhoA_ROCK",16,0,0,0
+"Hoxd9",38,0,"","RhoA_ROCK",16,0,0,0
+"Irf1",314,0,"","RhoA_ROCK",16,0,0,0
+"Irf4",11,0,"","RhoA_ROCK",16,0,0,0
+"Irf5",4,0,"","RhoA_ROCK",16,0,0,0
+"Irf7",235,0,"","RhoA_ROCK",16,0,0,0
+"Irf8",91,0,"","RhoA_ROCK",16,0,0,0
+"Irf9",81,0,"","RhoA_ROCK",16,0,0,0
+"Jun",62,0,"","RhoA_ROCK",16,0,0,0
+"Junb",559,3,"Myl12a, Myl12b, Rock2","RhoA_ROCK",16,0.1875,0.00536672629695885,0.00524475524475524
+"Jund",2054,5,"Diaph1, Myl12a, Rhoa, Rock1, Rock2","RhoA_ROCK",16,0.3125,0.00243427458617332,0.00242130750605327
+"Klf13",340,0,"","RhoA_ROCK",16,0,0,0
+"Klf3",243,2,"Diaph1, Limk1","RhoA_ROCK",16,0.125,0.00823045267489712,0.00778210116731518
+"Klf4",702,2,"Diaph1, Rock2","RhoA_ROCK",16,0.125,0.00284900284900285,0.00279329608938547
+"Klf5",26,0,"","RhoA_ROCK",16,0,0,0
+"Klf6",1224,4,"Cfl1, Myh10, Rhoa, Rock2","RhoA_ROCK",16,0.25,0.00326797385620915,0.00323624595469256
+"Klf8",35,0,"","RhoA_ROCK",16,0,0,0
+"Klf9",1614,4,"Diaph1, Diaph2, Rock1, Rock2","RhoA_ROCK",16,0.25,0.00247831474597274,0.002460024600246
+"Lef1",31,0,"","RhoA_ROCK",16,0,0,0
+"Lhx6",6,0,"","RhoA_ROCK",16,0,0,0
+"Lhx9",35,0,"","RhoA_ROCK",16,0,0,0
+"Lmo2",8,0,"","RhoA_ROCK",16,0,0,0
+"Maf",196,0,"","RhoA_ROCK",16,0,0,0
+"Mafa",30,0,"","RhoA_ROCK",16,0,0,0
+"Mafb",37,0,"","RhoA_ROCK",16,0,0,0
+"Mafg",41,0,"","RhoA_ROCK",16,0,0,0
+"Mbd2",661,5,"Diaph1, Myh9, Rhoa, Rock1, Rock2","RhoA_ROCK",16,0.3125,0.0075642965204236,0.00744047619047619
+"Mef2d",31,0,"","RhoA_ROCK",16,0,0,0
+"Meis1",3,0,"","RhoA_ROCK",16,0,0,0
+"Mxd3",5,0,"","RhoA_ROCK",16,0,0,0
+"Mxd4",1446,5,"Arhgap1, Limk2, Myl12a, Rhoa, Rock1","RhoA_ROCK",16,0.3125,0.00345781466113416,0.00343170899107756
+"Mybl1",23,0,"","RhoA_ROCK",16,0,0,0
+"Myc",9,0,"","RhoA_ROCK",16,0,0,0
+"Myod1",117,0,"","RhoA_ROCK",16,0,0,0
+"Myog",328,0,"","RhoA_ROCK",16,0,0,0
+"Mzf1",13,0,"","RhoA_ROCK",16,0,0,0
+"Nfatc3",6,0,"","RhoA_ROCK",16,0,0,0
+"Nfe2l1",173,1,"Arhgef2","RhoA_ROCK",16,0.0625,0.00578034682080925,0.00531914893617021
+"Nfe2l2",572,3,"Diaph1, Diaph2, Rock2","RhoA_ROCK",16,0.1875,0.00524475524475524,0.00512820512820513
+"Nfia",163,0,"","RhoA_ROCK",16,0,0,0
+"Nfib",723,1,"Diaph2","RhoA_ROCK",16,0.0625,0.00138312586445367,0.0013550135501355
+"Nfic",1319,1,"Arhgap1","RhoA_ROCK",16,0.0625,0.000758150113722517,0.000749625187406297
+"Nfkb1",28,0,"","RhoA_ROCK",16,0,0,0
+"Nfya",4,0,"","RhoA_ROCK",16,0,0,0
+"Nkx6-1",27,0,"","RhoA_ROCK",16,0,0,0
+"Npas2",7,0,"","RhoA_ROCK",16,0,0,0
+"Nr1d1",15,0,"","RhoA_ROCK",16,0,0,0
+"Nr2f1",228,0,"","RhoA_ROCK",16,0,0,0
+"Nr2f2",6,0,"","RhoA_ROCK",16,0,0,0
+"Nr3c1",113,1,"Diaph1","RhoA_ROCK",16,0.0625,0.00884955752212389,0.0078125
+"Pbx1",34,0,"","RhoA_ROCK",16,0,0,0
+"Pitx1",10,0,"","RhoA_ROCK",16,0,0,0
+"Pitx3",22,0,"","RhoA_ROCK",16,0,0,0
+"Pknox1",8,0,"","RhoA_ROCK",16,0,0,0
+"Pou3f1",23,0,"","RhoA_ROCK",16,0,0,0
+"Pou3f2",50,0,"","RhoA_ROCK",16,0,0,0
+"Pou5f1",17,0,"","RhoA_ROCK",16,0,0,0
+"Pparg",37,0,"","RhoA_ROCK",16,0,0,0
+"Prdm1",5,0,"","RhoA_ROCK",16,0,0,0
+"Prdm15",3,0,"","RhoA_ROCK",16,0,0,0
+"Prdm5",9,0,"","RhoA_ROCK",16,0,0,0
+"Pura",18,0,"","RhoA_ROCK",16,0,0,0
+"Rad21",5,0,"","RhoA_ROCK",16,0,0,0
+"Rarb",17,0,"","RhoA_ROCK",16,0,0,0
+"Rel",153,0,"","RhoA_ROCK",16,0,0,0
+"Relb",43,0,"","RhoA_ROCK",16,0,0,0
+"Rfxap",5,0,"","RhoA_ROCK",16,0,0,0
+"Rreb1",24,0,"","RhoA_ROCK",16,0,0,0
+"Runx1",30,0,"","RhoA_ROCK",16,0,0,0
+"Runx3",12,0,"","RhoA_ROCK",16,0,0,0
+"Rxra",10,0,"","RhoA_ROCK",16,0,0,0
+"Rxrb",12,0,"","RhoA_ROCK",16,0,0,0
+"Rxrg",164,0,"","RhoA_ROCK",16,0,0,0
+"Satb2",4,0,"","RhoA_ROCK",16,0,0,0
+"Sirt6",21,0,"","RhoA_ROCK",16,0,0,0
+"Smad6",15,0,"","RhoA_ROCK",16,0,0,0
+"Sox10",13,0,"","RhoA_ROCK",16,0,0,0
+"Sox11",120,0,"","RhoA_ROCK",16,0,0,0
+"Sox17",4,0,"","RhoA_ROCK",16,0,0,0
+"Sox2",11,0,"","RhoA_ROCK",16,0,0,0
+"Sox4",10,0,"","RhoA_ROCK",16,0,0,0
+"Sox5",118,0,"","RhoA_ROCK",16,0,0,0
+"Sox6",48,0,"","RhoA_ROCK",16,0,0,0
+"Sox7",46,0,"","RhoA_ROCK",16,0,0,0
+"Sox9",72,0,"","RhoA_ROCK",16,0,0,0
+"Spi1",52,0,"","RhoA_ROCK",16,0,0,0
+"Srebf1",4,0,"","RhoA_ROCK",16,0,0,0
+"Srebf2",17,0,"","RhoA_ROCK",16,0,0,0
+"Stat1",211,0,"","RhoA_ROCK",16,0,0,0
+"Stat2",206,0,"","RhoA_ROCK",16,0,0,0
+"Stat5a",13,0,"","RhoA_ROCK",16,0,0,0
+"Stat6",13,0,"","RhoA_ROCK",16,0,0,0
+"Tal1",83,0,"","RhoA_ROCK",16,0,0,0
+"Tbp",4,0,"","RhoA_ROCK",16,0,0,0
+"Tcf12",708,1,"Diaph2","RhoA_ROCK",16,0.0625,0.00141242937853107,0.00138312586445367
+"Tcf3",422,4,"Cfl1, Myh9, Myl12a, Myl12b","RhoA_ROCK",16,0.25,0.00947867298578199,0.00921658986175115
+"Tcf7l1",34,0,"","RhoA_ROCK",16,0,0,0
+"Tcf7l2",7,0,"","RhoA_ROCK",16,0,0,0
+"Tead1",400,0,"","RhoA_ROCK",16,0,0,0
+"Tead4",14,0,"","RhoA_ROCK",16,0,0,0
+"Tef",27,0,"","RhoA_ROCK",16,0,0,0
+"Tfap2a",72,0,"","RhoA_ROCK",16,0,0,0
+"Tfdp1",392,1,"Arhgap1","RhoA_ROCK",16,0.0625,0.00255102040816327,0.00245700245700246
+"Tfdp2",49,0,"","RhoA_ROCK",16,0,0,0
+"Tfe3",17,0,"","RhoA_ROCK",16,0,0,0
+"Thra",21,0,"","RhoA_ROCK",16,0,0,0
+"Trp53",3,0,"","RhoA_ROCK",16,0,0,0
+"Twist1",87,0,"","RhoA_ROCK",16,0,0,0
+"Ube2k",1121,4,"Myh10, Rhoa, Rock1, Rock2","RhoA_ROCK",16,0.25,0.00356824264049955,0.00353045013239188
+"Xbp1",1297,2,"Arhgap1, Limk1","RhoA_ROCK",16,0.125,0.0015420200462606,0.0015255530129672
+"Ybx1",2135,3,"Limk2, Myl12a, Rhoa","RhoA_ROCK",16,0.1875,0.00140515222482436,0.00139664804469274
+"Yy1",370,1,"Diaph2","RhoA_ROCK",16,0.0625,0.0027027027027027,0.0025974025974026
+"Zbtb18",121,0,"","RhoA_ROCK",16,0,0,0
+"Zbtb20",1779,4,"Diaph1, Diaph2, Rock1, Rock2","RhoA_ROCK",16,0.25,0.00224845418774592,0.00223338916806253
+"Zfp2",6,0,"","RhoA_ROCK",16,0,0,0
+"Zfp263",4,0,"","RhoA_ROCK",16,0,0,0
+"Zfp354c",31,0,"","RhoA_ROCK",16,0,0,0
+"Zfp384",15,0,"","RhoA_ROCK",16,0,0,0
+"Zfp423",14,0,"","RhoA_ROCK",16,0,0,0
+"Zfp467",12,0,"","RhoA_ROCK",16,0,0,0
+"Zfp580",5,0,"","RhoA_ROCK",16,0,0,0
+"Zfp592",3,0,"","RhoA_ROCK",16,0,0,0
+"Zfp595",13,0,"","RhoA_ROCK",16,0,0,0
+"Zfp647",7,0,"","RhoA_ROCK",16,0,0,0
+"Zfp74",10,0,"","RhoA_ROCK",16,0,0,0
+"Zfp874b",3,0,"","RhoA_ROCK",16,0,0,0
+"Zfp953",5,0,"","RhoA_ROCK",16,0,0,0
+"Zfp979",10,0,"","RhoA_ROCK",16,0,0,0
+"Zfp991",4,0,"","RhoA_ROCK",16,0,0,0
+"Zscan2",8,0,"","RhoA_ROCK",16,0,0,0
+"Arid3a",8,0,"","Myofibroblast",4,0,0,0
+"Atf3",39,0,"","Myofibroblast",4,0,0,0
+"Atf4",173,0,"","Myofibroblast",4,0,0,0
+"Atf5",7,0,"","Myofibroblast",4,0,0,0
+"Bach1",591,0,"","Myofibroblast",4,0,0,0
+"Bach2",40,0,"","Myofibroblast",4,0,0,0
+"Barx1",13,0,"","Myofibroblast",4,0,0,0
+"Bcl11a",7,0,"","Myofibroblast",4,0,0,0
+"Bcl6b",12,0,"","Myofibroblast",4,0,0,0
+"Bclaf1",1575,0,"","Myofibroblast",4,0,0,0
+"Bptf",23,0,"","Myofibroblast",4,0,0,0
+"Brca1",112,0,"","Myofibroblast",4,0,0,0
+"Cebpa",80,0,"","Myofibroblast",4,0,0,0
+"Cebpb",219,1,"Acta2","Myofibroblast",4,0.25,0.0045662100456621,0.0045045045045045
+"Cebpd",325,0,"","Myofibroblast",4,0,0,0
+"Cebpg",115,0,"","Myofibroblast",4,0,0,0
+"Chd1",363,0,"","Myofibroblast",4,0,0,0
+"Churc1",17,0,"","Myofibroblast",4,0,0,0
+"Creb3",27,0,"","Myofibroblast",4,0,0,0
+"Creb3l1",885,1,"Tnc","Myofibroblast",4,0.25,0.00112994350282486,0.00112612612612613
+"Creb3l2",32,0,"","Myofibroblast",4,0,0,0
+"Crem",34,0,"","Myofibroblast",4,0,0,0
+"Cux1",435,0,"","Myofibroblast",4,0,0,0
+"Dbp",164,0,"","Myofibroblast",4,0,0,0
+"Dlx3",23,1,"Fn1","Myofibroblast",4,0.25,0.0434782608695652,0.0384615384615385
+"E2f1",234,0,"","Myofibroblast",4,0,0,0
+"E2f2",219,0,"","Myofibroblast",4,0,0,0
+"E2f3",225,0,"","Myofibroblast",4,0,0,0
+"E2f6",32,0,"","Myofibroblast",4,0,0,0
+"E2f7",163,0,"","Myofibroblast",4,0,0,0
+"E2f8",363,0,"","Myofibroblast",4,0,0,0
+"Ebf1",1189,1,"Fn1","Myofibroblast",4,0.25,0.000841042893187553,0.000838926174496644
+"Egr1",505,0,"","Myofibroblast",4,0,0,0
+"Elf1",328,0,"","Myofibroblast",4,0,0,0
+"Elf2",503,0,"","Myofibroblast",4,0,0,0
+"Elk1",7,0,"","Myofibroblast",4,0,0,0
+"Elk3",1560,0,"","Myofibroblast",4,0,0,0
+"Elk4",435,0,"","Myofibroblast",4,0,0,0
+"Ep300",13,0,"","Myofibroblast",4,0,0,0
+"Erg",570,0,"","Myofibroblast",4,0,0,0
+"Esr1",9,0,"","Myofibroblast",4,0,0,0
+"Esrra",11,0,"","Myofibroblast",4,0,0,0
+"Ets1",954,0,"","Myofibroblast",4,0,0,0
+"Ets2",1216,0,"","Myofibroblast",4,0,0,0
+"Etv1",48,0,"","Myofibroblast",4,0,0,0
+"Etv3",23,0,"","Myofibroblast",4,0,0,0
+"Etv4",47,0,"","Myofibroblast",4,0,0,0
+"Etv5",11,0,"","Myofibroblast",4,0,0,0
+"Etv6",10,0,"","Myofibroblast",4,0,0,0
+"Fli1",1066,0,"","Myofibroblast",4,0,0,0
+"Fos",49,0,"","Myofibroblast",4,0,0,0
+"Fosb",35,0,"","Myofibroblast",4,0,0,0
+"Fosl1",108,0,"","Myofibroblast",4,0,0,0
+"Fosl2",233,0,"","Myofibroblast",4,0,0,0
+"Foxc1",12,0,"","Myofibroblast",4,0,0,0
+"Foxf1",5,0,"","Myofibroblast",4,0,0,0
+"Foxo1",131,0,"","Myofibroblast",4,0,0,0
+"Foxo4",15,0,"","Myofibroblast",4,0,0,0
+"Foxp1",32,0,"","Myofibroblast",4,0,0,0
+"Foxp2",8,0,"","Myofibroblast",4,0,0,0
+"Gata2",330,0,"","Myofibroblast",4,0,0,0
+"Gata6",26,0,"","Myofibroblast",4,0,0,0
+"Gatad1",54,0,"","Myofibroblast",4,0,0,0
+"Gli1",24,0,"","Myofibroblast",4,0,0,0
+"Gtf2ird1",42,0,"","Myofibroblast",4,0,0,0
+"Hes1",16,0,"","Myofibroblast",4,0,0,0
+"Hey1",11,0,"","Myofibroblast",4,0,0,0
+"Hif1a",1593,0,"","Myofibroblast",4,0,0,0
+"Hlf",21,0,"","Myofibroblast",4,0,0,0
+"Hmga2",42,0,"","Myofibroblast",4,0,0,0
+"Hmgxb4",6,0,"","Myofibroblast",4,0,0,0
+"Hoxa10",44,0,"","Myofibroblast",4,0,0,0
+"Hoxa11",19,0,"","Myofibroblast",4,0,0,0
+"Hoxb2",14,0,"","Myofibroblast",4,0,0,0
+"Hoxb5",14,0,"","Myofibroblast",4,0,0,0
+"Hoxb8",24,0,"","Myofibroblast",4,0,0,0
+"Hoxc10",7,0,"","Myofibroblast",4,0,0,0
+"Hoxc11",12,0,"","Myofibroblast",4,0,0,0
+"Hoxc5",7,0,"","Myofibroblast",4,0,0,0
+"Hoxd10",9,0,"","Myofibroblast",4,0,0,0
+"Hoxd11",21,0,"","Myofibroblast",4,0,0,0
+"Hoxd8",32,0,"","Myofibroblast",4,0,0,0
+"Hoxd9",38,0,"","Myofibroblast",4,0,0,0
+"Irf1",314,0,"","Myofibroblast",4,0,0,0
+"Irf4",11,0,"","Myofibroblast",4,0,0,0
+"Irf5",4,0,"","Myofibroblast",4,0,0,0
+"Irf7",235,0,"","Myofibroblast",4,0,0,0
+"Irf8",91,0,"","Myofibroblast",4,0,0,0
+"Irf9",81,0,"","Myofibroblast",4,0,0,0
+"Jun",62,0,"","Myofibroblast",4,0,0,0
+"Junb",559,0,"","Myofibroblast",4,0,0,0
+"Jund",2054,0,"","Myofibroblast",4,0,0,0
+"Klf13",340,0,"","Myofibroblast",4,0,0,0
+"Klf3",243,0,"","Myofibroblast",4,0,0,0
+"Klf4",702,0,"","Myofibroblast",4,0,0,0
+"Klf5",26,0,"","Myofibroblast",4,0,0,0
+"Klf6",1224,0,"","Myofibroblast",4,0,0,0
+"Klf8",35,0,"","Myofibroblast",4,0,0,0
+"Klf9",1614,0,"","Myofibroblast",4,0,0,0
+"Lef1",31,0,"","Myofibroblast",4,0,0,0
+"Lhx6",6,0,"","Myofibroblast",4,0,0,0
+"Lhx9",35,0,"","Myofibroblast",4,0,0,0
+"Lmo2",8,0,"","Myofibroblast",4,0,0,0
+"Maf",196,0,"","Myofibroblast",4,0,0,0
+"Mafa",30,0,"","Myofibroblast",4,0,0,0
+"Mafb",37,0,"","Myofibroblast",4,0,0,0
+"Mafg",41,0,"","Myofibroblast",4,0,0,0
+"Mbd2",661,0,"","Myofibroblast",4,0,0,0
+"Mef2d",31,0,"","Myofibroblast",4,0,0,0
+"Meis1",3,0,"","Myofibroblast",4,0,0,0
+"Mxd3",5,0,"","Myofibroblast",4,0,0,0
+"Mxd4",1446,1,"Postn","Myofibroblast",4,0.25,0.000691562932226833,0.000690131124913734
+"Mybl1",23,0,"","Myofibroblast",4,0,0,0
+"Myc",9,0,"","Myofibroblast",4,0,0,0
+"Myod1",117,0,"","Myofibroblast",4,0,0,0
+"Myog",328,0,"","Myofibroblast",4,0,0,0
+"Mzf1",13,0,"","Myofibroblast",4,0,0,0
+"Nfatc3",6,0,"","Myofibroblast",4,0,0,0
+"Nfe2l1",173,0,"","Myofibroblast",4,0,0,0
+"Nfe2l2",572,0,"","Myofibroblast",4,0,0,0
+"Nfia",163,0,"","Myofibroblast",4,0,0,0
+"Nfib",723,0,"","Myofibroblast",4,0,0,0
+"Nfic",1319,0,"","Myofibroblast",4,0,0,0
+"Nfkb1",28,0,"","Myofibroblast",4,0,0,0
+"Nfya",4,0,"","Myofibroblast",4,0,0,0
+"Nkx6-1",27,0,"","Myofibroblast",4,0,0,0
+"Npas2",7,0,"","Myofibroblast",4,0,0,0
+"Nr1d1",15,0,"","Myofibroblast",4,0,0,0
+"Nr2f1",228,0,"","Myofibroblast",4,0,0,0
+"Nr2f2",6,0,"","Myofibroblast",4,0,0,0
+"Nr3c1",113,0,"","Myofibroblast",4,0,0,0
+"Pbx1",34,0,"","Myofibroblast",4,0,0,0
+"Pitx1",10,0,"","Myofibroblast",4,0,0,0
+"Pitx3",22,0,"","Myofibroblast",4,0,0,0
+"Pknox1",8,0,"","Myofibroblast",4,0,0,0
+"Pou3f1",23,0,"","Myofibroblast",4,0,0,0
+"Pou3f2",50,0,"","Myofibroblast",4,0,0,0
+"Pou5f1",17,0,"","Myofibroblast",4,0,0,0
+"Pparg",37,0,"","Myofibroblast",4,0,0,0
+"Prdm1",5,0,"","Myofibroblast",4,0,0,0
+"Prdm15",3,0,"","Myofibroblast",4,0,0,0
+"Prdm5",9,0,"","Myofibroblast",4,0,0,0
+"Pura",18,0,"","Myofibroblast",4,0,0,0
+"Rad21",5,0,"","Myofibroblast",4,0,0,0
+"Rarb",17,0,"","Myofibroblast",4,0,0,0
+"Rel",153,0,"","Myofibroblast",4,0,0,0
+"Relb",43,0,"","Myofibroblast",4,0,0,0
+"Rfxap",5,0,"","Myofibroblast",4,0,0,0
+"Rreb1",24,0,"","Myofibroblast",4,0,0,0
+"Runx1",30,0,"","Myofibroblast",4,0,0,0
+"Runx3",12,0,"","Myofibroblast",4,0,0,0
+"Rxra",10,0,"","Myofibroblast",4,0,0,0
+"Rxrb",12,0,"","Myofibroblast",4,0,0,0
+"Rxrg",164,0,"","Myofibroblast",4,0,0,0
+"Satb2",4,0,"","Myofibroblast",4,0,0,0
+"Sirt6",21,0,"","Myofibroblast",4,0,0,0
+"Smad6",15,0,"","Myofibroblast",4,0,0,0
+"Sox10",13,0,"","Myofibroblast",4,0,0,0
+"Sox11",120,0,"","Myofibroblast",4,0,0,0
+"Sox17",4,0,"","Myofibroblast",4,0,0,0
+"Sox2",11,0,"","Myofibroblast",4,0,0,0
+"Sox4",10,0,"","Myofibroblast",4,0,0,0
+"Sox5",118,0,"","Myofibroblast",4,0,0,0
+"Sox6",48,0,"","Myofibroblast",4,0,0,0
+"Sox7",46,0,"","Myofibroblast",4,0,0,0
+"Sox9",72,0,"","Myofibroblast",4,0,0,0
+"Spi1",52,0,"","Myofibroblast",4,0,0,0
+"Srebf1",4,0,"","Myofibroblast",4,0,0,0
+"Srebf2",17,0,"","Myofibroblast",4,0,0,0
+"Stat1",211,0,"","Myofibroblast",4,0,0,0
+"Stat2",206,0,"","Myofibroblast",4,0,0,0
+"Stat5a",13,0,"","Myofibroblast",4,0,0,0
+"Stat6",13,0,"","Myofibroblast",4,0,0,0
+"Tal1",83,0,"","Myofibroblast",4,0,0,0
+"Tbp",4,0,"","Myofibroblast",4,0,0,0
+"Tcf12",708,0,"","Myofibroblast",4,0,0,0
+"Tcf3",422,0,"","Myofibroblast",4,0,0,0
+"Tcf7l1",34,0,"","Myofibroblast",4,0,0,0
+"Tcf7l2",7,0,"","Myofibroblast",4,0,0,0
+"Tead1",400,0,"","Myofibroblast",4,0,0,0
+"Tead4",14,0,"","Myofibroblast",4,0,0,0
+"Tef",27,0,"","Myofibroblast",4,0,0,0
+"Tfap2a",72,0,"","Myofibroblast",4,0,0,0
+"Tfdp1",392,0,"","Myofibroblast",4,0,0,0
+"Tfdp2",49,0,"","Myofibroblast",4,0,0,0
+"Tfe3",17,0,"","Myofibroblast",4,0,0,0
+"Thra",21,0,"","Myofibroblast",4,0,0,0
+"Trp53",3,0,"","Myofibroblast",4,0,0,0
+"Twist1",87,0,"","Myofibroblast",4,0,0,0
+"Ube2k",1121,0,"","Myofibroblast",4,0,0,0
+"Xbp1",1297,2,"Fn1, Postn","Myofibroblast",4,0.5,0.0015420200462606,0.00153964588144727
+"Ybx1",2135,0,"","Myofibroblast",4,0,0,0
+"Yy1",370,0,"","Myofibroblast",4,0,0,0
+"Zbtb18",121,0,"","Myofibroblast",4,0,0,0
+"Zbtb20",1779,1,"Fn1","Myofibroblast",4,0.25,0.000562113546936481,0.000561167227833895
+"Zfp2",6,0,"","Myofibroblast",4,0,0,0
+"Zfp263",4,0,"","Myofibroblast",4,0,0,0
+"Zfp354c",31,0,"","Myofibroblast",4,0,0,0
+"Zfp384",15,0,"","Myofibroblast",4,0,0,0
+"Zfp423",14,0,"","Myofibroblast",4,0,0,0
+"Zfp467",12,0,"","Myofibroblast",4,0,0,0
+"Zfp580",5,0,"","Myofibroblast",4,0,0,0
+"Zfp592",3,0,"","Myofibroblast",4,0,0,0
+"Zfp595",13,0,"","Myofibroblast",4,0,0,0
+"Zfp647",7,0,"","Myofibroblast",4,0,0,0
+"Zfp74",10,0,"","Myofibroblast",4,0,0,0
+"Zfp874b",3,0,"","Myofibroblast",4,0,0,0
+"Zfp953",5,0,"","Myofibroblast",4,0,0,0
+"Zfp979",10,0,"","Myofibroblast",4,0,0,0
+"Zfp991",4,0,"","Myofibroblast",4,0,0,0
+"Zscan2",8,0,"","Myofibroblast",4,0,0,0
+"Arid3a",8,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Atf3",39,1,"Adamts1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0256410256410256,0.00261780104712042
+"Atf4",173,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Atf5",7,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Bach1",591,20,"Acan, Adamts1, Atxn1l, Clasp2, Col23a1, Col24a1, Col8a1, Egflam, Foxf1, Gpm6b, Has2, Lamc1, Mmp17, Nid1, Ptx3, Slc39a8, Smad3, Stat3, Sulf1, Tgfb2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0581395348837209,0.0338409475465313,0.0218579234972678
+"Bach2",40,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Barx1",13,1,"Kazald1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0769230769230769,0.00280898876404494
+"Bcl11a",7,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Bcl6b",12,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Bclaf1",1575,19,"Abl1, Apbb2, App, Clasp1, Csgalnact1, Dnajb6, Ext1, Has2, Itgb1, Megf9, Mia3, Nf1, Phldb2, Prdm5, Prickle1, Ric1, Slc39a8, Smarca4, Stat3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0552325581395349,0.0120634920634921,0.01
+"Bptf",23,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Brca1",112,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Cebpa",80,4,"Gas6, Mmp12, Pparg, Ptx3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0116279069767442,0.05,0.00952380952380952
+"Cebpb",219,12,"Adamts1, Angptl7, Col4a4, Crispld2, Fbln1, Foxc1, Foxf1, Has1, Il6, Lgals3, Timp3, Tmem38b","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0348837209302326,0.0547945205479452,0.0217785843920145
+"Cebpd",325,13,"Adamts3, Col6a4, Col6a6, Col8a1, Dnajb6, Fbln1, Has1, Lama2, Smoc2, Spock2, Tgfbr3, Thsd4, Tnxb","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0377906976744186,0.04,0.0198170731707317
+"Cebpg",115,1,"Gfod2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.00869565217391304,0.00218340611353712
+"Chd1",363,9,"Abl2, B4galt1, Clasp2, Fktn, Lemd3, Mmp16, Ntn4, Ric1, Slc39a8","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0261627906976744,0.0247933884297521,0.0128939828080229
+"Churc1",17,1,"Reck","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0588235294117647,0.00277777777777778
+"Creb3",27,1,"Anxa2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.037037037037037,0.0027027027027027
+"Creb3l1",885,49,"Abi3bp, Abl1, Adamts10, Adamts14, Adamts15, Adamts2, Aebp1, Antxr1, Col11a1, Col14a1, Col16a1, Col1a1, Col1a2, Col3a1, Col5a1, Col5a3, Col6a1, Colgalt1, Creb3l1, Crtap, Efemp2, Emilin1, Ercc2, Ext1, Fkbp10, Gas2, Gpm6b, Grem1, Ier3ip1, Lox, Loxl1, Loxl2, Loxl3, Matn4, Mfap4, Mia3, Mkx, Mmp14, Mmp16, Nfkb2, P3h1, P4ha1, Pmp22, Qsox1, Reck, Serpinh1, Sh3pxd2b, Smoc2, Sulf2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.142441860465116,0.0553672316384181,0.0415254237288136
+"Creb3l2",32,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Crem",34,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Cux1",435,7,"Adamts20, Ddr1, Fgfr4, Fktn, Megf9, Mmp16, Rb1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0203488372093023,0.0160919540229885,0.00906735751295337
+"Dbp",164,11,"Abi3bp, Adamts8, Angptl7, Col1a2, Comp, Cst3, Fbln1, Mkx, Tgfbr3, Timp3, Vit","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0319767441860465,0.0670731707317073,0.0221327967806841
+"Dlx3",23,2,"Col22a1, Fn1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0869565217391304,0.00547945205479452
+"E2f1",234,1,"Adamts7","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.00427350427350427,0.00173310225303293
+"E2f2",219,4,"Adamtsl5, Col19a1, Colq, Dag1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0116279069767442,0.0182648401826484,0.00715563506261181
+"E2f3",225,2,"Megf9, Pdpn","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.00888888888888889,0.00352733686067019
+"E2f6",32,2,"Col4a4, Flrt2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0625,0.0053475935828877
+"E2f7",163,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"E2f8",363,2,"Mpzl3, Rb1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.00550964187327824,0.00283687943262411
+"Ebf1",1189,44,"Adamts12, Adamts14, Adamts19, Adamts3, Adamts5, Adamts6, Adamtsl4, Antxr2, Anxa2, Apbb2, B4galt1, Clasp1, Clasp2, Col14a1, Cyp1b1, Dag1, Egflam, Ext1, Fbln5, Fktn, Flrt2, Fn1, Lamc1, Large1, Loxl2, Lrp1, Megf9, Mmp16, Nid1, Nphp3, Ntn4, Phldb1, Pmp22, Pparg, Ptk2, Qsox1, Rb1, Reck, Sema5a, Smad4, Stat3, Sulf1, Tgfbr1, Tgfbr3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.127906976744186,0.0370058873002523,0.0295500335795836
+"Egr1",505,13,"Adamts1, Bcl3, Col19a1, Col5a1, Col8a2, Foxf1, Has1, Has2, Mfap4, Smad3, Stat3, Tcf15, Tfap2a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0377906976744186,0.0257425742574257,0.0155502392344498
+"Elf1",328,5,"Abl2, Adamts1, Ric1, Stat3, Tgfb1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.0152439024390244,0.00749625187406297
+"Elf2",503,6,"Aplp2, Clasp2, Gas2, Nf1, Rb1, Stat3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0174418604651163,0.0119284294234592,0.00713436385255648
+"Elk1",7,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Elk3",1560,39,"Adamts14, Adamts18, Apbb2, Aplp2, App, Cav1, Cav2, Cflar, Col16a1, Col18a1, Col5a1, Csgalnact1, Emilin1, Eng, Ets1, Has3, Hspg2, Itgb1, Lamc1, Lcp1, Ltbp4, Mad2l2, Matn2, Mpzl3, Notch1, Papln, Plod1, Pomt1, Pparg, Ptk2, Pxdn, Qsox1, Ramp2, Rb1, Slc39a8, Tcf15, Tfip11, Tgfb1, Tie1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.113372093023256,0.025,0.020911528150134
+"Elk4",435,5,"Mpv17, Myo1e, Pparg, Tfip11, Thsd4","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.0114942528735632,0.00645994832041344
+"Ep300",13,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Erg",570,20,"Acan, Apbb2, Cav1, Cav2, Col11a1, Col11a2, Col16a1, Col9a1, Eng, Ets1, Foxc1, Lcp1, Meltf, Plod1, Slc39a8, Spint2, Tcf15, Tgfb1, Tie1, Vwa1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0581395348837209,0.0350877192982456,0.0223713646532438
+"Esr1",9,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Esrra",11,1,"Aplp1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0909090909090909,0.00282485875706215
+"Ets1",954,23,"Apbb2, Aplp2, App, Cav1, Cflar, Col18a1, Col4a1, Col4a2, Dnajb6, Ets1, Has3, Hpn, Lamc1, Lcp1, Ltbp4, Notch1, Plod1, Pparg, Ptk2, Pxdn, Rb1, Tgfb1, Vwa1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0668604651162791,0.0241090146750524,0.0180392156862745
+"Ets2",1216,27,"Adamts7, Adamts9, Apbb2, Aplp2, Atxn1l, Cav1, Cav2, Cflar, Col18a1, Col4a1, Eng, Ets1, Hpn, Hspg2, Lcp1, Ltbp4, Notch1, Papln, Ptk2, Pxdn, Ramp2, Rgcc, Tcf15, Tgfb1, Tie1, Tnf, Vwa1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0784883720930233,0.0222039473684211,0.0176125244618395
+"Etv1",48,3,"Axin2, Col4a3, Ndnf","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.0625,0.0077120822622108
+"Etv3",23,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Etv4",47,3,"Adamts3, Col22a1, Tnfrsf11b","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.0638297872340425,0.0077319587628866
+"Etv5",11,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Etv6",10,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Fli1",1066,28,"Adamts1, Adamts7, Adamts9, Apbb2, Aplp2, Cav1, Cav2, Col13a1, Col15a1, Col18a1, Col4a1, Col4a2, Eng, Ets1, Gfod2, Hspg2, Lcp1, Ltbp4, Mkx, Notch1, Pparg, Ptk2, Pxdn, Rgcc, Spint2, Tcf15, Tie1, Vwa1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0813953488372093,0.026266416510319,0.020260492040521
+"Fos",49,1,"Stat3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0204081632653061,0.00255102040816327
+"Fosb",35,1,"Sox9","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0285714285714286,0.00264550264550265
+"Fosl1",108,2,"Has2, Pdpn","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0185185185185185,0.00444444444444444
+"Fosl2",233,8,"Adamts1, Adamts4, Adamts9, Clasp2, Foxf1, Notch1, Smad3, Tnfrsf1a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0232558139534884,0.0343347639484979,0.0140597539543058
+"Foxc1",12,1,"Foxc1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0833333333333333,0.0028169014084507
+"Foxf1",5,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Foxo1",131,8,"Cyp1b1, Matn4, Mkx, Mmp28, Rgcc, Scara3, Sema5a, Tie1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0232558139534884,0.0610687022900763,0.0171306209850107
+"Foxo4",15,2,"Col11a2, Matn1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.133333333333333,0.00560224089635854
+"Foxp1",32,3,"Col5a1, Fkbp10, Mia3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.09375,0.00804289544235925
+"Foxp2",8,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Gata2",330,8,"Aplp2, Cav1, Cav2, Fbln5, Ltbp4, Pparg, Ramp2, Tcf15","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0232558139534884,0.0242424242424242,0.012012012012012
+"Gata6",26,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Gatad1",54,1,"Loxl4","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0185185185185185,0.00251889168765743
+"Gli1",24,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Gtf2ird1",42,1,"Mmp25","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0238095238095238,0.0025974025974026
+"Hes1",16,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Hey1",11,2,"Fbln5, Npnt","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.181818181818182,0.0056657223796034
+"Hif1a",1593,35,"Abl1, Abl2, Atp7a, B4galt1, Cflar, Clasp2, Col11a1, Col16a1, Col23a1, Col3a1, Crtap, Csgalnact1, Efemp2, Ext1, Fbln5, Fktn, Foxf1, Hspg2, Idua, Ier3ip1, Itgb1, Lemd3, Loxl1, Loxl2, Mia3, P4ha1, Phldb2, Pparg, Prdm5, Prickle1, Ptk2, Qsox1, Ric1, Smarca4, Stat3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.101744186046512,0.0219711236660389,0.0184016824395373
+"Hlf",21,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Hmga2",42,1,"Adamts20","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0238095238095238,0.0025974025974026
+"Hmgxb4",6,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Hoxa10",44,2,"Col1a1, P4ha1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0454545454545455,0.00518134715025907
+"Hoxa11",19,1,"Mmp13","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0526315789473684,0.00276243093922652
+"Hoxb2",14,1,"Ddr1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0714285714285714,0.00280112044817927
+"Hoxb5",14,1,"Has3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0714285714285714,0.00280112044817927
+"Hoxb8",24,1,"Ndnf","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0416666666666667,0.00272479564032698
+"Hoxc10",7,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Hoxc11",12,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Hoxc5",7,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Hoxd10",9,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Hoxd11",21,1,"Gas2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0476190476190476,0.00274725274725275
+"Hoxd8",32,2,"Fbln5, Ltbp4","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0625,0.0053475935828877
+"Hoxd9",38,1,"Foxc2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0263157894736842,0.0026246719160105
+"Irf1",314,13,"Adamts1, Adamts18, Adamts4, Adamts9, Bcl3, Col4a3, Crispld2, Dnajb6, Foxc1, Hpn, Il6, Spint2, Tnf","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0377906976744186,0.0414012738853503,0.0201550387596899
+"Irf4",11,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Irf5",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Irf7",235,4,"Adamts4, Dpp4, Mpzl3, Tgfb2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0116279069767442,0.0170212765957447,0.00695652173913044
+"Irf8",91,3,"Adamts1, Foxf1, Hpn","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.032967032967033,0.00694444444444444
+"Irf9",81,3,"Hpn, Mmp13, Spock2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.037037037037037,0.00710900473933649
+"Jun",62,1,"Smoc2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0161290322580645,0.00246913580246914
+"Junb",559,8,"Adamts1, Aplp2, Atp7a, Bmp2, Cav2, Dnajb6, Ramp2, Stat3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0232558139534884,0.0143112701252236,0.00893854748603352
+"Jund",2054,35,"Abl2, Adamts1, Antxr2, Anxa2, App, Atp7a, Atxn1l, B4galt1, Bmp2, Cflar, Col22a1, Crtap, Dnajb6, Ext1, Foxc1, Has2, Ier3ip1, Itgb1, Large1, Lcp1, Lemd3, Mia3, Ndnf, Nf1, P4ha1, Phldb1, Plod2, Qsox1, Ramp2, Reck, Ric1, Smad4, Stat3, Tgfb2, Tgfbr1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.101744186046512,0.0170399221032132,0.0148116800677105
+"Klf13",340,6,"Bmp2, Dag1, Notch1, Rb1, Sfrp2, Timp3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0174418604651163,0.0176470588235294,0.00884955752212389
+"Klf3",243,11,"Adamts14, Adamts5, Adamts6, Adamtsl4, Dpt, Idua, Loxl4, Phldb1, Scara3, Smpd3, Tnfrsf1b","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0319767441860465,0.0452674897119342,0.0190972222222222
+"Klf4",702,34,"Abl2, Adamts1, Adamts2, Adamts5, Adamtsl1, Adamtsl4, Adamtsl5, Antxr2, B4galt1, Bmp2, Cav1, Col14a1, Col6a1, Cyp1b1, Dpt, Fbln1, Flrt2, Has1, Itgb3, Large1, Loxl1, Ntn4, Olfml2a, Pbxip1, Pdgfra, Pdpn, Phldb1, Ramp2, Scara3, Smoc1, Sulf1, Sulf2, Tfap2a, Tnxb","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0988372093023256,0.0484330484330484,0.033596837944664
+"Klf5",26,1,"Adamts8","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0384615384615385,0.002710027100271
+"Klf6",1224,28,"Abl1, Abl2, Acan, Adamts1, Adamts19, Anxa2, Atp7a, B4galt1, Cav1, Col19a1, Col3a1, Col6a6, Ext1, Fbln5, Gfod2, Grem1, Has2, Lamb1, Large1, Matn2, Mfap4, Nf1, Nid1, Ptx3, Ric1, Smoc2, Stat3, Tgfb2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0813953488372093,0.0228758169934641,0.0181818181818182
+"Klf8",35,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Klf9",1614,38,"Adamts3, Adamts5, Adamts6, Adamts8, Adamtsl3, Apbb1, Aplp2, App, Axin2, Bmp2, Clasp2, Col1a2, Cst3, Fbln1, Fktn, Foxc1, Lgals3, Lox, Lrp1, Ltbp4, Mia3, Mkx, Ntn4, P4ha1, Phldb1, Pparg, Reck, Scara3, Smad3, Smad4, Smpd3, Spock2, Tfap2a, Tgfb2, Tgfbr1, Tgfbr3, Timp3, Tmem38b","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.11046511627907,0.023543990086741,0.0197916666666667
+"Lef1",31,1,"Acan","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.032258064516129,0.00267379679144385
+"Lhx6",6,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Lhx9",35,1,"Ccdc80","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0285714285714286,0.00264550264550265
+"Lmo2",8,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Maf",196,5,"Col1a1, Col5a1, Dpt, Hmcn1, Pmp22","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.0255102040816327,0.00934579439252336
+"Mafa",30,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Mafb",37,3,"Gas2, Matn4, Npnt","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.0810810810810811,0.00793650793650794
+"Mafg",41,1,"Tgfbi","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.024390243902439,0.00260416666666667
+"Mbd2",661,10,"Aplp2, App, Bmp2, Cav2, Clasp2, Itgb1, P4ha1, Ptk2, Reck, Tgfbr1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0290697674418605,0.0151285930408472,0.0100502512562814
+"Mef2d",31,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Meis1",3,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Mxd3",5,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Mxd4",1446,26,"Adamts2, Antxr1, Aplp1, App, Cav1, Cav2, Col1a2, Colgalt1, Dpt, Flot1, Ier3ip1, Itgb1, Kif9, Matn4, Mpv17, Nid1, P4ha3, Plod2, Postn, Pparg, Smad4, Stat3, Tfip11, Tnfrsf1a, Vhl, Vipas39","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0755813953488372,0.0179806362378976,0.0147392290249433
+"Mybl1",23,2,"Colq, Mkx","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0869565217391304,0.00547945205479452
+"Myc",9,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Myod1",117,2,"Dag1, Fgfr4","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0170940170940171,0.00435729847494553
+"Myog",328,3,"Ddr1, Rb1, Tmem38b","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.00914634146341463,0.00448430493273543
+"Mzf1",13,2,"Col24a1, Tfap2a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.153846153846154,0.00563380281690141
+"Nfatc3",6,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Nfe2l1",173,6,"Fkrp, Kif9, Mpzl3, Ndnf, Pbxip1, Tfip11","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0174418604651163,0.0346820809248555,0.0117416829745597
+"Nfe2l2",572,12,"Abl1, Adamts5, Antxr2, App, Cflar, Flrt2, Lamc1, Ntn4, P4ha1, Pdgfra, Phldb1, Stat3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0348837209302326,0.020979020979021,0.0132743362831858
+"Nfia",163,4,"Col14a1, Hmcn1, Lama2, Mmp16","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0116279069767442,0.0245398773006135,0.00795228628230616
+"Nfib",723,19,"Acan, Adamts3, Apbb2, B4galt1, Col24a1, Grem1, Lamc1, Lcp1, Mfap4, Ndnf, Nf1, Pdgfra, Phldb2, Prdm5, Prickle1, Qsox1, Ric1, Smad3, Stat3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0552325581395349,0.0262793914246196,0.0181297709923664
+"Nfic",1319,23,"Adamts2, Antxr1, Col16a1, Col1a2, Colgalt1, Creb3l1, Emilin1, Fgfr4, Flrt2, Grem1, Ier3ip1, Itgb3, Lox, Matn2, Matn4, Mmp14, Nfkb2, P4ha1, Smad4, Smarca4, Sulf2, Tnfrsf1a, Vipas39","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0668604651162791,0.0174374526156179,0.0140243902439024
+"Nfkb1",28,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Nfya",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Nkx6-1",27,1,"Olfml2a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.037037037037037,0.0027027027027027
+"Npas2",7,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Nr1d1",15,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Nr2f1",228,8,"Adamts20, Dag1, Egflam, Gpm6b, Lama2, Lamb1, Megf9, Pmp22","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0232558139534884,0.0350877192982456,0.0141843971631206
+"Nr2f2",6,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Nr3c1",113,2,"Ltbp4, Tgfbr1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0176991150442478,0.0043956043956044
+"Pbx1",34,1,"Pdgfra","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0294117647058824,0.0026525198938992
+"Pitx1",10,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Pitx3",22,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Pknox1",8,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Pou3f1",23,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Pou3f2",50,1,"Adamts20","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.02,0.00254452926208651
+"Pou5f1",17,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Pparg",37,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Prdm1",5,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Prdm15",3,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Prdm5",9,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Pura",18,1,"Scx","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0555555555555556,0.00277008310249307
+"Rad21",5,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Rarb",17,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Rel",153,3,"Adamts20, Phldb2, Reck","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.0196078431372549,0.00607287449392713
+"Relb",43,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Rfxap",5,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Rreb1",24,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Runx1",30,3,"Col5a1, Csgalnact1, Smad3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.1,0.00808625336927224
+"Runx3",12,2,"Col11a2, Smpd3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.166666666666667,0.00564971751412429
+"Rxra",10,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Rxrb",12,1,"Mmp13","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0833333333333333,0.0028169014084507
+"Rxrg",164,5,"Gpm6b, Megf9, Mmp17, Nox1, Tfap2a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.0304878048780488,0.0099403578528827
+"Satb2",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Sirt6",21,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Smad6",15,1,"Npnt","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0666666666666667,0.00279329608938547
+"Sox10",13,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Sox11",120,4,"Bcl3, Cma1, Fgfr4, Myf5","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0116279069767442,0.0333333333333333,0.00869565217391304
+"Sox17",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Sox2",11,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Sox4",10,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Sox5",118,6,"Chadl, Col2a1, Col9a1, Cyp1b1, Ntn4, Sema5a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0174418604651163,0.0508474576271186,0.0131578947368421
+"Sox6",48,5,"Acan, Col11a2, Col2a1, Kazald1, Meltf","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.104166666666667,0.0129198966408269
+"Sox7",46,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Sox9",72,9,"Adamts3, Col11a1, Col24a1, Col27a1, Col9a1, Col9a2, Matn4, Mmp19, Sox9","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0261627906976744,0.125,0.0221130221130221
+"Spi1",52,3,"Axin2, Ctss, Gfod2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.0576923076923077,0.00763358778625954
+"Srebf1",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Srebf2",17,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Stat1",211,5,"Adamts4, Adamtsl2, Col24a1, Has3, Matn4","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.023696682464455,0.00909090909090909
+"Stat2",206,4,"Adamts4, Cma1, Mmp13, Pmp22","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0116279069767442,0.0194174757281553,0.00732600732600733
+"Stat5a",13,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Stat6",13,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Tal1",83,3,"Aplp2, Eng, Notch1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.036144578313253,0.00707547169811321
+"Tbp",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Tcf12",708,8,"App, Atp7a, Myo1e, Nf1, Prdm5, Ptk2, Ric1, Tgfbr1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0232558139534884,0.0112994350282486,0.00766283524904215
+"Tcf3",422,8,"Adamts4, Ets1, Fscn1, Hpn, Hspg2, Mad2l2, Pxdn, Tnf","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0232558139534884,0.018957345971564,0.0105540897097625
+"Tcf7l1",34,3,"Adamts4, Apbb2, Sema5a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00872093023255814,0.0882352941176471,0.008
+"Tcf7l2",7,1,"Fap","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.142857142857143,0.00285714285714286
+"Tead1",400,11,"Adamts20, Clasp1, Clasp2, Dag1, Gpm6b, Lama2, Lamb1, Lamc1, Large1, Megf9, Nf1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0319767441860465,0.0275,0.0150068212824011
+"Tead4",14,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Tef",27,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Tfap2a",72,2,"Axin2, Ndnf","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0277777777777778,0.00483091787439614
+"Tfdp1",392,1,"Mmp9","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.00255102040816327,0.00136054421768707
+"Tfdp2",49,1,"Has2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0204081632653061,0.00255102040816327
+"Tfe3",17,1,"Fkrp","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0588235294117647,0.00277777777777778
+"Thra",21,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Trp53",3,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Twist1",87,5,"Axin2, Col1a1, Col1a2, Creb3l1, Olfml2b","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.0574712643678161,0.0117370892018779
+"Ube2k",1121,9,"Clasp2, Large1, Lcp1, Nf1, Ptk2, Ramp2, Ric1, Smad4, Tgfbr1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0261627906976744,0.008028545941124,0.00618131868131868
+"Xbp1",1297,39,"Adamts14, Adamts15, Adamts2, Col5a1, Col5a3, Col6a1, Col8a1, Colgalt1, Creb3l1, Dpt, Efemp2, Ext1, Fkbp10, Fktn, Fn1, Ibsp, Ier3ip1, Loxl1, Lrp1, Mia3, Mmp19, Npnt, P3h1, P3h4, P4ha3, Plod2, Pomgnt1, Postn, Qsox1, Selenon, Serpinh1, Slc39a8, Smad4, Sulf1, Tgfbi, Tnfrsf1a, Tnfrsf1b, Vipas39, Vps33b","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.113372093023256,0.0300693909020817,0.0243445692883895
+"Ybx1",2135,15,"Anxa2, Atxn1l, Dag1, Dnajb6, Ets1, Fktn, Hsd17b12, Hspg2, Ier3ip1, Itgb1, Lamc1, Ptk2, Rb1, Smarca4, Vipas39","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0436046511627907,0.00702576112412178,0.00608766233766234
+"Yy1",370,5,"Axin2, Flrt2, Itgb1, Ptk2, Ric1","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0145348837209302,0.0135135135135135,0.00705218617771509
+"Zbtb18",121,2,"Col7a1, Colq","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00581395348837209,0.0165289256198347,0.00431965442764579
+"Zbtb20",1779,32,"Adamts19, Adamts3, Adamts5, Adamts6, Antxr2, Apbb2, Aplp2, Axin2, Col1a2, Col4a4, Comp, Dag1, Fgfr4, Fktn, Fn1, Gpm6b, Grem1, Hmcn1, Lrp1, Matn2, Mkx, Myo1e, Nphp3, Ntn4, P4ha1, Phldb2, Prdm5, Reck, Ric1, Smpd3, Tgfbr1, Tgfbr3","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.0930232558139535,0.0179876335019674,0.0153036824485892
+"Zfp2",6,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp263",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp354c",31,1,"Mmp14","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.032258064516129,0.00267379679144385
+"Zfp384",15,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp423",14,1,"Atp7a","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0714285714285714,0.00280112044817927
+"Zfp467",12,1,"Hpse2","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.0833333333333333,0.0028169014084507
+"Zfp580",5,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp592",3,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp595",13,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp647",7,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp74",10,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp874b",3,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp953",5,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp979",10,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zfp991",4,0,"","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0,0,0
+"Zscan2",8,1,"Slc39a8","GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION",344,0.00290697674418605,0.125,0.00284900284900285
+"Arid3a",8,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Atf3",39,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Atf4",173,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Atf5",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Bach1",591,3,"Akap12, Fgfr1, Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.0050761421319797,0.0048780487804878
+"Bach2",40,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Barx1",13,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Bcl11a",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Bcl6b",12,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Bclaf1",1575,4,"Gclc, Gsk3b, Il17ra, Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.148148148148148,0.00253968253968254,0.00250312891113892
+"Bptf",23,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Brca1",112,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Cebpa",80,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Cebpb",219,4,"Acta2, Cygb, Gclc, Il17ra","GOBP_FIBROBLAST_ACTIVATION",27,0.148148148148148,0.0182648401826484,0.0165289256198347
+"Cebpd",325,2,"Cygb, Il17ra","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00615384615384615,0.00571428571428571
+"Cebpg",115,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Chd1",363,1,"Il17ra","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00275482093663912,0.0025706940874036
+"Churc1",17,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Creb3",27,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Creb3l1",885,2,"Fam114a1, Pdgfrb","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00225988700564972,0.0021978021978022
+"Creb3l2",32,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Crem",34,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Cux1",435,1,"Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00229885057471264,0.00216919739696312
+"Dbp",164,1,"Nr1d1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00609756097560976,0.00526315789473684
+"Dlx3",23,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"E2f1",234,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"E2f2",219,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"E2f3",225,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"E2f6",32,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"E2f7",163,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"E2f8",363,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Ebf1",1189,2,"Akap12, Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00168208578637511,0.00164744645799012
+"Egr1",505,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Elf1",328,1,"Gclc","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00304878048780488,0.00282485875706215
+"Elf2",503,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Elk1",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Elk3",1560,1,"Rps6ka1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.000641025641025641,0.000630517023959647
+"Elk4",435,1,"Ulk3","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00229885057471264,0.00216919739696312
+"Ep300",13,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Erg",570,2,"Pdgfb, Rps6ka1","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00350877192982456,0.00336134453781513
+"Esr1",9,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Esrra",11,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Ets1",954,2,"Rps6ka1, Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00209643605870021,0.00204290091930541
+"Ets2",1216,3,"Pdgfb, Rgcc, Rps6ka1","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00246710526315789,0.00241935483870968
+"Etv1",48,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Etv3",23,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Etv4",47,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Etv5",11,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Etv6",10,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Fli1",1066,3,"Pdgfb, Rgcc, Rps6ka1","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00281425891181989,0.00275229357798165
+"Fos",49,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Fosb",35,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Fosl1",108,1,"Fgfr1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00925925925925926,0.00746268656716418
+"Fosl2",233,2,"Fgfr1, Pdgfrb","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00858369098712446,0.00775193798449612
+"Foxc1",12,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Foxf1",5,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Foxo1",131,1,"Rgcc","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00763358778625954,0.00636942675159236
+"Foxo4",15,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Foxp1",32,1,"Fam114a1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.03125,0.0172413793103448
+"Foxp2",8,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Gata2",330,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Gata6",26,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Gatad1",54,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Gli1",24,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Gtf2ird1",42,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hes1",16,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hey1",11,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hif1a",1593,4,"Gsk3b, Il17ra, Mdm2, Smo","GOBP_FIBROBLAST_ACTIVATION",27,0.148148148148148,0.00251098556183302,0.00247524752475248
+"Hlf",21,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hmga2",42,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hmgxb4",6,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxa10",44,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxa11",19,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxb2",14,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxb5",14,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxb8",24,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxc10",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxc11",12,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxc5",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxd10",9,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxd11",21,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxd8",32,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Hoxd9",38,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Irf1",314,1,"Akap12","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00318471337579618,0.00294117647058824
+"Irf4",11,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Irf5",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Irf7",235,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Irf8",91,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Irf9",81,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Jun",62,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Junb",559,3,"Akap12, Gclc, Mdm2","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00536672629695885,0.00514579759862779
+"Jund",2054,7,"Akap12, Fgfr1, Gclc, Gclm, Gsk3b, Mdm2, Smo","GOBP_FIBROBLAST_ACTIVATION",27,0.259259259259259,0.00340798442064265,0.00337512054001929
+"Klf13",340,1,"Dgat1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00294117647058824,0.00273224043715847
+"Klf3",243,2,"Nr1d1, Rps6ka1","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00823045267489712,0.00746268656716418
+"Klf4",702,3,"Cygb, Fgfr1, Gclc","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00427350427350427,0.00413223140495868
+"Klf5",26,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Klf6",1224,3,"Akap12, Il17ra, Mdm2","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00245098039215686,0.00240384615384615
+"Klf8",35,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Klf9",1614,7,"Cygb, Fgfr1, Gclc, Gclm, Il17ra, Mdm2, Nr1d1","GOBP_FIBROBLAST_ACTIVATION",27,0.259259259259259,0.00433705080545229,0.00428396572827417
+"Lef1",31,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Lhx6",6,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Lhx9",35,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Lmo2",8,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Maf",196,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Mafa",30,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Mafb",37,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Mafg",41,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Mbd2",661,1,"Gclm","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00151285930408472,0.00145560407569141
+"Mef2d",31,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Meis1",3,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Mxd3",5,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Mxd4",1446,1,"Gsk3b","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.000691562932226833,0.000679347826086957
+"Mybl1",23,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Myc",9,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Myod1",117,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Myog",328,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Mzf1",13,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nfatc3",6,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nfe2l1",173,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nfe2l2",572,3,"Fgfr1, Gclc, Il17ra","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00524475524475524,0.00503355704697987
+"Nfia",163,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nfib",723,2,"Fam114a1, Smo","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00276625172890733,0.00267379679144385
+"Nfic",1319,3,"Fam114a1, Fgfr1, Ulk3","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00227445034116755,0.00223380491437081
+"Nfkb1",28,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nfya",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nkx6-1",27,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Npas2",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nr1d1",15,1,"Nr1d1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.0666666666666667,0.024390243902439
+"Nr2f1",228,1,"Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.0043859649122807,0.00393700787401575
+"Nr2f2",6,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Nr3c1",113,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pbx1",34,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pitx1",10,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pitx3",22,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pknox1",8,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pou3f1",23,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pou3f2",50,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pou5f1",17,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pparg",37,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Prdm1",5,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Prdm15",3,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Prdm5",9,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Pura",18,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rad21",5,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rarb",17,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rel",153,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Relb",43,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rfxap",5,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rreb1",24,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Runx1",30,1,"Fgfr1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.0333333333333333,0.0178571428571429
+"Runx3",12,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rxra",10,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rxrb",12,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Rxrg",164,1,"Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00609756097560976,0.00526315789473684
+"Satb2",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sirt6",21,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Smad6",15,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sox10",13,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sox11",120,1,"Akap12","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00833333333333333,0.00684931506849315
+"Sox17",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sox2",11,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sox4",10,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sox5",118,1,"Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00847457627118644,0.00694444444444444
+"Sox6",48,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sox7",46,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Sox9",72,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Spi1",52,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Srebf1",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Srebf2",17,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Stat1",211,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Stat2",206,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Stat5a",13,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Stat6",13,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tal1",83,1,"Rps6ka1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.0120481927710843,0.00917431192660551
+"Tbp",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tcf12",708,1,"Smo","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.00141242937853107,0.00136239782016349
+"Tcf3",422,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tcf7l1",34,1,"Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.0294117647058824,0.0166666666666667
+"Tcf7l2",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tead1",400,1,"Zeb2","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.0025,0.00234741784037559
+"Tead4",14,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tef",27,1,"Nr1d1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.037037037037037,0.0188679245283019
+"Tfap2a",72,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tfdp1",392,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tfdp2",49,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Tfe3",17,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Thra",21,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Trp53",3,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Twist1",87,1,"Fam114a1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.0114942528735632,0.00884955752212389
+"Ube2k",1121,3,"Fgfr1, Gsk3b, Il17ra","GOBP_FIBROBLAST_ACTIVATION",27,0.111111111111111,0.00267618198037467,0.00262008733624454
+"Xbp1",1297,1,"Fam114a1","GOBP_FIBROBLAST_ACTIVATION",27,0.037037037037037,0.000771010023130301,0.000755857898715042
+"Ybx1",2135,2,"Gclm, Gsk3b","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.000936768149882904,0.000925925925925926
+"Yy1",370,2,"Gsk3b, Il17ra","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00540540540540541,0.00506329113924051
+"Zbtb18",121,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zbtb20",1779,2,"Fgfr1, Gclc","GOBP_FIBROBLAST_ACTIVATION",27,0.0740740740740741,0.00112422709387296,0.00110864745011086
+"Zfp2",6,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp263",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp354c",31,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp384",15,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp423",14,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp467",12,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp580",5,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp592",3,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp595",13,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp647",7,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp74",10,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp874b",3,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp953",5,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp979",10,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zfp991",4,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Zscan2",8,0,"","GOBP_FIBROBLAST_ACTIVATION",27,0,0,0
+"Arid3a",8,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Atf3",39,2,"Rhob, Sat1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0512820512820513,0.00865800865800866
+"Atf4",173,5,"Basp1, Calu, Gem, Jun, Rhob","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0257731958762887,0.0289017341040462,0.0138121546961326
+"Atf5",7,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Bach1",591,12,"Bdnf, Cadm1, Dst, Fas, Itgav, Lamc1, Nid2, Ptx3, Serpine1, Slit2, Thy1, Tnfaip3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0618556701030928,0.0203045685279188,0.0155239327296248
+"Bach2",40,2,"Cdh6, Slit2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.05,0.00862068965517241
+"Barx1",13,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Bcl11a",7,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Bcl6b",12,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Bclaf1",1575,4,"Itgb1, Jun, Notch2, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0206185567010309,0.00253968253968254,0.00226628895184136
+"Bptf",23,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Brca1",112,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Cebpa",80,2,"Bdnf, Ptx3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.025,0.00735294117647059
+"Cebpb",219,10,"Acta2, Dcn, Fas, Fbln1, Gadd45b, Id2, Il6, Sat1, Serpine2, Timp3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0515463917525773,0.045662100456621,0.0248138957816377
+"Cebpd",325,11,"Basp1, Fas, Fbln1, Gem, Id2, Jun, Lama2, Oxtr, Sdc4, Tgfbr3, Thbs1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0567010309278351,0.0338461538461538,0.0216535433070866
+"Cebpg",115,1,"Tgm2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00869565217391304,0.00324675324675325
+"Chd1",363,3,"Dst, Itgav, Serpine1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.00826446280991736,0.00541516245487365
+"Churc1",17,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Creb3",27,2,"Pcolce, Ppib","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0740740740740741,0.0091324200913242
+"Creb3l1",885,57,"Abi3bp, Basp1, Bgn, Bmp1, Cald1, Calu, Cdh11, Col11a1, Col12a1, Col16a1, Col1a1, Col1a2, Col3a1, Col5a1, Col5a3, Col6a2, Col6a3, Colgalt1, Copa, Cthrc1, Dcn, Efemp2, Fbln2, Fbn2, Flna, Fmod, Fstl3, Glipr1, Gpc1, Gpx7, Grem1, Igfbp4, Itga2, Itgb5, Lgals1, Lox, Loxl1, Lrrc15, Lum, Mmp14, P3h1, Pcolce, Pdgfrb, Pmp22, Ppib, Prrx1, Qsox1, Sdc1, Serpinh1, Snai2, Sparc, Tfpi2, Thbs2, Thy1, Timp1, Tnc, Tpm1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.293814432989691,0.0644067796610169,0.0557729941291585
+"Creb3l2",32,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Crem",34,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Cux1",435,7,"Bdnf, Cadm1, Fermt2, Inhba, Itgav, Nt5e, Pfn2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0360824742268041,0.0160919540229885,0.0112540192926045
+"Dbp",164,11,"Abi3bp, Col1a2, Comp, Dcn, Fbln1, Fmod, Fuca1, Il15, Pcolce2, Tgfbr3, Timp3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0567010309278351,0.0670731707317073,0.031700288184438
+"Dlx3",23,2,"Fn1, Pthlh","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0869565217391304,0.00930232558139535
+"E2f1",234,2,"Fzd8, Mcm7","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.00854700854700855,0.00469483568075117
+"E2f2",219,1,"Mcm7","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0045662100456621,0.00242718446601942
+"E2f3",225,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"E2f6",32,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"E2f7",163,1,"Mcm7","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00613496932515337,0.00280898876404494
+"E2f8",363,1,"Mcm7","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00275482093663912,0.00179856115107914
+"Ebf1",1189,25,"Col6a2, Dcn, Dst, Fbln5, Fbn1, Fermt2, Fn1, Fstl1, Gas1, Gja1, Igfbp4, Lamc1, Lamc2, Lrp1, Mest, Pcolce2, Pmp22, Pthlh, Qsox1, Slit3, Snai2, Sntb1, Tgfbr3, Thy1, Vcan","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.128865979381443,0.0210260723296888,0.0184094256259205
+"Egr1",505,11,"Basp1, Col5a1, Col8a2, Fzd8, Gadd45b, Gas1, Gem, Igfbp4, Jun, Mest, Rhob","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0567010309278351,0.0217821782178218,0.0159883720930233
+"Elf1",328,4,"Cdh6, Dst, Rhob, Tgfb1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0206185567010309,0.0121951219512195,0.00772200772200772
+"Elf2",503,1,"Vegfc","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00198807157057654,0.0014367816091954
+"Elk1",7,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Elk3",1560,17,"Bgn, Col16a1, Col5a1, Copa, Cxcl12, Dpysl3, Igfbp3, Itgb1, Lama3, Lamc1, Matn2, Nid2, Plod1, Qsox1, Tgfb1, Tpm4, Vim","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0876288659793814,0.0108974358974359,0.00978698906160046
+"Elk4",435,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Ep300",13,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Erg",570,10,"Areg, Cdh11, Cdh2, Col11a1, Col16a1, Plod1, Sat1, Slit2, Tgfb1, Tgm2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0515463917525773,0.0175438596491228,0.013262599469496
+"Esr1",9,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Esrra",11,1,"Aplp1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0909090909090909,0.00490196078431373
+"Ets1",954,12,"Areg, Cadm1, Col4a1, Col4a2, Lamc1, Mest, Plod1, Rhob, Sdc4, Serpine2, Tgfb1, Tnfaip3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0618556701030928,0.0125786163522013,0.0105633802816901
+"Ets2",1216,8,"Col4a1, Igfbp3, Itga2, Mcm7, Mest, Nid2, Rhob, Tgfb1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0412371134020619,0.00657894736842105,0.00570613409415121
+"Etv1",48,1,"Bdnf","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0208333333333333,0.004149377593361
+"Etv3",23,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Etv4",47,4,"Cdh2, Crlf1, Ntm, Tnfrsf11b","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0206185567010309,0.0851063829787234,0.0168776371308017
+"Etv5",11,1,"Fgf2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0909090909090909,0.00490196078431373
+"Etv6",10,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Fli1",1066,7,"Areg, Col4a1, Col4a2, Flna, Itga2, Nid2, Tpm4","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0360824742268041,0.00656660412757974,0.00558659217877095
+"Fos",49,5,"Fzd8, Gadd45b, Gem, Id2, Jun","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0257731958762887,0.102040816326531,0.0210084033613445
+"Fosb",35,2,"Igfbp4, Rhob","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0571428571428571,0.00881057268722467
+"Fosl1",108,5,"Eno2, Itga5, Itgav, Pvr, Serpine1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0257731958762887,0.0462962962962963,0.0168350168350168
+"Fosl2",233,6,"Bdnf, Dst, Pdgfrb, Pvr, Rhob, Tnfaip3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0309278350515464,0.0257510729613734,0.0142517814726841
+"Foxc1",12,1,"Id2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0833333333333333,0.0048780487804878
+"Foxf1",5,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Foxo1",131,1,"Msx1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00763358778625954,0.00308641975308642
+"Foxo4",15,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Foxp1",32,2,"Col5a1, Pmepa1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0625,0.00892857142857143
+"Foxp2",8,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Gata2",330,6,"Fbln5, Gadd45b, Lama3, Msx1, Tfpi2, Tgm2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0309278350515464,0.0181818181818182,0.0115830115830116
+"Gata6",26,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Gatad1",54,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Gli1",24,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Gtf2ird1",42,1,"Sfrp1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0238095238095238,0.00425531914893617
+"Hes1",16,1,"Gadd45b","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0625,0.00478468899521531
+"Hey1",11,1,"Fbln5","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0909090909090909,0.00490196078431373
+"Hif1a",1593,21,"Calu, Cdh11, Cdh2, Col11a1, Col16a1, Col3a1, Dab2, Edil3, Efemp2, Fbln5, Fbn1, Gas1, Itgav, Itgb1, Itgb5, Loxl1, Notch2, Qsox1, Rhob, Slit2, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.108247422680412,0.0131826741996234,0.0118912797281993
+"Hlf",21,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hmga2",42,2,"Edil3, Wnt5a","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0476190476190476,0.00854700854700855
+"Hmgxb4",6,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxa10",44,3,"Col1a1, Fmod, Prrx1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.0681818181818182,0.0127659574468085
+"Hoxa11",19,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxb2",14,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxb5",14,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxb8",24,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxc10",7,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxc11",12,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxc5",7,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxd10",9,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxd11",21,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Hoxd8",32,3,"Fbln5, Igfbp3, Vegfc","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.09375,0.0134529147982063
+"Hoxd9",38,2,"Foxc2, Oxtr","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0526315789473684,0.00869565217391304
+"Irf1",314,8,"Fas, Gadd45b, Gem, Id2, Il6, Jun, Rhob, Tnfaip3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0412371134020619,0.0254777070063694,0.016
+"Irf4",11,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Irf5",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Irf7",235,2,"Pvr, Timp1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.00851063829787234,0.00468384074941452
+"Irf8",91,1,"Areg","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.010989010989011,0.00352112676056338
+"Irf9",81,1,"Eno2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0123456790123457,0.00364963503649635
+"Jun",62,3,"Fzd8, Gadd45b, Jun","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.0483870967741935,0.0118577075098814
+"Junb",559,7,"Bdnf, Dab2, Fermt2, Jun, Rhob, Tnfaip3, Tpm2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0360824742268041,0.0125223613595707,0.00938337801608579
+"Jund",2054,21,"Basp1, Calu, Dab2, Dpysl3, Dst, Fermt2, Fzd8, Gas1, Itgav, Itgb1, Itgb5, Jun, Notch2, Plod2, Pthlh, Qsox1, Rhob, Serpine2, Tnfaip3, Vegfc, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.108247422680412,0.0102239532619279,0.00942972608890885
+"Klf13",340,3,"Pcolce2, Sdc4, Timp3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.00882352941176471,0.00564971751412429
+"Klf3",243,4,"Fbln2, Fbn1, Pthlh, Vcan","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0206185567010309,0.0164609053497942,0.0092378752886836
+"Klf4",702,18,"Anpep, Cd44, Emp3, Fbln1, Fbln2, Fbn1, Fstl1, Gja1, Igfbp4, Itgb3, Jun, Loxl1, Pthlh, Rhob, Slit3, Tgm2, Vcan, Vegfa","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0927835051546392,0.0256410256410256,0.020501138952164
+"Klf5",26,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Klf6",1224,32,"Basp1, Bdnf, Calu, Cd44, Cdh2, Col12a1, Col3a1, Dab2, Dpysl3, Dst, Fas, Fbln5, Fbn2, Fzd8, Gem, Gpc1, Grem1, Itgav, Jun, Lrrc15, Matn2, Mest, Nid2, Nnmt, Ppib, Pthlh, Ptx3, Rhob, Sat1, Sgcd, Tnfaip3, Vcan","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.164948453608247,0.0261437908496732,0.0230880230880231
+"Klf8",35,1,"Igfbp2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0285714285714286,0.0043859649122807
+"Klf9",1614,27,"Col1a2, Dcn, Fas, Fbln1, Fgf2, Fuca1, Gas1, Htra1, Id2, Il15, Itgb5, Jun, Lox, Lrp1, Msx1, Pcolce2, Prrx1, Sat1, Sdc1, Sdc4, Serpine2, Slc6a8, Slit3, Sparc, Tgfbr3, Timp3, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.139175257731959,0.016728624535316,0.0151600224592925
+"Lef1",31,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Lhx6",6,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Lhx9",35,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Lmo2",8,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Maf",196,3,"Col1a1, Col5a1, Pmp22","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.0153061224489796,0.00775193798449612
+"Mafa",30,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Mafb",37,2,"Edil3, Igfbp2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0540540540540541,0.00873362445414847
+"Mafg",41,3,"Inhba, Pmepa1, Tgfbi","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.0731707317073171,0.0129310344827586
+"Mbd2",661,2,"Itgb1, Serpine2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.00302571860816944,0.00234466588511137
+"Mef2d",31,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Meis1",3,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Mxd3",5,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Mxd4",1446,13,"Aplp1, Bgn, Col1a2, Colgalt1, Cxcl12, Fuca1, Igfbp4, Itgb1, Itgb5, Oxtr, Plod2, Postn, Sfrp4","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0670103092783505,0.00899031811894882,0.00799016594960049
+"Mybl1",23,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Myc",9,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Myod1",117,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Myog",328,2,"Cap2, Sgcg","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.00609756097560976,0.00384615384615385
+"Mzf1",13,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Nfatc3",6,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Nfe2l1",173,1,"Sgcg","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00578034682080925,0.00273224043715847
+"Nfe2l2",572,2,"Fstl1, Lamc1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0034965034965035,0.00261780104712042
+"Nfia",163,5,"Gas1, Lama2, Slit2, Vegfc, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0257731958762887,0.0306748466257669,0.0142045454545455
+"Nfib",723,9,"Fas, Gas1, Grem1, Lamc1, Pthlh, Qsox1, Vcan, Vegfc, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0463917525773196,0.012448132780083,0.00991189427312775
+"Nfic",1319,26,"Adam12, Bgn, Calu, Col16a1, Col1a2, Colgalt1, Copa, Crlf1, Cthrc1, Fstl1, Fstl3, Gas1, Grem1, Itgb3, Lox, Matn2, Mmp14, Notch2, Pcolce, Sdc1, Sgcb, Snai2, Sparc, Timp1, Vcan, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.134020618556701,0.0197119029567854,0.0174848688634835
+"Nfkb1",28,2,"Itgav, Tnfaip3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0714285714285714,0.00909090909090909
+"Nfya",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Nkx6-1",27,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Npas2",7,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Nr1d1",15,1,"Fmod","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0666666666666667,0.00480769230769231
+"Nr2f1",228,4,"Cadm1, Cdh6, Lama2, Pmp22","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0206185567010309,0.0175438596491228,0.00956937799043062
+"Nr2f2",6,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Nr3c1",113,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Pbx1",34,1,"Slit3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0294117647058824,0.00440528634361234
+"Pitx1",10,1,"Igfbp2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.1,0.00492610837438424
+"Pitx3",22,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Pknox1",8,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Pou3f1",23,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Pou3f2",50,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Pou5f1",17,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Pparg",37,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Prdm1",5,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Prdm15",3,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Prdm5",9,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Pura",18,1,"Crlf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0555555555555556,0.004739336492891
+"Rad21",5,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Rarb",17,1,"Fermt2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0588235294117647,0.00476190476190476
+"Rel",153,2,"Rhob, Tnfaip3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0130718954248366,0.00579710144927536
+"Relb",43,1,"Tnfaip3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0232558139534884,0.00423728813559322
+"Rfxap",5,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Rreb1",24,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Runx1",30,4,"Anpep, Col5a1, Pmepa1, Serpine1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0206185567010309,0.133333333333333,0.0181818181818182
+"Runx3",12,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Rxra",10,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Rxrb",12,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Rxrg",164,2,"Cadm1, Cdh2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0121951219512195,0.00561797752808989
+"Satb2",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Sirt6",21,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Smad6",15,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Sox10",13,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Sox11",120,2,"Areg, Mest","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.0166666666666667,0.00641025641025641
+"Sox17",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Sox2",11,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Sox4",10,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Sox5",118,1,"Serpine2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00847457627118644,0.00321543408360129
+"Sox6",48,1,"Id2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0208333333333333,0.004149377593361
+"Sox7",46,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Sox9",72,5,"Cdh11, Col11a1, Gpc1, Sdc4, Sfrp1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0257731958762887,0.0694444444444444,0.0191570881226054
+"Spi1",52,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Srebf1",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Srebf2",17,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Stat1",211,1,"Cadm1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.004739336492891,0.00247524752475248
+"Stat2",206,1,"Pmp22","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00485436893203883,0.0025062656641604
+"Stat5a",13,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Stat6",13,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Tal1",83,1,"Tgm2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0120481927710843,0.0036231884057971
+"Tbp",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Tcf12",708,1,"Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.00141242937853107,0.00110987791342952
+"Tcf3",422,3,"Cadm1, Igfbp3, Mest","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.00710900473933649,0.00489396411092985
+"Tcf7l1",34,1,"Slit3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0294117647058824,0.00440528634361234
+"Tcf7l2",7,1,"Fap","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.142857142857143,0.005
+"Tead1",400,7,"Cdh6, Dst, Lama2, Lamc1, Pfn2, Slit2, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0360824742268041,0.0175,0.0119250425894378
+"Tead4",14,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Tef",27,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Tfap2a",72,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Tfdp1",392,2,"Igfbp3, Mcm7","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.00510204081632653,0.00342465753424658
+"Tfdp2",49,1,"Mcm7","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0204081632653061,0.00413223140495868
+"Tfe3",17,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Thra",21,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Trp53",3,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Twist1",87,6,"Basp1, Bgn, Cdh11, Col1a1, Col1a2, Prrx1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0309278350515464,0.0689655172413793,0.0218181818181818
+"Ube2k",1121,5,"Dst, Fermt2, Itgav, Lamc2, Pmepa1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0257731958762887,0.00446030330062444,0.00381679389312977
+"Xbp1",1297,42,"Anpep, Bgn, Bmp1, Calu, Col5a1, Col5a3, Col6a2, Col6a3, Colgalt1, Copa, Cthrc1, Cxcl12, Dab2, Dpysl3, Efemp2, Fbln2, Fbn1, Fn1, Fstl1, Gpx7, Inhba, Itgb5, Lgals1, Loxl1, Lrp1, Lrrc15, Oxtr, P3h1, Plod2, Pmepa1, Postn, Qsox1, Sdc1, Serpinh1, Snai2, Tfpi2, Tgfbi, Thbs2, Thy1, Timp1, Vcan, Wnt5a","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.216494845360825,0.0323824209714726,0.0289855072463768
+"Ybx1",2135,5,"Fermt2, Itgb1, Lamc1, Pfn2, Sat1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0257731958762887,0.00234192037470726,0.00215146299483649
+"Yy1",370,2,"Dst, Itgb1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0103092783505155,0.00540540540540541,0.00355871886120996
+"Zbtb18",121,3,"Cap2, Col7a1, Gpc1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0154639175257732,0.0247933884297521,0.00961538461538462
+"Zbtb20",1779,17,"Col1a2, Comp, Dcn, Fermt2, Fn1, Gadd45a, Gas1, Grem1, Il15, Itgb5, Lrp1, Matn2, Msx1, Notch2, Pcolce2, Tgfbr3, Wipf1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0876288659793814,0.00955593029792018,0.00869120654396728
+"Zfp2",6,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp263",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp354c",31,4,"Cthrc1, Fbn2, Mmp14, Thbs2","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.0206185567010309,0.129032258064516,0.0180995475113122
+"Zfp384",15,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp423",14,1,"Lama3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0714285714285714,0.00483091787439614
+"Zfp467",12,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp580",5,1,"Igfbp3","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.2,0.00505050505050505
+"Zfp592",3,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp595",13,1,"Sntb1","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0.00515463917525773,0.0769230769230769,0.00485436893203883
+"Zfp647",7,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp74",10,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp874b",3,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp953",5,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp979",10,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zfp991",4,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Zscan2",8,0,"","HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",194,0,0,0
+"Arid3a",8,1,"P2rx7","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.125,0.00490196078431373
+"Atf3",39,2,"Btg2, Klf6","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.0512820512820513,0.00854700854700855
+"Atf4",173,3,"Gnai3, Nfkbia, Slc7a1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.0173410404624277,0.00817438692098093
+"Atf5",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Bach1",591,16,"Acvr1b, Ahr, Has2, Hif1a, Icam1, Klf6, Met, Myc, Nfkb1, Osmr, Pde4b, Ptgir, Ripk2, Serpine1, Slc11a2, Tpbg","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0812182741116751,0.027072758037225,0.0207253886010363
+"Bach2",40,2,"Fzd5, Kcnmb2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.05,0.00851063829787234
+"Barx1",13,1,"Il10","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0769230769230769,0.00478468899521531
+"Bcl11a",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Bcl6b",12,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Bclaf1",1575,7,"Acvr2a, Atp2a2, Has2, Lyn, Pcdh7, Psen1, Slc4a4","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0355329949238579,0.00444444444444444,0.00396600566572238
+"Bptf",23,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Brca1",112,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Cebpa",80,2,"Cxcl9, Tnfsf15","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.025,0.00727272727272727
+"Cebpb",219,18,"Btg2, Ccrl2, Cdkn1a, Icam1, Il10, Il1r1, Il6, Irf1, Myc, Nampt, Nfkbia, Osmr, Pde4b, Ptgir, Rgs16, Sele, Tlr2, Tnfsf9","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0913705583756345,0.0821917808219178,0.0452261306532663
+"Cebpd",325,13,"Ahr, Btg2, Gpc3, Irf1, Klf6, Met, Myc, Nampt, Osmr, Pde4b, Pik3r5, Rgs16, Sri","HALLMARK_INFLAMMATORY_RESPONSE",197,0.065989847715736,0.04,0.0255402750491159
+"Cebpg",115,5,"Cx3cl1, Cxcl9, Fzd5, Nod2, Tnfsf15","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0253807106598985,0.0434782608695652,0.0162866449511401
+"Chd1",363,3,"Ereg, Nfkb1, Serpine1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.00826446280991736,0.00538599640933573
+"Churc1",17,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Creb3",27,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Creb3l1",885,8,"Hif1a, Mmp14, Nfkb1, Selenos, Slc11a2, Slc1a2, Timp1, Tpbg","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0406091370558376,0.00903954802259887,0.0074487895716946
+"Creb3l2",32,1,"Pcdh7","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.03125,0.0043859649122807
+"Crem",34,1,"Ccrl2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0294117647058824,0.00434782608695652
+"Cux1",435,8,"Adora2b, Cd82, Hrh1, Inhba, Itgb8, Met, P2rx7, Ptpre","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0406091370558376,0.0183908045977011,0.0128205128205128
+"Dbp",164,1,"Il15","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.00609756097560976,0.00277777777777778
+"Dlx3",23,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"E2f1",234,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"E2f2",219,4,"Cd82, F3, Il15ra, Ptafr","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.0182648401826484,0.00970873786407767
+"E2f3",225,3,"Nfkb1, Pdpn, Ptgir","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.0133333333333333,0.00715990453460621
+"E2f6",32,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"E2f7",163,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"E2f8",363,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Ebf1",1189,17,"Abi1, Acvr2a, Ahr, Atp2b1, Atp2c1, Axl, Chst2, Dcbld2, Kif1b, Klf6, Lpar1, Nfkb1, Osmr, Pcdh7, Ptger4, Slc4a4, Tpbg","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0862944162436548,0.0142977291841884,0.012417823228634
+"Egr1",505,9,"Btg2, Cybb, Gpc3, Has2, Klf6, Mxd1, Myc, Ptger4, Slc4a4","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0456852791878173,0.0178217821782178,0.012987012987013
+"Elf1",328,3,"Dcbld2, Nampt, Osmr","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.00914634146341463,0.00574712643678161
+"Elf2",503,4,"Gabbr1, Gch1, Kcnj2, Mxd1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.00795228628230616,0.00574712643678161
+"Elk1",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Elk3",1560,18,"Abca1, Cd40, Cd82, Cybb, Eif2ak2, Ifnar1, Irak2, Kcnj2, Lcp2, Ly6e, Lyn, Nmi, Ptpre, Rhog, Rnf144b, Sele, Slc31a2, Tlr3","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0913705583756345,0.0115384615384615,0.0103507763082231
+"Elk4",435,1,"Ifnar1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.00229885057471264,0.00158478605388273
+"Ep300",13,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Erg",570,13,"Aplnr, Calcrl, Edn1, Gch1, Irak2, Irf1, Kcnj2, Lyn, Ptafr, Ptpre, Rnf144b, Sele, Sema4d","HALLMARK_INFLAMMATORY_RESPONSE",197,0.065989847715736,0.0228070175438597,0.0172413793103448
+"Esr1",9,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Esrra",11,1,"Hrh1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0909090909090909,0.00483091787439614
+"Ets1",954,11,"Abca1, Ahr, Gch1, Hpn, Ifnar1, Lyn, Met, Nfkb1, Nmi, Ptpre, Ripk2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0558375634517767,0.0115303983228512,0.00964912280701754
+"Ets2",1216,25,"Abca1, Adm, Aplnr, Bst2, Calcrl, Eif2ak2, Gch1, Hpn, Icam1, Ifnar1, Irak2, Irf1, Kcnj2, Lcp2, Ly6e, Lyn, Mxd1, Nmi, P2ry2, Pde4b, Rtp4, Scarf1, Slc31a2, Tlr3, Tnfsf10","HALLMARK_INFLAMMATORY_RESPONSE",197,0.126903553299492,0.0205592105263158,0.0180115273775216
+"Etv1",48,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Etv3",23,1,"Icosl","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0434782608695652,0.0045662100456621
+"Etv4",47,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Etv5",11,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Etv6",10,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Fli1",1066,23,"Abca1, Aplnr, Bst2, Calcrl, Cd40, Gch1, Icam1, Irak2, Irf1, Kcnj2, Lck, Lcp2, Ly6e, Lyn, Nod2, P2ry2, Pde4b, Ptpre, Rgs16, Rnf144b, Sele, Sri, Tlr3","HALLMARK_INFLAMMATORY_RESPONSE",197,0.116751269035533,0.0215759849906191,0.0185483870967742
+"Fos",49,3,"Btg2, Irf1, Klf6","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.0612244897959184,0.0123456790123457
+"Fosb",35,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Fosl1",108,11,"Abi1, Ereg, F3, Has2, Itga5, Met, Pdpn, Pik3r5, Ptger4, Pvr, Serpine1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0558375634517767,0.101851851851852,0.0374149659863946
+"Fosl2",233,9,"Btg2, Il1r1, Irf1, Myc, Nampt, Nfkb1, Osmr, Pvr, Slc11a2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0456852791878173,0.0386266094420601,0.0213776722090261
+"Foxc1",12,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Foxf1",5,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Foxo1",131,2,"Hbegf, Kcnmb2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.0152671755725191,0.00613496932515337
+"Foxo4",15,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Foxp1",32,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Foxp2",8,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Gata2",330,11,"Adm, Edn1, Ifitm1, Irf1, Ly6e, Lyn, Myc, Nlrp3, Nmi, Ptpre, Sele","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0558375634517767,0.0333333333333333,0.0213178294573643
+"Gata6",26,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Gatad1",54,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Gli1",24,1,"Icosl","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0416666666666667,0.00454545454545455
+"Gtf2ird1",42,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hes1",16,1,"Irf1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0625,0.00471698113207547
+"Hey1",11,1,"Nod2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0909090909090909,0.00483091787439614
+"Hif1a",1593,16,"Abi1, Atp2a2, Atp2b1, Chst2, Dcbld2, Fzd5, Hif1a, Ifnar1, Klf6, Nfkb1, Osmr, Psen1, Ripk2, Slc11a2, Slc7a2, Tpbg","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0812182741116751,0.0100439422473321,0.00901916572717024
+"Hlf",21,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hmga2",42,1,"Ndp","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0238095238095238,0.00420168067226891
+"Hmgxb4",6,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxa10",44,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxa11",19,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxb2",14,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxb5",14,1,"Tacr1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0714285714285714,0.00476190476190476
+"Hoxb8",24,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxc10",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxc11",12,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxc5",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxd10",9,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxd11",21,1,"Kcnmb2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0476190476190476,0.00460829493087558
+"Hoxd8",32,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Hoxd9",38,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Irf1",314,19,"Btg2, Cxcl10, Gch1, Gpc3, Hpn, Hrh1, Icam1, Il6, Irf1, Met, Myc, Nfkbia, P2ry2, Pde4b, Rgs16, Ripk2, Rtp4, Tnfsf10, Tnfsf9","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0964467005076142,0.0605095541401274,0.0386178861788618
+"Irf4",11,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Irf5",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Irf7",235,12,"Abi1, Bst2, Cxcl9, Eif2ak2, Il15ra, Il18, Irf7, Nmi, Pvr, Rtp4, Timp1, Tnfsf10","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0609137055837563,0.051063829787234,0.0285714285714286
+"Irf8",91,4,"Cxcl10, Hpn, Irf1, Rgs16","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.043956043956044,0.0140845070422535
+"Irf9",81,3,"Hpn, Irf7, Rtp4","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.037037037037037,0.0109090909090909
+"Jun",62,4,"Btg2, Gpc3, Irf1, Mxd1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.0645161290322581,0.0156862745098039
+"Junb",559,13,"Adrm1, Fzd5, Gabbr1, Gpc3, Klf6, Myc, Nampt, Nfkb1, Osmr, Pik3r5, Ptger4, Raf1, Ripk2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.065989847715736,0.0232558139534884,0.0174966352624495
+"Jund",2054,37,"Abi1, Atp2a2, Atp2b1, Btg2, Cdkn1a, Dcbld2, F3, Fzd5, Gabbr1, Gch1, Gnai3, Gpc3, Has2, Ifnar1, Kcnj2, Kif1b, Klf6, Lpar1, Mxd1, Myc, Nampt, Nfkb1, Nfkbia, Psen1, Ptger4, Raf1, Rela, Rgs16, Ripk2, Sema4d, Slc11a2, Slc31a1, Slc4a4, Slc7a1, Slc7a2, Sphk1, Tlr2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.187817258883249,0.0180136319376826,0.0167118337850045
+"Klf13",340,2,"Axl, Ly6e","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.00588235294117647,0.00373831775700935
+"Klf3",243,4,"Abca1, P2ry2, Rhog, Tnfrsf1b","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.0164609053497942,0.00917431192660551
+"Klf4",702,14,"Abi1, Atp2b1, Axl, Btg2, Cdkn1a, Emp3, Fzd5, Itgb3, Kif1b, P2ry2, Pdpn, Ptger4, Slc31a2, Slc4a4","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0710659898477157,0.0199430199430199,0.015819209039548
+"Klf5",26,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Klf6",1224,25,"Abi1, Adora2b, Btg2, Fzd5, Gch1, Gnai3, Gpc3, Has2, Irf1, Klf6, Myc, Nampt, Nfkb1, Osmr, Pcdh7, Ptger4, Raf1, Rela, Rgs16, Ripk2, Slc31a1, Slc4a4, Slc7a1, Sphk1, Sri","HALLMARK_INFLAMMATORY_RESPONSE",197,0.126903553299492,0.0204248366013072,0.0179083094555874
+"Klf8",35,1,"Nod2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0285714285714286,0.00432900432900433
+"Klf9",1614,20,"Abca1, Abi1, Adora2b, Adrm1, Atp2b1, Axl, Cdkn1a, Csf1, Dcbld2, F3, Gnai3, Il15, Kif1b, Lpar1, Myc, Nampt, P2rx4, Rnf144b, Slc31a2, Tlr2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.101522842639594,0.0123915737298637,0.0111669458403127
+"Lef1",31,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Lhx6",6,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Lhx9",35,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Lmo2",8,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Maf",196,1,"Rnf144b","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.00510204081632653,0.00255102040816327
+"Mafa",30,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Mafb",37,1,"Rnf144b","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.027027027027027,0.00429184549356223
+"Mafg",41,1,"Inhba","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.024390243902439,0.00421940928270042
+"Mbd2",661,11,"Adora2b, Atp2b1, Atp2c1, Btg2, Gnai3, Lyn, Nampt, Psen1, Rgs16, Rhog, Slc7a1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0558375634517767,0.0166414523449319,0.012987012987013
+"Mef2d",31,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Meis1",3,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Mxd3",5,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Mxd4",1446,8,"Abca1, Bst2, Ifnar1, Irf7, Nmi, Scn1b, Slc31a2, Tapbp","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0406091370558376,0.00553250345781466,0.00489296636085627
+"Mybl1",23,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Myc",9,1,"Myc","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.111111111111111,0.0048780487804878
+"Myod1",117,1,"Cd82","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.00854700854700855,0.00319488817891374
+"Myog",328,1,"Cd82","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.00304878048780488,0.00190839694656489
+"Mzf1",13,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Nfatc3",6,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Nfe2l1",173,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Nfe2l2",572,20,"Abca1, Abi1, Atp2b1, Atp2c1, Axl, Dcbld2, Gnai3, Ifnar1, Lpar1, Myc, Nampt, Nfkb1, Nmi, Osmr, Pik3r5, Psen1, Rhog, Slc4a4, Slc7a2, Tpbg","HALLMARK_INFLAMMATORY_RESPONSE",197,0.101522842639594,0.034965034965035,0.0267022696929239
+"Nfia",163,2,"Acvr2a, Pcdh7","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.0122699386503067,0.00558659217877095
+"Nfib",723,12,"Abca1, Acvr1b, Acvr2a, Ahr, Gabbr1, Hif1a, Ifnar1, Lyn, Mxd1, Pcdh7, Ptger4, Raf1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0609137055837563,0.016597510373444,0.013215859030837
+"Nfic",1319,10,"Axl, Cmklr1, Hif1a, Itgb3, Mmp14, Nfkb1, Psen1, Scn1b, Timp1, Tpbg","HALLMARK_INFLAMMATORY_RESPONSE",197,0.050761421319797,0.00758150113722517,0.00664010624169987
+"Nfkb1",28,3,"Abi1, Nfkb1, Osmr","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.107142857142857,0.0135135135135135
+"Nfya",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Nkx6-1",27,1,"Axl","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.037037037037037,0.00448430493273543
+"Npas2",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Nr1d1",15,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Nr2f1",228,4,"Ahr, Itgb8, Met, Slc1a2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.0175438596491228,0.00950118764845606
+"Nr2f2",6,1,"Rgs16","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.166666666666667,0.00495049504950495
+"Nr3c1",113,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Pbx1",34,1,"Slc4a4","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0294117647058824,0.00434782608695652
+"Pitx1",10,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Pitx3",22,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Pknox1",8,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Pou3f1",23,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Pou3f2",50,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Pou5f1",17,2,"Adora2b, Tnfsf9","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.117647058823529,0.00943396226415094
+"Pparg",37,2,"Nmi, Osmr","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.0540540540540541,0.00862068965517241
+"Prdm1",5,1,"Tacr1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.2,0.00497512437810945
+"Prdm15",3,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Prdm5",9,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Pura",18,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Rad21",5,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Rarb",17,1,"Slc4a4","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0588235294117647,0.00469483568075117
+"Rel",153,8,"Abi1, Btg2, Gch1, Icosl, Klf6, Met, Nfkb1, Ripk2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0406091370558376,0.0522875816993464,0.0233918128654971
+"Relb",43,2,"Atp2b1, Cxcl10","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.0465116279069767,0.00840336134453781
+"Rfxap",5,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Rreb1",24,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Runx1",30,3,"Acvr1b, Hif1a, Serpine1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.1,0.0133928571428571
+"Runx3",12,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Rxra",10,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Rxrb",12,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Rxrg",164,3,"Ahr, Itgb8, Met","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.0182926829268293,0.00837988826815642
+"Satb2",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Sirt6",21,1,"Kcnj2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0476190476190476,0.00460829493087558
+"Smad6",15,2,"Acvr1b, Edn1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.133333333333333,0.00952380952380952
+"Sox10",13,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Sox11",120,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Sox17",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Sox2",11,1,"Met","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0909090909090909,0.00483091787439614
+"Sox4",10,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Sox5",118,3,"Atp2b1, Chst2, Tlr2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.0254237288135593,0.00961538461538462
+"Sox6",48,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Sox7",46,1,"Pde4b","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0217391304347826,0.00413223140495868
+"Sox9",72,1,"Acvr1b","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0138888888888889,0.00373134328358209
+"Spi1",52,3,"Adgre1, Il1b, Nlrp3","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.0576923076923077,0.0121951219512195
+"Srebf1",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Srebf2",17,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Stat1",211,7,"Bst2, Cxcl10, Eif2ak2, Irf7, Rtp4, Tlr3, Tnfsf10","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0355329949238579,0.033175355450237,0.0174563591022444
+"Stat2",206,9,"Bst2, Ccl7, Icosl, Il15ra, Irf7, Nod2, Rtp4, Tlr3, Tnfsf10","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0456852791878173,0.0436893203883495,0.0228426395939086
+"Stat5a",13,1,"Il1r1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0769230769230769,0.00478468899521531
+"Stat6",13,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Tal1",83,2,"Cd40, Il1b","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.0240963855421687,0.00719424460431655
+"Tbp",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Tcf12",708,2,"Gabbr1, Mxd1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0101522842639594,0.00282485875706215,0.00221483942414175
+"Tcf3",422,4,"Adrm1, Hpn, Ifnar1, Slc31a2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.00947867298578199,0.00650406504065041
+"Tcf7l1",34,1,"Il1r1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0294117647058824,0.00434782608695652
+"Tcf7l2",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Tead1",400,3,"Acvr1b, Met, Ripk2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0152284263959391,0.0075,0.00505050505050505
+"Tead4",14,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Tef",27,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Tfap2a",72,1,"Ahr","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0138888888888889,0.00373134328358209
+"Tfdp1",392,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Tfdp2",49,1,"Has2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0204081632653061,0.00408163265306122
+"Tfe3",17,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Thra",21,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Trp53",3,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Twist1",87,1,"Sphk1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0114942528735632,0.00353356890459364
+"Ube2k",1121,12,"Abi1, Atp2b1, Atp2c1, Btg2, Gabbr1, Gnai3, Kif1b, Nfkb1, Pde4b, Raf1, Slc4a4, Slc7a1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0609137055837563,0.0107047279214987,0.00918836140888208
+"Xbp1",1297,13,"Hif1a, Il15ra, Il4ra, Inhba, Kcnj2, Lpar1, Psen1, Rnf144b, Selenos, Tapbp, Timp1, Tnfrsf1b, Tpbg","HALLMARK_INFLAMMATORY_RESPONSE",197,0.065989847715736,0.0100231303006939,0.0087778528021607
+"Ybx1",2135,6,"Adrm1, Atp2c1, Gnai3, P2rx4, Ptpre, Rhog","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0304568527918782,0.00281030444964871,0.00257953568357696
+"Yy1",370,4,"Adrm1, Cd40, Gnai3, Psen1","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0203045685279188,0.0108108108108108,0.00710479573712256
+"Zbtb18",121,1,"Cd82","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.00826446280991736,0.00315457413249211
+"Zbtb20",1779,15,"Abca1, Acvr2a, Atp2b1, Dcbld2, Gabbr1, Il15, Il18, Kcnmb2, Kif1b, Lpar1, Met, Nampt, Pcdh7, Raf1, Sema4d","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0761421319796954,0.00843170320404722,0.00764915859255482
+"Zfp2",6,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp263",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp354c",31,1,"Mmp14","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.032258064516129,0.00440528634361234
+"Zfp384",15,1,"Kcnmb2","HALLMARK_INFLAMMATORY_RESPONSE",197,0.0050761421319797,0.0666666666666667,0.004739336492891
+"Zfp423",14,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp467",12,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp580",5,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp592",3,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp595",13,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp647",7,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp74",10,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp874b",3,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp953",5,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp979",10,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zfp991",4,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Zscan2",8,0,"","HALLMARK_INFLAMMATORY_RESPONSE",197,0,0,0
+"Arid3a",8,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Atf3",39,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Atf4",173,2,"Tgif1, Ube2d3","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.0115606936416185,0.00892857142857143
+"Atf5",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Bach1",591,6,"Bcar3, Bmpr2, Serpine1, Smad3, Smad7, Tgif1","HALLMARK_TGF_BETA_SIGNALING",53,0.113207547169811,0.0101522842639594,0.00940438871473354
+"Bach2",40,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Barx1",13,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Bcl11a",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Bcl6b",12,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Bclaf1",1575,8,"Apc, Bcar3, Bmpr1a, Map3k7, Ppm1a, Tjp1, Trim33, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.150943396226415,0.00507936507936508,0.00493827160493827
+"Bptf",23,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Brca1",112,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Cebpa",80,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Cebpb",219,5,"Id2, Id3, Junb, Klf10, Tgif1","HALLMARK_TGF_BETA_SIGNALING",53,0.0943396226415094,0.0228310502283105,0.0187265917602996
+"Cebpd",325,6,"Cdkn1c, Hipk2, Id2, Id3, Junb, Thbs1","HALLMARK_TGF_BETA_SIGNALING",53,0.113207547169811,0.0184615384615385,0.0161290322580645
+"Cebpg",115,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Chd1",363,3,"Bmpr2, Serpine1, Ski","HALLMARK_TGF_BETA_SIGNALING",53,0.0566037735849057,0.00826446280991736,0.00726392251815981
+"Churc1",17,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Creb3",27,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Creb3l1",885,3,"Furin, Ncor2, Slc20a1","HALLMARK_TGF_BETA_SIGNALING",53,0.0566037735849057,0.00338983050847458,0.00320855614973262
+"Creb3l2",32,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Crem",34,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Cux1",435,4,"Bcar3, Cdh1, Hipk2, Trim33","HALLMARK_TGF_BETA_SIGNALING",53,0.0754716981132075,0.00919540229885057,0.00826446280991736
+"Dbp",164,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Dlx3",23,1,"Hipk2","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0434782608695652,0.0133333333333333
+"E2f1",234,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"E2f2",219,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"E2f3",225,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"E2f6",32,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"E2f7",163,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"E2f8",363,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Ebf1",1189,5,"Bmpr2, Smad1, Smurf1, Smurf2, Tgfbr1","HALLMARK_TGF_BETA_SIGNALING",53,0.0943396226415094,0.00420521446593776,0.00404203718674212
+"Egr1",505,5,"Hdac1, Junb, Skil, Smad1, Smad3","HALLMARK_TGF_BETA_SIGNALING",53,0.0943396226415094,0.0099009900990099,0.00904159132007233
+"Elf1",328,3,"Bmpr2, Smurf2, Tgfb1","HALLMARK_TGF_BETA_SIGNALING",53,0.0566037735849057,0.00914634146341463,0.00793650793650794
+"Elf2",503,5,"Bmpr2, Skil, Smad1, Tgif1, Wwtr1","HALLMARK_TGF_BETA_SIGNALING",53,0.0943396226415094,0.0099403578528827,0.00907441016333938
+"Elk1",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Elk3",1560,13,"Apc, Ctnnb1, Eng, Fkbp1a, Hdac1, Klf10, Smad1, Tgfb1, Tgif1, Tjp1, Ube2d3, Wwtr1, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.245283018867925,0.00833333333333333,0.008125
+"Elk4",435,2,"Apc, Ctnnb1","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.00459770114942529,0.00411522633744856
+"Ep300",13,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Erg",570,8,"Ctnnb1, Eng, Id1, Klf10, Smad1, Smad6, Tgfb1, Tjp1","HALLMARK_TGF_BETA_SIGNALING",53,0.150943396226415,0.0140350877192982,0.0130081300813008
+"Esr1",9,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Esrra",11,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Ets1",954,11,"Apc, Bcar3, Ctnnb1, Furin, Klf10, Smad1, Tgfb1, Tgif1, Tjp1, Wwtr1, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.207547169811321,0.0115303983228512,0.0110441767068273
+"Ets2",1216,13,"Cdk9, Ctnnb1, Eng, Fkbp1a, Id1, Id3, Junb, Smad1, Sptbn1, Tgfb1, Tjp1, Ube2d3, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.245283018867925,0.0106907894736842,0.0103503184713376
+"Etv1",48,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Etv3",23,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Etv4",47,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Etv5",11,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Etv6",10,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Fli1",1066,9,"Ctnnb1, Eng, Fkbp1a, Klf10, Smad1, Sptbn1, Tgif1, Tjp1, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.169811320754717,0.00844277673545966,0.00810810810810811
+"Fos",49,2,"Id2, Junb","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.0408163265306122,0.02
+"Fosb",35,2,"Junb, Skil","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.0571428571428571,0.0232558139534884
+"Fosl1",108,2,"Serpine1, Smad7","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.0185185185185185,0.0125786163522013
+"Fosl2",233,6,"Junb, Klf10, Smad3, Smad6, Smad7, Tgif1","HALLMARK_TGF_BETA_SIGNALING",53,0.113207547169811,0.0257510729613734,0.0214285714285714
+"Foxc1",12,1,"Id2","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0833333333333333,0.015625
+"Foxf1",5,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Foxo1",131,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Foxo4",15,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Foxp1",32,1,"Pmepa1","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.03125,0.0119047619047619
+"Foxp2",8,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Gata2",330,6,"Ctnnb1, Id3, Klf10, Smad1, Sptbn1, Tjp1","HALLMARK_TGF_BETA_SIGNALING",53,0.113207547169811,0.0181818181818182,0.0159151193633952
+"Gata6",26,1,"Smad6","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0384615384615385,0.0128205128205128
+"Gatad1",54,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Gli1",24,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Gtf2ird1",42,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hes1",16,1,"Klf10","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0625,0.0147058823529412
+"Hey1",11,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hif1a",1593,11,"Bmpr1a, Bmpr2, Ctnnb1, Furin, Map3k7, Rab31, Ski, Skil, Smad1, Ube2d3, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.207547169811321,0.0069052102950408,0.00672782874617737
+"Hlf",21,1,"Id1","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0476190476190476,0.0136986301369863
+"Hmga2",42,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hmgxb4",6,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxa10",44,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxa11",19,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxb2",14,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxb5",14,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxb8",24,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxc10",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxc11",12,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxc5",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxd10",9,2,"Klf10, Tgif1","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.222222222222222,0.0333333333333333
+"Hoxd11",21,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Hoxd8",32,1,"Smad6","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.03125,0.0119047619047619
+"Hoxd9",38,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Irf1",314,3,"Id2, Id3, Junb","HALLMARK_TGF_BETA_SIGNALING",53,0.0566037735849057,0.00955414012738853,0.00824175824175824
+"Irf4",11,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Irf5",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Irf7",235,1,"Slc20a1","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.00425531914893617,0.00348432055749129
+"Irf8",91,1,"Tgif1","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.010989010989011,0.00699300699300699
+"Irf9",81,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Jun",62,1,"Junb","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0161290322580645,0.0087719298245614
+"Junb",559,6,"Bmp2, Bmpr2, Klf10, Skil, Tgif1, Ube2d3","HALLMARK_TGF_BETA_SIGNALING",53,0.113207547169811,0.0107334525939177,0.0099009900990099
+"Jund",2054,19,"Bmp2, Bmpr1a, Bmpr2, Id3, Junb, Klf10, Map3k7, Ppm1a, Rab31, Rhoa, Ski, Skil, Smad1, Smurf1, Smurf2, Tgfbr1, Tgif1, Ube2d3, Wwtr1","HALLMARK_TGF_BETA_SIGNALING",53,0.358490566037736,0.00925024342745862,0.00909961685823755
+"Klf13",340,8,"Apc, Bmp2, Bmpr2, Id1, Junb, Klf10, Slc20a1, Tjp1","HALLMARK_TGF_BETA_SIGNALING",53,0.150943396226415,0.0235294117647059,0.0207792207792208
+"Klf3",243,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Klf4",702,6,"Bmp2, Id1, Ppm1a, Skil, Smurf1, Smurf2","HALLMARK_TGF_BETA_SIGNALING",53,0.113207547169811,0.00854700854700855,0.00801068090787717
+"Klf5",26,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Klf6",1224,10,"Bmpr1a, Cdkn1c, Junb, Map3k7, Ppm1a, Rhoa, Ski, Smad1, Ube2d3, Wwtr1","HALLMARK_TGF_BETA_SIGNALING",53,0.188679245283019,0.00816993464052288,0.00789265982636148
+"Klf8",35,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Klf9",1614,13,"Bmp2, Bmpr2, Id2, Id3, Junb, Ppm1a, Skil, Smad3, Smad6, Smad7, Tgfbr1, Tgif1, Tjp1","HALLMARK_TGF_BETA_SIGNALING",53,0.245283018867925,0.0080545229244114,0.00785973397823458
+"Lef1",31,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Lhx6",6,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Lhx9",35,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Lmo2",8,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Maf",196,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Mafa",30,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Mafb",37,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Mafg",41,1,"Pmepa1","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.024390243902439,0.010752688172043
+"Mbd2",661,10,"Apc, Bmp2, Id3, Ppm1a, Rhoa, Smad1, Tgfbr1, Tgif1, Ube2d3, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.188679245283019,0.0151285930408472,0.0142045454545455
+"Mef2d",31,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Meis1",3,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Mxd3",5,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Mxd4",1446,3,"Fkbp1a, Rhoa, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.0566037735849057,0.0020746887966805,0.00200534759358289
+"Mybl1",23,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Myc",9,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Myod1",117,1,"Bcar3","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.00854700854700855,0.00591715976331361
+"Myog",328,1,"Bcar3","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.00304878048780488,0.00263157894736842
+"Mzf1",13,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nfatc3",6,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nfe2l1",173,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nfe2l2",572,5,"Bmpr2, Ppm1a, Smurf1, Smurf2, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.0943396226415094,0.00874125874125874,0.00806451612903226
+"Nfia",163,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nfib",723,4,"Smad3, Trim33, Ube2d3, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.0754716981132075,0.00553250345781466,0.00518134715025907
+"Nfic",1319,7,"Fnta, Furin, Ltbp2, Map3k7, Ncor2, Ski, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.132075471698113,0.00530705079605762,0.00512820512820513
+"Nfkb1",28,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nfya",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nkx6-1",27,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Npas2",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nr1d1",15,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nr2f1",228,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nr2f2",6,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Nr3c1",113,2,"Sptbn1, Tgfbr1","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.0176991150442478,0.0121951219512195
+"Pbx1",34,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pitx1",10,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pitx3",22,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pknox1",8,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pou3f1",23,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pou3f2",50,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pou5f1",17,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pparg",37,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Prdm1",5,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Prdm15",3,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Prdm5",9,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Pura",18,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rad21",5,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rarb",17,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rel",153,1,"Smad7","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0065359477124183,0.0048780487804878
+"Relb",43,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rfxap",5,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rreb1",24,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Runx1",30,5,"Pmepa1, Rab31, Serpine1, Skil, Smad3","HALLMARK_TGF_BETA_SIGNALING",53,0.0943396226415094,0.166666666666667,0.0641025641025641
+"Runx3",12,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rxra",10,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rxrb",12,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Rxrg",164,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Satb2",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sirt6",21,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Smad6",15,1,"Smad6","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0666666666666667,0.0149253731343284
+"Sox10",13,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sox11",120,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sox17",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sox2",11,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sox4",10,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sox5",118,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sox6",48,1,"Id2","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0208333333333333,0.01
+"Sox7",46,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Sox9",72,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Spi1",52,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Srebf1",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Srebf2",17,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Stat1",211,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Stat2",206,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Stat5a",13,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Stat6",13,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tal1",83,1,"Eng","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0120481927710843,0.00740740740740741
+"Tbp",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tcf12",708,3,"Apc, Tgfbr1, Trim33","HALLMARK_TGF_BETA_SIGNALING",53,0.0566037735849057,0.00423728813559322,0.00395778364116095
+"Tcf3",422,2,"Fkbp1a, Ube2d3","HALLMARK_TGF_BETA_SIGNALING",53,0.0377358490566038,0.004739336492891,0.00422832980972516
+"Tcf7l1",34,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tcf7l2",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tead1",400,1,"Trim33","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0025,0.00221238938053097
+"Tead4",14,1,"Smad6","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0714285714285714,0.0151515151515152
+"Tef",27,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tfap2a",72,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tfdp1",392,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tfdp2",49,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Tfe3",17,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Thra",21,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Trp53",3,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Twist1",87,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Ube2k",1121,12,"Acvr1, Map3k7, Pmepa1, Ppm1a, Rhoa, Skil, Smurf2, Tgfbr1, Tjp1, Trim33, Ube2d3, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.226415094339623,0.0107047279214987,0.0103270223752151
+"Xbp1",1297,4,"Cdk9, Furin, Ltbp2, Pmepa1","HALLMARK_TGF_BETA_SIGNALING",53,0.0754716981132075,0.0030840400925212,0.00297176820208024
+"Ybx1",2135,10,"Apc, Ctnnb1, Fkbp1a, Fnta, Hdac1, Map3k7, Ppm1a, Rhoa, Ube2d3, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.188679245283019,0.00468384074941452,0.00459136822773186
+"Yy1",370,1,"Apc","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.0027027027027027,0.0023696682464455
+"Zbtb18",121,1,"Bcar3","HALLMARK_TGF_BETA_SIGNALING",53,0.0188679245283019,0.00826446280991736,0.00578034682080925
+"Zbtb20",1779,8,"Apc, Bmpr2, Ppm1a, Skil, Smad6, Smurf2, Tgfbr1, Xiap","HALLMARK_TGF_BETA_SIGNALING",53,0.150943396226415,0.00449690837549185,0.0043859649122807
+"Zfp2",6,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp263",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp354c",31,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp384",15,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp423",14,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp467",12,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp580",5,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp592",3,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp595",13,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp647",7,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp74",10,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp874b",3,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp953",5,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp979",10,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zfp991",4,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Zscan2",8,0,"","HALLMARK_TGF_BETA_SIGNALING",53,0,0,0
+"Arid3a",8,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Atf3",39,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Atf4",173,2,"Itgb6, Ubc","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.0115606936416185,0.00956937799043062
+"Atf5",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Bach1",591,4,"Itgav, Smad3, Smad7, Tgfb2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.105263157894737,0.00676818950930626,0.0064
+"Bach2",40,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Barx1",13,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Bcl11a",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Bcl6b",12,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Bclaf1",1575,2,"Itgb1, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.00126984126984127,0.00124146492861577
+"Bptf",23,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Brca1",112,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Cebpa",80,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Cebpb",219,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Cebpd",325,1,"Tgfbr3","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00307692307692308,0.00276243093922652
+"Cebpg",115,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Chd1",363,2,"Itgav, Tgfbr2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.00550964187327824,0.0050125313283208
+"Churc1",17,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Creb3",27,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Creb3l1",885,2,"Furin, Tgfb3","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.00225988700564972,0.00217155266015201
+"Creb3l2",32,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Crem",34,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Cux1",435,2,"Itgav, Itgb8","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.00459770114942529,0.00424628450106157
+"Dbp",164,1,"Tgfbr3","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00609756097560976,0.00497512437810945
+"Dlx3",23,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"E2f1",234,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"E2f2",219,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"E2f3",225,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"E2f6",32,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"E2f7",163,1,"Smad2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00613496932515337,0.005
+"E2f8",363,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Ebf1",1189,8,"Cbl, Fbn1, Ltbp1, Smad4, Smurf2, Tgfbr1, Tgfbr3, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.210526315789474,0.00672834314550042,0.00656275635767022
+"Egr1",505,2,"Smad3, Ubc","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.00396039603960396,0.00369685767097967
+"Elf1",328,2,"Smurf2, Tgfb1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.00609756097560976,0.00549450549450549
+"Elf2",503,1,"Smad2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00198807157057654,0.00185185185185185
+"Elk1",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Elk3",1560,6,"Cbl, Fkbp1a, Itgb1, Ltbp4, Tgfb1, Tgfbr2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.157894736842105,0.00384615384615385,0.00376884422110553
+"Elk4",435,1,"Cbl","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00229885057471264,0.00211864406779661
+"Ep300",13,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Erg",570,1,"Tgfb1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00175438596491228,0.00164744645799012
+"Esr1",9,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Esrra",11,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Ets1",954,5,"Bambi, Cbl, Furin, Ltbp4, Tgfb1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.131578947368421,0.00524109014675052,0.00506585612968592
+"Ets2",1216,4,"Bambi, Fkbp1a, Ltbp4, Tgfb1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.105263157894737,0.00328947368421053,0.0032
+"Etv1",48,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Etv3",23,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Etv4",47,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Etv5",11,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Etv6",10,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Fli1",1066,3,"Bambi, Fkbp1a, Ltbp4","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0789473684210526,0.00281425891181989,0.00272479564032698
+"Fos",49,1,"Ubc","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.0204081632653061,0.0116279069767442
+"Fosb",35,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Fosl1",108,2,"Itgav, Smad7","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.0185185185185185,0.0138888888888889
+"Fosl2",233,3,"Ltbp1, Smad3, Smad7","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0789473684210526,0.0128755364806867,0.0111940298507463
+"Foxc1",12,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Foxf1",5,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Foxo1",131,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Foxo4",15,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Foxp1",32,1,"Pmepa1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.03125,0.0144927536231884
+"Foxp2",8,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Gata2",330,1,"Ltbp4","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00303030303030303,0.00272479564032698
+"Gata6",26,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Gatad1",54,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Gli1",24,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Gtf2ird1",42,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hes1",16,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hey1",11,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hif1a",1593,5,"Fbn1, Furin, Itgav, Itgb1, Tgfbr2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.131578947368421,0.00313873195229127,0.0030750307503075
+"Hlf",21,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hmga2",42,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hmgxb4",6,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxa10",44,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxa11",19,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxb2",14,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxb5",14,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxb8",24,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxc10",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxc11",12,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxc5",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxd10",9,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxd11",21,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Hoxd8",32,1,"Ltbp4","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.03125,0.0144927536231884
+"Hoxd9",38,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Irf1",314,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Irf4",11,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Irf5",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Irf7",235,1,"Tgfb2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00425531914893617,0.00367647058823529
+"Irf8",91,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Irf9",81,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Jun",62,1,"Ubc","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.0161290322580645,0.0101010101010101
+"Junb",559,3,"Bambi, Ubb, Ubc","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0789473684210526,0.00536672629695885,0.00505050505050505
+"Jund",2054,10,"Bambi, Itgav, Itgb1, Smad2, Smad4, Smurf2, Tgfb2, Tgfbr1, Ubb, Ubc","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.263157894736842,0.00486854917234664,0.0048030739673391
+"Klf13",340,1,"Smad2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00294117647058824,0.0026525198938992
+"Klf3",243,1,"Fbn1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00411522633744856,0.00357142857142857
+"Klf4",702,4,"Fbn1, Itgb3, Smurf2, Tgfbr2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.105263157894737,0.0056980056980057,0.00543478260869565
+"Klf5",26,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Klf6",1224,5,"Bambi, Itgav, Smad2, Tgfb2, Ubc","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.131578947368421,0.00408496732026144,0.00397772474144789
+"Klf8",35,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Klf9",1614,8,"Ltbp4, Smad3, Smad4, Smad7, Tgfb2, Tgfbr1, Tgfbr3, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.210526315789474,0.00495662949194548,0.0048661800486618
+"Lef1",31,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Lhx6",6,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Lhx9",35,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Lmo2",8,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Maf",196,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Mafa",30,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Mafb",37,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Mafg",41,1,"Pmepa1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.024390243902439,0.0128205128205128
+"Mbd2",661,5,"Bambi, Itgb1, Tgfbr1, Ubc, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.131578947368421,0.0075642965204236,0.00720461095100865
+"Mef2d",31,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Meis1",3,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Mxd3",5,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Mxd4",1446,6,"Cbl, Fkbp1a, Itgb1, Smad4, Tgfbr2, Uba52","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.157894736842105,0.004149377593361,0.0040595399188092
+"Mybl1",23,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Myc",9,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Myod1",117,1,"Mtmr4","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00854700854700855,0.00649350649350649
+"Myog",328,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Mzf1",13,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Nfatc3",6,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Nfe2l1",173,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Nfe2l2",572,2,"Smurf2, Tgfbr2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.0034965034965035,0.00328947368421053
+"Nfia",163,1,"Mtmr4","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00613496932515337,0.005
+"Nfib",723,3,"Ltbp1, Smad3, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0789473684210526,0.004149377593361,0.00395778364116095
+"Nfic",1319,6,"Furin, Itgb3, Ltbp2, Ltbp3, Rps27a, Smad4","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.157894736842105,0.0045489006823351,0.00444115470022206
+"Nfkb1",28,1,"Itgav","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.0357142857142857,0.0153846153846154
+"Nfya",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Nkx6-1",27,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Npas2",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Nr1d1",15,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Nr2f1",228,1,"Itgb8","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.0043859649122807,0.00377358490566038
+"Nr2f2",6,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Nr3c1",113,2,"Ltbp4, Tgfbr1","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.0176991150442478,0.0134228187919463
+"Pbx1",34,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pitx1",10,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pitx3",22,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pknox1",8,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pou3f1",23,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pou3f2",50,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pou5f1",17,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pparg",37,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Prdm1",5,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Prdm15",3,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Prdm5",9,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Pura",18,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rad21",5,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rarb",17,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rel",153,1,"Smad7","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.0065359477124183,0.00526315789473684
+"Relb",43,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rfxap",5,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rreb1",24,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Runx1",30,4,"Ltbp1, Ltbp3, Pmepa1, Smad3","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.105263157894737,0.133333333333333,0.0625
+"Runx3",12,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rxra",10,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rxrb",12,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Rxrg",164,1,"Itgb8","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.00609756097560976,0.00497512437810945
+"Satb2",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sirt6",21,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Smad6",15,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox10",13,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox11",120,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox17",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox2",11,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox4",10,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox5",118,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox6",48,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox7",46,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Sox9",72,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Spi1",52,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Srebf1",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Srebf2",17,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Stat1",211,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Stat2",206,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Stat5a",13,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Stat6",13,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tal1",83,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tbp",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tcf12",708,3,"Cbl, Tgfbr1, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0789473684210526,0.00423728813559322,0.00403768506056528
+"Tcf3",422,2,"Bambi, Fkbp1a","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.004739336492891,0.00436681222707424
+"Tcf7l1",34,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tcf7l2",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tead1",400,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tead4",14,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tef",27,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tfap2a",72,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tfdp1",392,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tfdp2",49,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Tfe3",17,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Thra",21,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Trp53",3,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Twist1",87,2,"Ltbp3, Tgfb3","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.0229885057471264,0.016260162601626
+"Ube2k",1121,7,"Itgav, Pmepa1, Smad2, Smad4, Smurf2, Tgfbr1, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.184210526315789,0.00624442462087422,0.00607638888888889
+"Xbp1",1297,5,"Fbn1, Furin, Ltbp2, Pmepa1, Smad4","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.131578947368421,0.0038550501156515,0.0037593984962406
+"Ybx1",2135,3,"Fkbp1a, Itgb1, Rps27a","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0789473684210526,0.00140515222482436,0.00138248847926267
+"Yy1",370,2,"Itgb1, Smad2","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0526315789473684,0.00540540540540541,0.00492610837438424
+"Zbtb18",121,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zbtb20",1779,5,"Ltbp1, Smurf2, Tgfbr1, Tgfbr3, Zfyve9","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.131578947368421,0.00281056773468241,0.00275938189845475
+"Zfp2",6,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp263",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp354c",31,1,"Ltbp3","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0.0263157894736842,0.032258064516129,0.0147058823529412
+"Zfp384",15,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp423",14,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp467",12,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp580",5,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp592",3,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp595",13,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp647",7,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp74",10,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp874b",3,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp953",5,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp979",10,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zfp991",4,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
+"Zscan2",8,0,"","REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS",38,0,0,0
