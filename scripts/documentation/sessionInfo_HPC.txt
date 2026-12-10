@@ -1,0 +1,96 @@
+HPC SOFTWARE ENVIRONMENT RECORD Tendon Mechanotransduction scRNA-seq
+Project Compiled: 10 December 2026
+
+This document consolidates the software-environment information verified
+during the DRAC HPC session. Package versions are grouped by environment
+because the analyses used separate R libraries and a separate Apptainer
+container. The versions below should not be interpreted as having been
+loaded together in one R session.
+
+====================================================================== 1.
+MONOCLE2 R ENVIRONMENT
+======================================================================
+
+Platform
+
+R version: 4.5.0 (2025-04-11) Operating system: AlmaLinux 9.8 (Olive
+Jaguar) Architecture: x86_64-pc-linux-gnu Time zone: Canada/Eastern
+BLAS/LAPACK: FlexiBLAS IMKL; LAPACK 3.11.0
+
+R library paths
+
+/home/ssaiphoo/R/x86_64-pc-linux-gnu-library/4.5
+/cvmfs/soft.computecanada.ca/easybuild/software/2023/x86-64-v4/Compiler/gcccore/r/4.5.0/lib64/R/library
+
+Key package versions
+
+monocle: 2.38.0 DDRTree: 0.1.6 dplyr: 1.2.1 Seurat: 5.5.1 tibble: 3.3.1
+tidyr: 1.3.2 purrr: 1.2.2 rlang: 1.3.0 vctrs: 0.7.3 ggplot2: 4.0.3
+igraph: 2.3.3 Matrix: 1.7-3 tidyselect: 1.2.1 plyr: 1.8.9 cluster:
+2.1.8.1 VGAM: 1.1-14 Biobase: 2.70.0 BiocGenerics: 0.56.0 limma: 3.66.0
+HSMMSingleCell: 1.30.0 irlba: 2.3.7 leidenbase: 0.1.37 Rtsne: 0.17
+matrixStats: 1.5.0 reshape2: 1.4.5 stringr: 1.6.0 stringi: 1.8.9 RANN:
+2.6.3 pheatmap: 1.0.13 viridis: 0.6.5 scales: 1.4.0 Rcpp: 1.1.2
+magrittr: 2.0.5 generics: 0.1.4 S7: 0.2.2 cli: 3.6.6 glue: 1.8.1
+lifecycle: 1.0.5 pillar: 1.11.1 gtable: 0.3.6 R6: 2.6.1 withr: 3.0.3
+combinat: 0.0-9 slam: 0.1-56 fastICA: 1.2-8 statmod: 1.5.2 lattice:
+0.22-6 gridExtra: 2.3.1 RColorBrewer: 1.1-3 viridisLite: 0.4.3 farver:
+2.1.2 pkgconfig: 2.0.3 tools: R 4.5.0
+
+Packages attached in the captured Monocle2 session
+
+dplyr_1.2.1 monocle_2.38.0 DDRTree_0.1.6 irlba_2.3.7 VGAM_1.1-14
+ggplot2_4.0.3 Biobase_2.70.0 BiocGenerics_0.56.0 generics_0.1.4
+Matrix_1.7-3
+
+The captured conflicts() output listed: body<-, kronecker, plot. The
+dplyr filter() and select() S3 methods were retrieved from the dplyr
+namespace. No specific dplyr failure was reproduced during this check.
+
+======================================================================
+2. NMF R ENVIRONMENT
+======================================================================
+
+R version: 4.5.0 (2025-04-11) [reported from the HPC R session] R
+library path: /scratch/ssaiphoo/nmf_full/R-library/4.5
+
+Verified package versions
+
+NMF: 0.28 dplyr: 1.2.1 igraph: 2.3.4 cluster: 2.1.8.1
+
+Note: These versions were checked after explicitly adding the
+project-local R library to .libPaths(). The full sessionInfo() for this
+separate library was not captured. Only the package versions listed
+above are confirmed for this environment.
+
+======================================================================
+3. PYSCENIC APPTAINER ENVIRONMENT
+======================================================================
+
+Container: pyscenic.sif Container path: pyscenic.sif (command run from
+the pyscenic directory) Runtime: Apptainer pySCENIC: 0.12.1
+
+Version was verified from inside the container with: python -c “import
+pyscenic; print(pyscenic.__version__)”
+
+======================================================================
+4. ENVIRONMENT NOTES
+======================================================================
+
+-   The Monocle2 analysis used the user R library at
+    /home/ssaiphoo/R/x86_64-pc-linux-gnu-library/4.5, together with the
+    system R 4.5.0 library.
+-   The NMF workflow used the project-local R library at
+    /scratch/ssaiphoo/nmf_full/R-library/4.5.
+-   The pySCENIC workflow ran inside the Apptainer container
+    pyscenic.sif.
+-   dplyr 1.2.1 was verified in both R environments, but from different
+    library locations.
+-   The earlier dplyr issue during Monocle2 analysis was not reproduced
+    during this environment inspection. No package versions were
+    changed.
+-   This is a consolidated environment record, not a single
+    sessionInfo() output: it combines package versions captured from
+    separate environments. The original complete Monocle2 sessionInfo()
+    output is represented above; the NMF section contains only
+    individually verified versions.
