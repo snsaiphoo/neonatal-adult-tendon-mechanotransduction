@@ -76,7 +76,7 @@ Analyses were performed using a combination of local computing and the Universit
 
 - **HPC environment:** R 4.5.0
 - **Local environment:** R 4.5.1
-- **Seurat:** 5.5.1
+- **Seurat:** 5.6.0
 - **Monocle2:** 2.38.0
 - **pySCENIC:** 0.12.1
 
