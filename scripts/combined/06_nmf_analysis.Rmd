@@ -1,0 +1,5209 @@
+---
+title: "nmf_analysis"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(ggplot2)
+library(dplyr)
+library(viridis)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/nmf"
+```
+
+```{r}
+ucell_obj <- readRDS(file.path(data_dir, "nmf_fibro_tc_subset_UCell_scored.rds"))
+auc_obj <- readRDS(file.path(data_dir, "nmf_fibro_tc_subset_AUCell_scored.rds"))
+```
+
+```{r}
+# Check that both objects contain the same cells
+stopifnot(setequal(colnames(ucell_obj), colnames(auc_obj)))
+```
+
+```{r}
+# Available metadata columns
+colnames(ucell_obj@meta.data)
+
+# Check annotation columns
+c("final_annotations", "cell_type", "condition",
+  "dataset") %in% colnames(ucell_obj@meta.data)
+```
+```{r}
+# Cell counts by final annotation
+celltype_counts <- as.data.frame(
+  table(ucell_obj$final_annotations, useNA = "ifany")
+)
+
+colnames(celltype_counts) <- c("Cell_type", "Cell_count")
+
+celltype_counts <- celltype_counts %>%
+  arrange(desc(Cell_count))
+
+print(celltype_counts)
+```
+
+```{r}
+# Main NMF object
+# ucell_obj <- readRDS(
+#   file.path(data_dir, "nmf_fibro_tc_subset_UCell_scored.rds")
+# )
+
+# Adult mechanotransduction-scored object
+adult_obj <- readRDS(
+  file.path(data_dir, "adult_mesenchymal_subset_UCell_updated.rds")
+)
+
+# Neonatal mechanotransduction-scored object
+neonate_obj <- readRDS(
+  file.path(data_dir, "neonate_mesenchymal_subset_UCell_updated.rds")
+)
+```
+
+```{r}
+# Identify UCell score columns in each object
+adult_scores <- grep(
+  "_UCell$",
+  colnames(adult_obj@meta.data),
+  value = TRUE
+)
+
+neonate_scores <- grep(
+  "_UCell$",
+  colnames(neonate_obj@meta.data),
+  value = TRUE
+)
+
+nmf_scores <- grep(
+  "_UCell$",
+  colnames(ucell_obj@meta.data),
+  value = TRUE
+)
+
+cat("ADULT SCORES:\n")
+print(adult_scores)
+
+cat("\nNEONATAL SCORES:\n")
+print(neonate_scores)
+
+cat("\nNMF OBJECT SCORES:\n")
+print(nmf_scores)
+```
+```{r}
+adult_overlap <- intersect(
+  colnames(ucell_obj),
+  colnames(adult_obj)
+)
+
+neonate_overlap <- intersect(
+  colnames(ucell_obj),
+  colnames(neonate_obj)
+)
+
+cat("NMF object cells:", ncol(ucell_obj), "\n")
+cat("Adult object cells:", ncol(adult_obj), "\n")
+cat("Neonatal object cells:", ncol(neonate_obj), "\n")
+
+cat("Adult overlapping cells:", length(adult_overlap), "\n")
+cat("Neonatal overlapping cells:", length(neonate_overlap), "\n")
+
+cat(
+  "Total unique overlapping cells:",
+  length(union(adult_overlap, neonate_overlap)),
+  "\n"
+)
+```
+```{r}
+# Shared score columns
+shared_scores <- intersect(
+  adult_scores,
+  neonate_scores
+)
+
+cat("Shared adult/neonatal UCell scores:\n")
+print(shared_scores)
+
+# Check YAP/TEAD specifically
+"YAP_TEAD_UCell" %in% adult_scores
+"YAP_TEAD_UCell" %in% neonate_scores
+```
+```{r}
+# Check adult and neonatal objects contain distinct cells
+stopifnot(length(intersect(
+  colnames(adult_obj),
+  colnames(neonate_obj)
+)) == 0)
+
+# Confirm all NMF cells are accounted for
+stopifnot(
+  setequal(
+    colnames(ucell_obj),
+    c(colnames(adult_obj), colnames(neonate_obj))
+  )
+)
+
+# Create an empty metadata dataframe for all 12 signatures
+mechanotransduction_scores <- data.frame(
+  matrix(
+    NA_real_,
+    nrow = ncol(ucell_obj),
+    ncol = length(shared_scores),
+    dimnames = list(
+      colnames(ucell_obj),
+      shared_scores
+    )
+  )
+)
+
+# Transfer adult scores
+adult_cells <- intersect(
+  colnames(ucell_obj),
+  colnames(adult_obj)
+)
+
+mechanotransduction_scores[adult_cells, shared_scores] <-
+  adult_obj@meta.data[
+    adult_cells,
+    shared_scores,
+    drop = FALSE
+  ]
+
+# Transfer neonatal scores
+neonate_cells <- intersect(
+  colnames(ucell_obj),
+  colnames(neonate_obj)
+)
+
+mechanotransduction_scores[neonate_cells, shared_scores] <-
+  neonate_obj@meta.data[
+    neonate_cells,
+    shared_scores,
+    drop = FALSE
+  ]
+
+# Add scores to the NMF object
+ucell_obj <- AddMetaData(
+  object = ucell_obj,
+  metadata = mechanotransduction_scores
+)
+```
+
+```{r}
+# Confirm all 12 scores are present
+grep(
+  "_UCell$",
+  colnames(ucell_obj@meta.data),
+  value = TRUE
+)
+
+# Check missing values in transferred scores
+colSums(
+  is.na(
+    ucell_obj@meta.data[, shared_scores, drop = FALSE]
+  )
+)
+
+# Check updated YAP/TEAD score
+summary(ucell_obj$YAP_TEAD_UCell)
+```
+```{r}
+# Check final annotations
+table(ucell_obj$final_annotations, useNA = "ifany")
+
+# Check NMF UCell scores
+grep(
+  "^Module_.*_UCell$",
+  colnames(ucell_obj@meta.data),
+  value = TRUE
+)
+
+# Check AUCell scores
+grep(
+  "^AUCell_Module_",
+  colnames(ucell_obj@meta.data),
+  value = TRUE
+)
+```
+```{r}
+# Identify AUCell module score columns
+auc_module_cols <- grep(
+  "^AUCell_Module_",
+  colnames(auc_obj@meta.data),
+  value = TRUE
+)
+
+# Confirm all 27 modules are present
+print(auc_module_cols)
+length(auc_module_cols)
+
+# Transfer scores, matching cell barcodes
+auc_scores <- auc_obj@meta.data[
+  colnames(ucell_obj),
+  auc_module_cols,
+  drop = FALSE
+]
+
+ucell_obj <- AddMetaData(
+  object = ucell_obj,
+  metadata = auc_scores
+)
+```
+```{r}
+# Confirm AUCell scores
+grep(
+  "^AUCell_Module_",
+  colnames(ucell_obj@meta.data),
+  value = TRUE
+)
+
+# Check missing AUCell values
+colSums(
+  is.na(
+    ucell_obj@meta.data[, auc_module_cols, drop = FALSE]
+  )
+)
+
+# Confirm total cells
+ncol(ucell_obj)
+
+# Confirm final annotations
+table(ucell_obj$final_annotations)
+```
+
+```{r}
+saveRDS(
+  ucell_obj,
+  file.path(
+    data_dir,
+    "nmf_fibro_tc_subset_UCell_AUCell_mechanotransduction_integrated.rds"
+  )
+)
+```
+
+
+```{r}
+# Re-run UMAP using existing PCA
+dims_use <- 1:min(30, ncol(Embeddings(ucell_obj, "pca")))
+
+ucell_obj <- RunUMAP(
+  ucell_obj,
+  reduction = "pca",
+  dims = dims_use,
+  reduction.name = "umap_nmf",
+  reduction.key = "UMAPNMF_",
+  n.neighbors = 30,
+  min.dist = 0.3,
+  spread = 1,
+  seed.use = 123
+)
+```
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(ggrepel)
+library(viridis)
+
+plot_module_umap <- function(obj, score_col) {
+
+  umap <- as.data.frame(Embeddings(obj, "umap_nmf"))
+  meta <- obj[[]]
+
+  plot_df <- data.frame(
+    UMAP_1 = umap[, 1],
+    UMAP_2 = umap[, 2],
+    final_annotations = meta[rownames(umap), "final_annotations"],
+    score = meta[rownames(umap), score_col]
+  )
+
+  label_df <- plot_df %>%
+    group_by(final_annotations) %>%
+    summarise(
+      UMAP_1 = median(UMAP_1),
+      UMAP_2 = median(UMAP_2),
+      .groups = "drop"
+    )
+
+  ggplot(plot_df, aes(x = UMAP_1, y = UMAP_2)) +
+
+    geom_point(
+      aes(color = score),
+      size = 0.3,
+      alpha = 0.9
+    ) +
+
+    geom_label_repel(
+      data = label_df,
+      aes(
+        x = UMAP_1,
+        y = UMAP_2,
+        label = final_annotations
+      ),
+      inherit.aes = FALSE,
+      size = 3,
+      fontface = "bold",
+      color = "black",
+      fill = "white",
+      alpha = 0.9,
+      label.size = 0.15,
+      box.padding = 0.8,
+      point.padding = 0.5,
+      force = 2,
+      max.overlaps = Inf,
+      min.segment.length = 0,
+      seed = 123
+    ) +
+
+    scale_color_viridis_c(
+      option = "viridis",
+      name = "UCell score"
+    ) +
+
+    coord_equal() +
+
+    labs(title = score_col) +
+
+    theme_classic() +
+
+    theme(
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 14
+      ),
+      axis.title = element_blank(),
+      axis.text = element_blank(),
+      axis.ticks = element_blank(),
+      legend.position = "right"
+    )
+}
+```
+
+```{r}
+# UCell
+p1 <- plot_module_umap(
+  ucell_obj,
+  "Module_E_UCell"
+)
+
+# AUCell
+p2 <- plot_module_umap(
+  ucell_obj,
+  "AUCell_Module_E"
+)
+
+p1
+p2
+```
+
+```{r}
+modules <- LETTERS
+
+# Add AA
+modules <- c(modules, "AA")
+
+# Generate UCell plots
+ucell_plots <- lapply(modules, function(m) {
+  plot_module_umap(
+    ucell_obj,
+    paste0("Module_", m, "_UCell")
+  )
+})
+
+names(ucell_plots) <- modules
+
+# Generate AUCell plots
+auc_plots <- lapply(modules, function(m) {
+  plot_module_umap(
+    ucell_obj,
+    paste0("AUCell_Module_", m)
+  )
+})
+
+names(auc_plots) <- modules
+```
+
+```{r}
+ucell_plots[["U"]]
+
+```
+
+```{r}
+auc_plots[["W"]]
+```
+
+## obj 
+```{r}
+ucell_obj <- readRDS(file.path(
+    data_dir,
+    "nmf_fibro_tc_subset_UCell_AUCell_mechanotransduction_integrated.rds"
+  ))
+```
+
+```{r}
+library(Seurat)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(pheatmap)
+
+# Create combined dataset-condition variable
+ucell_obj$group <- factor(
+  paste(ucell_obj$dataset, ucell_obj$condition, sep = "_"),
+  levels = c(
+    "Neonate_Control",
+    "Neonate_Injured",
+    "Adult_Control",
+    "Adult_Injured"
+  ),
+  labels = c(
+    "Neonatal WT",
+    "Neonatal Inj",
+    "Adult WT",
+    "Adult Inj"
+  )
+)
+
+# Check group counts
+table(ucell_obj$group, useNA = "ifany")
+```
+```{r}
+# UCell module scores
+ucell_modules <- grep(
+  "^Module_.*_UCell$",
+  colnames(ucell_obj@meta.data),
+  value = TRUE
+)
+
+# AUCell module scores
+aucell_modules <- grep(
+  "^AUCell_Module_",
+  colnames(ucell_obj@meta.data),
+  value = TRUE
+)
+
+length(ucell_modules)
+length(aucell_modules)
+
+ucell_modules
+aucell_modules
+```
+```{r}
+library(dplyr)
+library(tidyr)
+library(pheatmap)
+
+# Rebuild metadata using final_annotations
+meta <- ucell_obj@meta.data %>%
+  select(
+    final_annotations,
+    group,
+    all_of(ucell_modules),
+    all_of(aucell_modules)
+  ) %>%
+  filter(
+    !is.na(final_annotations),
+    !is.na(group)
+  )
+
+# UCell means
+ucell_means <- meta %>%
+  group_by(final_annotations, group) %>%
+  summarise(
+    across(all_of(ucell_modules), ~ mean(.x, na.rm = TRUE)),
+    .groups = "drop"
+  )
+
+# AUCell means
+aucell_means <- meta %>%
+  group_by(final_annotations, group) %>%
+  summarise(
+    across(all_of(aucell_modules), ~ mean(.x, na.rm = TRUE)),
+    .groups = "drop"
+  )
+
+# Cell counts
+cell_counts <- meta %>%
+  count(final_annotations, group)
+
+# Confirm unique combinations
+anyDuplicated(ucell_means[c("final_annotations", "group")])
+anyDuplicated(aucell_means[c("final_annotations", "group")])
+anyDuplicated(cell_counts[c("final_annotations", "group")])
+```
+```{r}
+ucell_means
+aucell_means
+
+# Check how many cells contributed to each group
+cell_counts <- meta %>%
+  count(final_annotations, group)
+
+cell_counts
+```
+```{r}
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Minimum number of cells required for visualization
+min_cells <- 20
+
+# Final cell annotation order
+cell_type_order <- c(
+  "Neonatal TSPCs",
+  "Fibroblast Progenitor",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+# Group order
+group_order <- c(
+  "Neonatal WT",
+  "Neonatal Inj",
+  "Adult WT",
+  "Adult Inj"
+)
+
+# Create output directory if needed
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+
+
+# Function to prepare and plot module heatmaps
+make_module_heatmap <- function(mean_data,
+                                score_columns,
+                                cell_counts,
+                                method,
+                                min_cells = 20) {
+
+  # Convert to long format
+  plot_data <- mean_data %>%
+    pivot_longer(
+      cols = all_of(score_columns),
+      names_to = "module",
+      values_to = "mean_score"
+    ) %>%
+    left_join(
+      cell_counts,
+      by = c("final_annotations", "group")
+    ) %>%
+    mutate(n = replace_na(n, 0)) %>%
+    filter(n >= min_cells)
+
+  # Ensure unique module x annotation x group combinations
+  plot_data <- plot_data %>%
+    group_by(module, final_annotations, group) %>%
+    summarise(
+      mean_score = mean(mean_score, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  # Set factor ordering
+  plot_data <- plot_data %>%
+    mutate(
+      final_annotations = factor(
+        final_annotations,
+        levels = cell_type_order
+      ),
+      group = factor(
+        group,
+        levels = group_order
+      ),
+      module = factor(
+        module,
+        levels = {
+          suffix <- if (method == "UCell") "_UCell$" else "$"
+          prefix <- if (method == "UCell") "^Module_" else "^AUCell_Module_"
+
+          module_names <- sub(suffix, "", levels(factor(module)))
+          module_names <- sub(prefix, "", module_names)
+
+          ordered_names <- c(LETTERS, "AA")
+          original_names <- levels(factor(module))
+
+          original_names[order(match(module_names, ordered_names))]
+        }
+      )
+    )
+
+  # Create readable combined column labels
+  plot_data <- plot_data %>%
+    mutate(
+      column_label = paste(
+        as.character(final_annotations),
+        as.character(group),
+        sep = "\n"
+      ),
+      column_label = factor(
+        column_label,
+        levels = unique(column_label[
+          order(final_annotations, group)
+        ])
+      )
+    )
+
+  # Define module labels
+  module_labels <- levels(plot_data$module)
+
+  # Convert module names to shorter labels
+  module_labels <- sub("^AUCell_", "", module_labels)
+  module_labels <- sub("_UCell$", "", module_labels)
+
+  # Raw mean activity heatmap
+  p_mean <- ggplot(
+    plot_data,
+    aes(
+      x = column_label,
+      y = module,
+      fill = mean_score
+    )
+  ) +
+    geom_tile(
+      color = NA
+    ) +
+    scale_fill_gradientn(
+      colours = c("#4575B4", "#91BFDB", "#E0F3F8",
+                  "#FFFFBF", "#FDAE61", "#D73027"),
+      na.value = "grey90",
+      name = "Mean score"
+    ) +
+    scale_y_discrete(
+      labels = function(x) {
+        x <- sub("^AUCell_", "", x)
+        x <- sub("_UCell$", "", x)
+        x
+      },
+      expand = c(0, 0)
+    ) +
+    scale_x_discrete(
+      expand = c(0, 0)
+    ) +
+    labs(
+      title = paste(method, "- Mean Module Activity"),
+      x = NULL,
+      y = NULL
+    ) +
+    theme_minimal(base_size = 11) +
+    theme(
+      panel.grid = element_blank(),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        size = 8,
+        color = "black"
+      ),
+      axis.text.y = element_text(
+        size = 9,
+        color = "black"
+      ),
+      axis.title = element_blank(),
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 14
+      ),
+      legend.title = element_text(size = 9),
+      legend.text = element_text(size = 8),
+      plot.margin = margin(10, 15, 10, 15)
+    )
+
+  # Calculate row-wise Z-scores
+  z_data <- plot_data %>%
+    group_by(module) %>%
+    mutate(
+      z_score = if (sd(mean_score, na.rm = TRUE) == 0) {
+        NA_real_
+      } else {
+        as.numeric(scale(mean_score))
+      }
+    ) %>%
+    ungroup()
+
+  # Row-scaled Z-score heatmap
+  p_zscore <- ggplot(
+    z_data,
+    aes(
+      x = column_label,
+      y = module,
+      fill = z_score
+    )
+  ) +
+    geom_tile(
+      color = NA
+    ) +
+    scale_fill_gradient2(
+      low = "#4575B4",
+      mid = "#FFFFBF",
+      high = "#D73027",
+      midpoint = 0,
+      na.value = "grey90",
+      name = "Z-score"
+    ) +
+    scale_y_discrete(
+      labels = function(x) {
+        x <- sub("^AUCell_", "", x)
+        x <- sub("_UCell$", "", x)
+        x
+      },
+      expand = c(0, 0)
+    ) +
+    scale_x_discrete(
+      expand = c(0, 0)
+    ) +
+    labs(
+      title = paste(method, "- Row-scaled Module Activity"),
+      x = NULL,
+      y = NULL
+    ) +
+    theme_minimal(base_size = 11) +
+    theme(
+      panel.grid = element_blank(),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        size = 8,
+        color = "black"
+      ),
+      axis.text.y = element_text(
+        size = 9,
+        color = "black"
+      ),
+      axis.title = element_blank(),
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 14
+      ),
+      legend.title = element_text(size = 9),
+      legend.text = element_text(size = 8),
+      plot.margin = margin(10, 15, 10, 15)
+    )
+
+  # Save mean heatmap
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0(method, "_Mean_Activity.png")
+    ),
+    plot = p_mean,
+    width = 18,
+    height = 11,
+    dpi = 300,
+    bg = "white"
+  )
+
+  # Save Z-score heatmap
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0(method, "_Zscore_Activity.png")
+    ),
+    plot = p_zscore,
+    width = 18,
+    height = 11,
+    dpi = 300,
+    bg = "white"
+  )
+
+  return(
+    list(
+      mean_plot = p_mean,
+      zscore_plot = p_zscore,
+      plot_data = plot_data,
+      zscore_data = z_data
+    )
+  )
+}
+
+
+# Generate UCell heatmaps
+ucell_heatmaps <- make_module_heatmap(
+  mean_data = ucell_means,
+  score_columns = ucell_modules,
+  cell_counts = cell_counts,
+  method = "UCell",
+  min_cells = 20
+)
+
+
+# Generate AUCell heatmaps
+aucell_heatmaps <- make_module_heatmap(
+  mean_data = aucell_means,
+  score_columns = aucell_modules,
+  cell_counts = cell_counts,
+  method = "AUCell",
+  min_cells = 20
+)
+
+
+# Display heatmaps
+ucell_heatmaps$mean_plot
+ucell_heatmaps$zscore_plot
+
+aucell_heatmaps$mean_plot
+aucell_heatmaps$zscore_plot
+
+
+# Confirm saved files
+list.files(
+  fig_dir,
+  pattern = "(UCell|AUCell)_(Mean|Zscore)_Activity\\.png$"
+)
+
+```
+
+```{r}
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Minimum number of cells per cell type and condition
+min_cells <- 20
+
+# Final cell annotation order
+cell_type_order <- c(
+  "Neonatal TSPCs",
+  "Fibroblast Progenitor",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+# Create output directory
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+
+
+# ---------------------------------------------------------
+# FUNCTION TO GENERATE AGE-SPECIFIC HEATMAPS
+# ---------------------------------------------------------
+
+make_age_heatmap <- function(mean_data,
+                             score_columns,
+                             cell_counts,
+                             method,
+                             age,
+                             min_cells = 20) {
+
+  # Select the two conditions for the requested age
+  if (age == "Neonate") {
+    groups_to_keep <- c("Neonatal WT", "Neonatal Injured")
+  } else {
+    groups_to_keep <- c("Adult WT", "Adult Injured")
+  }
+
+  # Prepare long-format data and retain sufficiently represented populations
+  plot_data <- mean_data %>%
+    pivot_longer(
+      cols = all_of(score_columns),
+      names_to = "module",
+      values_to = "mean_score"
+    ) %>%
+    left_join(
+      cell_counts,
+      by = c("final_annotations", "group")
+    ) %>%
+    mutate(n = replace_na(n, 0)) %>%
+    filter(
+      as.character(group) %in% groups_to_keep,
+      n >= min_cells
+    ) %>%
+    group_by(module, final_annotations, group) %>%
+    summarise(
+      mean_score = mean(mean_score, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  # Assign Control and Injured labels
+  plot_data <- plot_data %>%
+    mutate(
+      condition_label = case_when(
+        as.character(group) %in% c(
+          "Neonatal WT", "Adult WT"
+        ) ~ "Control",
+        TRUE ~ "Injured"
+      ),
+
+      condition_label = factor(
+        condition_label,
+        levels = c("Control", "Injured")
+      ),
+
+      final_annotations = factor(
+        final_annotations,
+        levels = cell_type_order
+      )
+    )
+
+  # Order modules A-Z, then AA
+  module_prefix <- if (method == "UCell") {
+    "^Module_([A-Z]+)_UCell$"
+  } else {
+    "^AUCell_Module_"
+  }
+
+  module_names <- sub(
+    module_prefix,
+    "",
+    unique(plot_data$module)
+  )
+
+  module_order <- unique(plot_data$module)[
+    order(match(module_names, c(LETTERS, "AA")))
+  ]
+
+  # Reverse levels so module A appears at the top
+  plot_data <- plot_data %>%
+    mutate(
+      module = factor(
+        module,
+        levels = module_order
+      )
+    )
+
+  # Create heatmap
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = final_annotations,
+      y = module,
+      fill = mean_score
+    )
+  ) +
+
+    geom_tile(
+      color = "white",
+      linewidth = 0.2
+    ) +
+
+    # Separate Control and Injured into panels.
+    # Each panel only displays cell types present in that condition.
+    facet_grid(
+      . ~ condition_label,
+      scales = "free_x",
+      space = "free_x",
+      drop = TRUE
+    ) +
+
+    scale_fill_gradientn(
+      colours = c(
+        "#4575B4",
+        "#91BFDB",
+        "#E0F3F8",
+        "#FFFFBF",
+        "#FDAE61",
+        "#D73027"
+      ),
+      na.value = "grey90",
+      name = paste(method, "score")
+    ) +
+
+    scale_x_discrete(
+      drop = TRUE,
+      expand = c(0, 0)
+    ) +
+
+    scale_y_discrete(
+      limits = rev(module_order),
+      drop = FALSE,
+      expand = c(0, 0),
+      labels = function(x) {
+        x <- sub("^AUCell_Module_", "", x)
+        x <- sub("^Module_([A-Z]+)_UCell$", "\\1", x)
+        x
+      }
+    ) +
+
+    labs(
+      title = paste(age, method, "- Module Activity"),
+      x = NULL,
+      y = NULL
+    ) +
+
+    theme_minimal(base_size = 11) +
+
+    theme(
+      panel.grid = element_blank(),
+
+      axis.text.x = element_text(
+        angle = 50,
+        hjust = 1,
+        vjust = 1,
+        size = 9,
+        color = "black"
+      ),
+
+      axis.text.y = element_text(
+        size = 9,
+        color = "black"
+      ),
+
+      axis.title = element_blank(),
+
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 14
+      ),
+
+      strip.text = element_text(
+        face = "bold",
+        size = 12
+      ),
+
+      strip.background = element_rect(
+        fill = "white",
+        color = "black",
+        linewidth = 0.5
+      ),
+
+      panel.spacing.x = unit(0.3, "cm"),
+
+      legend.title = element_text(size = 9),
+      legend.text = element_text(size = 8),
+
+      plot.margin = margin(10, 15, 10, 15)
+    )
+
+  # Save figure
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0(age, "_", method, "_Mean_Activity.png")
+    ),
+    plot = p,
+    width = 16,
+    height = 10,
+    dpi = 300,
+    bg = "white"
+  )
+
+  return(
+    list(
+      plot = p,
+      plot_data = plot_data
+    )
+  )
+}
+
+
+# ---------------------------------------------------------
+# GENERATE FOUR HEATMAPS
+# ---------------------------------------------------------
+
+# Neonatal UCell
+neonatal_ucell <- make_age_heatmap(
+  mean_data = ucell_means,
+  score_columns = ucell_modules,
+  cell_counts = cell_counts,
+  method = "UCell",
+  age = "Neonate",
+  min_cells = 20
+)
+
+# Adult UCell
+adult_ucell <- make_age_heatmap(
+  mean_data = ucell_means,
+  score_columns = ucell_modules,
+  cell_counts = cell_counts,
+  method = "UCell",
+  age = "Adult",
+  min_cells = 20
+)
+
+# Neonatal AUCell
+neonatal_aucell <- make_age_heatmap(
+  mean_data = aucell_means,
+  score_columns = aucell_modules,
+  cell_counts = cell_counts,
+  method = "AUCell",
+  age = "Neonate",
+  min_cells = 20
+)
+
+# Adult AUCell
+adult_aucell <- make_age_heatmap(
+  mean_data = aucell_means,
+  score_columns = aucell_modules,
+  cell_counts = cell_counts,
+  method = "AUCell",
+  age = "Adult",
+  min_cells = 20
+)
+
+
+# Display plots
+neonatal_ucell$plot
+adult_ucell$plot
+
+neonatal_aucell$plot
+adult_aucell$plot
+
+
+
+# ---------------------------------------------------------
+# 1. NEONATAL UCELL
+# ---------------------------------------------------------
+
+neonatal_ucell <- make_age_heatmap(
+  mean_data = ucell_means,
+  score_columns = ucell_modules,
+  cell_counts = cell_counts,
+  method = "UCell",
+  age = "Neonate",
+  min_cells = min_cells
+)
+
+
+# ---------------------------------------------------------
+# 2. ADULT UCELL
+# ---------------------------------------------------------
+
+adult_ucell <- make_age_heatmap(
+  mean_data = ucell_means,
+  score_columns = ucell_modules,
+  cell_counts = cell_counts,
+  method = "UCell",
+  age = "Adult",
+  min_cells = min_cells
+)
+
+
+# ---------------------------------------------------------
+# 3. NEONATAL AUCELL
+# ---------------------------------------------------------
+
+neonatal_aucell <- make_age_heatmap(
+  mean_data = aucell_means,
+  score_columns = aucell_modules,
+  cell_counts = cell_counts,
+  method = "AUCell",
+  age = "Neonate",
+  min_cells = min_cells
+)
+
+
+# ---------------------------------------------------------
+# 4. ADULT AUCELL
+# ---------------------------------------------------------
+
+adult_aucell <- make_age_heatmap(
+  mean_data = aucell_means,
+  score_columns = aucell_modules,
+  cell_counts = cell_counts,
+  method = "AUCell",
+  age = "Adult",
+  min_cells = min_cells
+)
+
+
+# ---------------------------------------------------------
+# DISPLAY ALL FOUR HEATMAPS
+# ---------------------------------------------------------
+
+neonatal_ucell
+adult_ucell
+
+neonatal_aucell
+adult_aucell
+
+
+# Confirm saved figures
+list.files(
+  fig_dir,
+  pattern = "(Neonate|Adult)_(UCell|AUCell)_Mean_Activity\\.png$"
+)
+
+```
+
+```{r}
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# ---------------------------------------------------------
+# SETTINGS
+# ---------------------------------------------------------
+
+min_cells <- 20
+
+# Final cell annotation order
+cell_type_order <- c(
+  "Neonatal TSPCs",
+  "Fibroblast Progenitor",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+# Module order
+module_order <- c(LETTERS, "AA")
+
+# Output directory
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+
+
+# ---------------------------------------------------------
+# FUNCTION: AGE-SPECIFIC CONTROL VS INJURED HEATMAP
+# ---------------------------------------------------------
+
+
+make_age_heatmap <- function(mean_data,
+                             score_columns,
+                             cell_counts,
+                             method,
+                             age,
+                             min_cells = 20,
+                             score_limits = NULL) {
+
+  # -------------------------------------------------------
+  # SELECT AGE-SPECIFIC GROUPS
+  # -------------------------------------------------------
+
+  if (age == "Neonate") {
+    groups_to_keep <- c("Neonatal WT", "Neonatal Inj")
+  } else if (age == "Adult") {
+    groups_to_keep <- c("Adult WT", "Adult Inj")
+  } else {
+    stop("age must be either 'Neonate' or 'Adult'.")
+  }
+
+  # -------------------------------------------------------
+  # PREPARE DATA
+  # -------------------------------------------------------
+
+  count_data <- cell_counts %>%
+    mutate(
+      group = as.character(group),
+      final_annotations = as.character(final_annotations)
+    ) %>%
+    filter(group %in% groups_to_keep)
+
+  plot_data <- mean_data %>%
+    mutate(
+      group = as.character(group),
+      final_annotations = as.character(final_annotations)
+    ) %>%
+    pivot_longer(
+      cols = all_of(score_columns),
+      names_to = "module",
+      values_to = "mean_score"
+    ) %>%
+    left_join(
+      count_data,
+      by = c("final_annotations", "group")
+    ) %>%
+    mutate(n = replace_na(n, 0L)) %>%
+    filter(
+      group %in% groups_to_keep,
+      n >= min_cells
+    )
+
+  # Summarise to ensure unique combinations
+  plot_data <- plot_data %>%
+    group_by(module, final_annotations, group) %>%
+    summarise(
+      mean_score = mean(mean_score, na.rm = TRUE),
+      n = first(n),
+      .groups = "drop"
+    )
+
+  # -------------------------------------------------------
+  # CONDITION LABELS
+  # -------------------------------------------------------
+
+  plot_data <- plot_data %>%
+    mutate(
+      condition = case_when(
+        group %in% c("Neonatal WT", "Adult WT") ~ "Control",
+        group %in% c("Neonatal Inj", "Adult Inj") ~ "Injured"
+      ),
+      condition = factor(
+        condition,
+        levels = c("Control", "Injured")
+      )
+    )
+
+  # -------------------------------------------------------
+  # CELL TYPE ORDER
+  # -------------------------------------------------------
+
+  observed_cell_types <- cell_type_order[
+    cell_type_order %in% unique(plot_data$final_annotations)
+  ]
+
+  # -------------------------------------------------------
+  # MODULE ORDER
+  # -------------------------------------------------------
+
+  module_prefix <- if (method == "UCell") {
+    "^Module_([A-Z]+)_UCell$"
+  } else {
+    "^AUCell_Module_"
+  }
+
+  module_names <- sub(
+    module_prefix,
+    "",
+    unique(plot_data$module)
+  )
+
+  module_ordered_names <- c(LETTERS, "AA")
+
+  ordered_modules <- unique(plot_data$module)[
+    order(match(module_names, module_ordered_names))
+  ]
+
+  # -------------------------------------------------------
+  # CREATE COMPLETE CELL TYPE x CONDITION GRID
+  # Missing combinations will be shown in grey
+  # -------------------------------------------------------
+
+  plot_data <- plot_data %>%
+    mutate(
+      final_annotations = factor(
+        final_annotations,
+        levels = observed_cell_types
+      ),
+      module = factor(
+        module,
+        levels = rev(ordered_modules)
+      )
+    )
+
+  plot_data <- tidyr::expand_grid(
+    final_annotations = factor(
+      observed_cell_types,
+      levels = observed_cell_types
+    ),
+    condition = factor(
+      c("Control", "Injured"),
+      levels = c("Control", "Injured")
+    ),
+    module = factor(
+      rev(ordered_modules),
+      levels = rev(ordered_modules)
+    )
+  ) %>%
+    left_join(
+      plot_data %>%
+        select(
+          final_annotations,
+          condition,
+          module,
+          mean_score,
+          n
+        ),
+      by = c("final_annotations", "condition", "module")
+    ) %>%
+    mutate(
+      x_label = paste(
+        as.character(final_annotations),
+        as.character(condition),
+        sep = " | "
+      )
+    )
+
+  # Keep only columns with at least one qualifying population
+  valid_columns <- plot_data %>%
+    group_by(final_annotations, condition) %>%
+    summarise(
+      has_data = any(!is.na(mean_score)),
+      .groups = "drop"
+    ) %>%
+    filter(has_data) %>%
+    mutate(
+      x_label = paste(
+        as.character(final_annotations),
+        as.character(condition),
+        sep = " | "
+      )
+    ) %>%
+    pull(x_label)
+
+  plot_data <- plot_data %>%
+    filter(x_label %in% valid_columns) %>%
+    mutate(
+      x_label = factor(
+        x_label,
+        levels = valid_columns
+      )
+    )
+
+  # -------------------------------------------------------
+  # PRINT CELL COUNTS
+  # -------------------------------------------------------
+
+  message("\n", age, " ", method, " cell counts:")
+
+  print(
+    count_data %>%
+      mutate(
+        condition = case_when(
+          group %in% c("Neonatal WT", "Adult WT") ~ "Control",
+          TRUE ~ "Injured"
+        )
+      ) %>%
+      filter(n >= min_cells) %>%
+      select(
+        final_annotations,
+        condition,
+        n
+      ) %>%
+      arrange(
+        match(final_annotations, observed_cell_types),
+        condition
+      )
+  )
+
+  # -------------------------------------------------------
+  # COLOUR SCALE
+  # -------------------------------------------------------
+
+  if (is.null(score_limits)) {
+    score_limits <- range(
+      plot_data$mean_score,
+      na.rm = TRUE
+    )
+  }
+
+  # -------------------------------------------------------
+  # PLOT
+  # -------------------------------------------------------
+
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = x_label,
+      y = module,
+      fill = mean_score
+    )
+  ) +
+    geom_tile(
+      color = "white",
+      linewidth = 0.25
+    ) +
+    scale_fill_viridis_c(
+      option = "C",
+      direction = 1,
+      limits = score_limits,
+      oob = scales::squish,
+      na.value = "grey85",
+      name = paste(method, "score")
+    ) +
+    scale_x_discrete(
+      drop = TRUE,
+      expand = c(0, 0),
+      labels = function(x) {
+        sub(" \\| ", "\n", x)
+      }
+    ) +
+    scale_y_discrete(
+      drop = FALSE,
+      expand = c(0, 0),
+      labels = function(x) {
+        x <- sub("^AUCell_Module_", "", x)
+        x <- sub("^Module_([A-Z]+)_UCell$", "\\1", x)
+        x
+      }
+    ) +
+    labs(
+      title = paste(age, method, "- Module Activity"),
+      x = NULL,
+      y = NULL
+    ) +
+    theme_minimal(base_size = 11) +
+    theme(
+      panel.grid = element_blank(),
+
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        size = 8,
+        color = "black",
+        lineheight = 0.95
+      ),
+
+      axis.text.y = element_text(
+        size = 9,
+        color = "black"
+      ),
+
+      axis.title = element_blank(),
+
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 13
+      ),
+
+      legend.title = element_text(size = 9),
+      legend.text = element_text(size = 8),
+
+      plot.margin = margin(10, 15, 10, 15),
+
+      panel.background = element_rect(
+        fill = "white",
+        color = NA
+      ),
+
+      plot.background = element_rect(
+        fill = "white",
+        color = NA
+      )
+    )
+
+  # -------------------------------------------------------
+  # SAVE FIGURE
+  # -------------------------------------------------------
+
+  output_name <- paste0(
+    age, "_", method,
+    "_Control_vs_Injured_Publication_Heatmap.png"
+  )
+
+  ggsave(
+    filename = file.path(fig_dir, output_name),
+    plot = p,
+    width = 16,
+    height = 9,
+    units = "in",
+    dpi = 600,
+    bg = "white"
+  )
+
+  return(
+    list(
+      plot = p,
+      plot_data = plot_data
+    )
+  )
+}
+
+ucell_limits <- range(
+  c(
+    ucell_means %>%
+      select(all_of(ucell_modules)) %>%
+      unlist(use.names = FALSE)
+  ),
+  na.rm = TRUE
+)
+
+aucell_limits <- range(
+  c(
+    aucell_means %>%
+      select(all_of(aucell_modules)) %>%
+      unlist(use.names = FALSE)
+  ),
+  na.rm = TRUE
+)
+
+
+# ---------------------------------------------------------
+# GENERATE FOUR HEATMAPS
+# ---------------------------------------------------------
+
+# 1. Neonatal UCell
+# Neonatal UCell
+neonate_ucell <- make_age_heatmap(
+  ucell_means, ucell_modules, cell_counts,
+  "UCell", "Neonate",
+  min_cells = 20,
+  score_limits = ucell_limits
+)
+
+# Adult UCell
+adult_ucell <- make_age_heatmap(
+  ucell_means, ucell_modules, cell_counts,
+  "UCell", "Adult",
+  min_cells = 20,
+  score_limits = ucell_limits
+)
+
+# Neonatal AUCell
+neonate_aucell <- make_age_heatmap(
+  aucell_means, aucell_modules, cell_counts,
+  "AUCell", "Neonate",
+  min_cells = 20,
+  score_limits = aucell_limits
+)
+
+# Adult AUCell
+adult_aucell <- make_age_heatmap(
+  aucell_means, aucell_modules, cell_counts,
+  "AUCell", "Adult",
+  min_cells = 20,
+  score_limits = aucell_limits
+)
+
+
+# ---------------------------------------------------------
+# DISPLAY HEATMAPS
+# ---------------------------------------------------------
+
+neonatal_ucell$plot
+adult_ucell$plot
+
+neonatal_aucell$plot
+adult_aucell$plot
+
+
+# ---------------------------------------------------------
+# CONFIRM SAVED FILES
+# ---------------------------------------------------------
+
+list.files(
+  fig_dir,
+  pattern = "Control_vs_Injured_Mean_Activity\\.png$"
+)
+
+```
+
+## figure1 
+
+```{r}
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(viridis)
+
+# ---------------------------------------------------------
+# 1. SETTINGS
+# ---------------------------------------------------------
+
+min_cells <- 20
+
+# Selected mechanotransduction-related modules
+focus_modules <- c("Q", "E", "D", "G", "W", "M", "B", "Z", "X", "C", "F", "L")
+
+# Corresponding UCell metadata columns
+focus_ucell_columns <- paste0(
+  "Module_", focus_modules, "_UCell"
+)
+
+# Confirm all module scores exist
+stopifnot(
+  all(focus_ucell_columns %in% colnames(ucell_obj@meta.data))
+)
+
+# Final cell annotation order
+cell_type_order <- c(
+  "Neonatal TSPCs",
+  "Fibroblast Progenitor",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+# Ensure output directory exists
+dir.create(
+  fig_dir,
+  showWarnings = FALSE,
+  recursive = TRUE
+)
+
+
+# ---------------------------------------------------------
+# 2. CALCULATE SHARED COLOUR SCALE
+# ---------------------------------------------------------
+
+# Use the same colour scale for neonatal and adult UCell plots
+ucell_focus_limits <- range(
+  ucell_means %>%
+    select(all_of(focus_ucell_columns)) %>%
+    unlist(use.names = FALSE),
+  na.rm = TRUE
+)
+
+
+# ---------------------------------------------------------
+# 3. FUNCTION TO GENERATE FOCUSED HEATMAP
+# ---------------------------------------------------------
+
+make_focus_heatmap <- function(mean_data,
+                               cell_counts,
+                               age,
+                               min_cells = 20,
+                               score_limits) {
+
+  # Select age-specific groups
+  if (age == "Neonate") {
+    groups_to_keep <- c(
+      "Neonatal WT",
+      "Neonatal Inj"
+    )
+  } else if (age == "Adult") {
+    groups_to_keep <- c(
+      "Adult WT",
+      "Adult Inj"
+    )
+  } else {
+    stop("Age must be Neonate or Adult.")
+  }
+
+  # Convert module scores to long format
+  plot_data <- mean_data %>%
+    select(
+      final_annotations,
+      group,
+      all_of(focus_ucell_columns)
+    ) %>%
+    pivot_longer(
+      cols = all_of(focus_ucell_columns),
+      names_to = "module",
+      values_to = "mean_score"
+    ) %>%
+    mutate(
+      module = sub(
+        "^Module_([A-Z]+)_UCell$",
+        "\\1",
+        module
+      )
+    ) %>%
+    left_join(
+      cell_counts,
+      by = c("final_annotations", "group")
+    ) %>%
+    mutate(n = replace_na(n, 0)) %>%
+    filter(
+      as.character(group) %in% groups_to_keep,
+      n >= min_cells
+    )
+
+  # Assign Control and Injured labels
+  plot_data <- plot_data %>%
+    mutate(
+      condition = case_when(
+        as.character(group) %in% c(
+          "Neonatal WT",
+          "Adult WT"
+        ) ~ "Control",
+
+        as.character(group) %in% c(
+          "Neonatal Inj",
+          "Adult Inj"
+        ) ~ "Injured"
+      ),
+      condition = factor(
+        condition,
+        levels = c("Control", "Injured")
+      )
+    )
+
+  # Retain only observed cell types
+  observed_cell_types <- cell_type_order[
+    cell_type_order %in%
+      unique(as.character(plot_data$final_annotations))
+  ]
+
+  # Set factor ordering
+  plot_data <- plot_data %>%
+    mutate(
+      final_annotations = factor(
+        final_annotations,
+        levels = observed_cell_types
+      ),
+      module = factor(
+        module,
+        levels = rev(focus_modules)
+      )
+    )
+
+  # Complete grid:
+  # Missing combinations remain NA, not zero
+  plot_data <- expand_grid(
+    final_annotations = factor(
+      observed_cell_types,
+      levels = observed_cell_types
+    ),
+    condition = factor(
+      c("Control", "Injured"),
+      levels = c("Control", "Injured")
+    ),
+    module = factor(
+      rev(focus_modules),
+      levels = rev(focus_modules)
+    )
+  ) %>%
+    left_join(
+      plot_data %>%
+        select(
+          final_annotations,
+          condition,
+          module,
+          mean_score,
+          n
+        ),
+      by = c(
+        "final_annotations",
+        "condition",
+        "module"
+      )
+    )
+
+  # Create paired cell-type/condition labels
+  plot_data <- plot_data %>%
+    mutate(
+      x_label = paste(
+        as.character(final_annotations),
+        as.character(condition),
+        sep = " | "
+      )
+    )
+
+  # Remove cell-type/condition columns with no data
+  valid_columns <- plot_data %>%
+    group_by(final_annotations, condition) %>%
+    summarise(
+      has_data = any(!is.na(mean_score)),
+      .groups = "drop"
+    ) %>%
+    filter(has_data) %>%
+    mutate(
+      x_label = paste(
+        as.character(final_annotations),
+        as.character(condition),
+        sep = " | "
+      )
+    ) %>%
+    pull(x_label)
+
+  plot_data <- plot_data %>%
+    filter(x_label %in% valid_columns) %>%
+    mutate(
+      x_label = factor(
+        x_label,
+        levels = valid_columns
+      )
+    )
+
+  # -------------------------------------------------------
+  # 4. CELL COUNT SUMMARY
+  # -------------------------------------------------------
+
+  message("\n", age, " focused UCell heatmap cell counts:")
+
+  print(
+    plot_data %>%
+      filter(!is.na(mean_score)) %>%
+      distinct(final_annotations, condition, n) %>%
+      arrange(final_annotations, condition)
+  )
+
+  # -------------------------------------------------------
+  # 5. GENERATE HEATMAP
+  # -------------------------------------------------------
+
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = x_label,
+      y = module,
+      fill = mean_score
+    )
+  ) +
+
+    geom_tile(
+      color = "white",
+      linewidth = 0.3
+    ) +
+
+    scale_fill_viridis_c(
+      option = "C",
+      direction = 1,
+      limits = score_limits,
+      oob = scales::squish,
+      na.value = "grey85",
+      name = "UCell score"
+    ) +
+
+    scale_x_discrete(
+      drop = TRUE,
+      expand = c(0, 0),
+      labels = function(x) {
+        sub(" \\| ", "\n", x)
+      }
+    ) +
+
+    scale_y_discrete(
+      drop = FALSE,
+      expand = c(0, 0)
+    ) +
+
+    labs(
+      title = paste(
+        age,
+        "Tendon: Mechanotransduction-Related Module Activity"
+      ),
+      x = NULL,
+      y = NULL
+    ) +
+
+    theme_minimal(base_size = 11) +
+
+    theme(
+      panel.grid = element_blank(),
+
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        size = 8,
+        color = "black"
+      ),
+
+      axis.text.y = element_text(
+        size = 10,
+        color = "black"
+      ),
+
+      axis.title = element_blank(),
+
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 13
+      ),
+
+      legend.title = element_text(size = 9),
+      legend.text = element_text(size = 8),
+
+      panel.background = element_rect(
+        fill = "white",
+        color = NA
+      ),
+
+      plot.background = element_rect(
+        fill = "white",
+        color = NA
+      ),
+
+      plot.margin = margin(10, 15, 10, 15)
+    )
+
+  # -------------------------------------------------------
+  # 6. SAVE FIGURE
+  # -------------------------------------------------------
+
+  output_name <- paste0(
+    age,
+    "_UCell_Focused_Mechanotransduction_Modules.png"
+  )
+
+  ggsave(
+    filename = file.path(fig_dir, output_name),
+    plot = p,
+    width = 9,
+    height = 6,
+    units = "in",
+    dpi = 600,
+    bg = "white"
+  )
+
+  return(
+    list(
+      plot = p,
+      plot_data = plot_data
+    )
+  )
+}
+
+
+# ---------------------------------------------------------
+# 7. GENERATE NEONATAL AND ADULT HEATMAPS
+# ---------------------------------------------------------
+
+# Neonatal
+neonate_focus <- make_focus_heatmap(
+  mean_data = ucell_means,
+  cell_counts = cell_counts,
+  age = "Neonate",
+  min_cells = min_cells,
+  score_limits = ucell_focus_limits
+)
+
+# Adult
+adult_focus <- make_focus_heatmap(
+  mean_data = ucell_means,
+  cell_counts = cell_counts,
+  age = "Adult",
+  min_cells = min_cells,
+  score_limits = ucell_focus_limits
+)
+
+
+# ---------------------------------------------------------
+# 8. DISPLAY FIGURES
+# ---------------------------------------------------------
+
+neonate_focus$plot
+adult_focus$plot
+
+
+# ---------------------------------------------------------
+# 9. CONFIRM SAVED FILES
+# ---------------------------------------------------------
+
+list.files(
+  fig_dir,
+  pattern = "UCell_Focused_Mechanotransduction_Modules\\.png$"
+)
+
+```
+```{r}
+# Load existing cell-type colours from color_dir
+colors <- readxl::read_excel(
+  file.path(color_dir, "Colors.xlsx"),
+  sheet = "Annotation"
+)
+
+celltype_colors <- setNames(
+  colors$color,
+  colors$Annotation
+)
+```
+
+##final umaps 
+```{r}
+# Re-run UMAP using existing PCA
+dims_use <- 1:min(30, ncol(Embeddings(ucell_obj, "pca")))
+
+ucell_obj <- RunUMAP(
+  ucell_obj,
+  reduction = "pca",
+  dims = dims_use,
+  reduction.name = "umap_nmf",
+  reduction.key = "UMAPNMF_",
+  n.neighbors = 30,
+  min.dist = 0.3,
+  spread = 1,
+  seed.use = 123
+)
+```
+
+
+```{r}
+# ============================================================
+# UMAP VISUALIZATION: CELL TYPES + FOCUSED NMF UCELL MODULES
+# ============================================================
+
+library(Seurat)
+library(tidyverse)
+library(ggplot2)
+library(ggrepel)
+library(ggrastr)
+library(patchwork)
+library(readxl)
+library(viridis)
+library(scales)
+
+# ------------------------------------------------------------
+# 1. SETTINGS
+# ------------------------------------------------------------
+
+# Focused NMF modules
+focus_modules <- c("Q", "E", "D", "G", "W", "M", "B", "Z", "X", "C", "F","L")
+
+focus_ucell_columns <- paste0(
+  "Module_", focus_modules, "_UCell"
+)
+
+# Confirm required metadata columns exist
+required_columns <- c(
+  "final_annotations",
+  focus_ucell_columns
+)
+
+missing_columns <- setdiff(
+  required_columns,
+  colnames(ucell_obj@meta.data)
+)
+
+if (length(missing_columns) > 0) {
+  stop(
+    "Missing metadata columns: ",
+    paste(missing_columns, collapse = ", ")
+  )
+}
+
+# Confirm UMAP exists
+if (!"umap" %in% Reductions(ucell_obj)) {
+  stop("The Seurat object does not contain a UMAP reduction.")
+}
+
+# ------------------------------------------------------------
+# 2. LOAD EXISTING CELL TYPE COLOURS
+# ------------------------------------------------------------
+
+colors <- readxl::read_excel(
+  file.path(color_dir, "Colors.xlsx"),
+  sheet = "Annotation"
+)
+
+celltype_colors <- setNames(
+  colors$color,
+  colors$Annotation
+)
+
+# ------------------------------------------------------------
+# 3. EXTRACT UMAP COORDINATES AND UCELL SCORES
+# ------------------------------------------------------------
+
+umap_df <- as.data.frame(
+  Embeddings(ucell_obj, reduction = "umap_nmf")
+) %>%
+  tibble::rownames_to_column("CellID") %>%
+  left_join(
+    ucell_obj@meta.data %>%
+      tibble::rownames_to_column("CellID") %>%
+      select(
+        CellID,
+        final_annotations,
+        all_of(focus_ucell_columns)
+      ),
+    by = "CellID"
+  )
+
+# Apply cell type ordering
+umap_df$final_annotations <- factor(
+  umap_df$final_annotations,
+  levels = cell_type_order
+)
+
+# ------------------------------------------------------------
+# 4. CALCULATE CELL TYPE LABEL POSITIONS
+# ------------------------------------------------------------
+
+label_df <- umap_df %>%
+  filter(!is.na(final_annotations)) %>%
+  group_by(final_annotations) %>%
+  summarise(
+    UMAPNMF_1 = median(UMAPNMF_1),
+    UMAPNMF_2 = median(UMAPNMF_2),
+    .groups = "drop"
+  )
+
+# ------------------------------------------------------------
+# 5. BASE UMAP: CELL TYPE ANNOTATIONS
+# ------------------------------------------------------------
+
+base_umap <- ggplot(
+  umap_df,
+  aes(x = UMAPNMF_1, y = UMAPNMF_2)
+) +
+  geom_point(
+    aes(color = final_annotations),
+    size = 1
+  ) +
+ geom_label_repel(
+  data = label_df,
+  aes(
+    x = UMAPNMF_1,
+    y = UMAPNMF_2,
+    label = final_annotations
+  ),
+  inherit.aes = FALSE,
+  size = 4,
+  color = "black",
+  fill = "white",
+  label.size = 0.3,
+  label.padding = unit(0.25, "lines"),
+  box.padding = 0.6,
+  point.padding = 0.4,
+  max.overlaps = Inf,
+  segment.color = "grey40",
+  segment.size = 0.3
+) +
+  scale_color_manual(
+    values = celltype_colors,
+    drop = FALSE
+  ) +
+  labs(
+    x = "UMAP 1",
+    y = "UMAP 2",
+    color = NULL,
+    title = "Cell Type Annotation (NMF UMAP)"
+  ) +
+  theme_classic() +
+  theme(
+    legend.position = "none",
+    axis.text = element_blank(),
+    axis.title = element_text(size = 18),
+    axis.ticks = element_blank(),
+    plot.title = element_text(
+      size = 18,
+      face = "bold",
+      hjust = 0.5
+    )
+  )
+
+base_umap
+
+ggsave(
+  file.path(fig_dir, "UMAP_NMF_CellType_Annotations.png"),
+  plot = base_umap,
+  height = 10,
+  width = 12,
+  dpi = 600
+)
+
+# ------------------------------------------------------------
+# 6. SHARED UCELL COLOUR SCALE
+# ------------------------------------------------------------
+
+ucell_limits <- range(
+  umap_df %>%
+    select(all_of(focus_ucell_columns)) %>%
+    unlist(use.names = FALSE),
+  na.rm = TRUE
+)
+
+# ------------------------------------------------------------
+# 7. FUNCTION TO GENERATE UCELL MODULE UMAPS
+# ------------------------------------------------------------
+
+make_module_umap <- function(module, score_column) {
+
+  ggplot(
+    umap_df,
+    aes(x = UMAPNMF_1, y = UMAPNMF_2)
+  ) +
+
+    # Background cells
+    ggrastr::rasterise(
+      geom_point(
+        color = "grey85",
+        size = 0.8
+      ),
+      dpi = 300
+    ) +
+
+    # UCell activity overlay
+    ggrastr::rasterise(
+      geom_point(
+        aes(color = .data[[score_column]]),
+        size = 0.9
+      ),
+      dpi = 300
+    ) +
+
+    scale_color_viridis_c(
+      option = "C",
+      limits = ucell_limits,
+      oob = scales::squish,
+      na.value = "grey85",
+      name = "UCell score"
+    ) +
+
+    labs(
+      x = "UMAP 1",
+      y = "UMAP 2",
+      title = paste("Module", module)
+    ) +
+
+    theme_classic() +
+
+    theme(
+      legend.position = "right",
+      legend.title = element_text(size = 11),
+      legend.text = element_text(size = 10),
+      axis.text = element_blank(),
+      axis.title = element_text(size = 14),
+      axis.ticks = element_blank(),
+      plot.title = element_text(
+        size = 16,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+}
+
+# ------------------------------------------------------------
+# 8. GENERATE INDIVIDUAL MODULE UMAPS
+# ------------------------------------------------------------
+
+module_umaps <- lapply(
+  focus_modules,
+  function(module) {
+
+    make_module_umap(
+      module = module,
+      score_column = paste0("Module_", module, "_UCell")
+    )
+
+  }
+)
+
+names(module_umaps) <- focus_modules
+
+# Display individual module plots
+module_umaps$Q
+module_umaps$E
+module_umaps$D
+module_umaps$G
+module_umaps$W
+module_umaps$M
+module_umaps$B
+
+# ------------------------------------------------------------
+# 9. COMBINE ALL SEVEN MODULE UMAPS
+# ------------------------------------------------------------
+
+module_umap_combined <- wrap_plots(
+  module_umaps,
+  ncol = 4
+) +
+
+  plot_annotation(
+    title = "NMF Module UCell Activity Across the Tendon Cell Landscape",
+    theme = theme(
+      plot.title = element_text(
+        size = 20,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  )
+
+# Display combined figure
+module_umap_combined
+
+# Save combined figure
+ggsave(
+  file.path(
+    fig_dir,
+    "UMAP_Focused_NMF_Module_UCell_Activity.png"
+  ),
+  plot = module_umap_combined,
+  height = 15,
+  width = 17,
+  dpi = 600
+)
+
+# ------------------------------------------------------------
+# 10. SAVE INDIVIDUAL MODULE UMAPS
+# ------------------------------------------------------------
+
+for (module in focus_modules) {
+
+  ggsave(
+    file.path(
+      fig_dir,
+      paste0("UMAP_Module_", module, "_UCell.png")
+    ),
+    plot = module_umaps[[module]],
+    height = 7,
+    width = 8,
+    dpi = 600
+  )
+
+}
+```
+
+## spreadsheets & tables 
+```{r}
+# ============================================================
+# UPDATE NMF MODULE SUMMARY WORKBOOK
+# Preserve original sheets and add updated 12-module selection
+# ============================================================
+
+library(readxl)
+library(openxlsx)
+library(dplyr)
+library(tidyr)
+
+# ------------------------------------------------------------
+# 1. FILE PATHS
+# ------------------------------------------------------------
+
+input_file <- file.path(data_dir, "consensus_module_annotations_and_focus.xlsx")
+
+output_file <- file.path(
+  dirname(input_file),
+  "consensus_module_annotations_and_updated_focus.xlsx"
+)
+
+# ------------------------------------------------------------
+# 2. LOAD EXISTING WORKBOOK SHEETS
+# ------------------------------------------------------------
+
+all_annotations <- read_excel(
+  input_file,
+  sheet = "All Module Annotations"
+)
+
+original_focus <- read_excel(
+  input_file,
+  sheet = "Mechanotransduction Focus"
+)
+
+# ------------------------------------------------------------
+# 3. DEFINE UPDATED FOCUSED GROUPS
+# ------------------------------------------------------------
+
+focused_groups <- c(
+  "Q", "E", "D", "G",
+  "W", "M", "B", "Z",
+  "X", "C", "F", "L"
+)
+
+# Add module prefix to match workbook format
+focused_module_names <- paste(
+  "Module",
+  focused_groups
+)
+
+# ------------------------------------------------------------
+# 4. ADD INFORMATION FOR THE FIVE NEW MODULES
+# ------------------------------------------------------------
+
+additional_focus <- tibble::tribble(
+  ~Module, ~`Priority rank`, ~Priority,
+  ~`Why focus on this module`,
+  ~`Key supporting genes / evidence`,
+  ~`Suggested follow-up`,
+
+  "Module Z", 8, "Exploratory",
+  "Extracellular signalling and tissue-support cell organization",
+  "Extracellular proteins, cell communication, cell projection and gelsolin-associated actin regulation.",
+  "Inspect the individual genes and cell-type distribution; assess whether the module is robust despite its small size.",
+
+  "Module X", 9, "Exploratory",
+  "Microtubule-associated cytoskeletal organization and metabolic regulation",
+  "Tubulin/microtubule-associated genes, cell adhesion and metabolic-associated genes.",
+  "Examine cytoskeletal gene expression and determine whether the module is enriched in specific tendon cell populations.",
+
+  "Module C", 10, "High",
+  "Inflammatory cytokine signalling and immediate-early stress response",
+  "TNF/NF-kB, IL-6-associated signalling, chemokines and AP-1/immediate-early response.",
+  "Compare inflammatory module scores between control and injured conditions and examine stromal versus immune-cell contributions.",
+
+  "Module F", 11, "High",
+  "Hypoxia-associated metabolic adaptation and wound-healing response",
+  "Hypoxia response, glycolysis, wound healing, haemostasis and angiogenesis.",
+  "Compare scores across neonatal and adult injury groups and examine metabolic/stress-associated gene expression.",
+
+  "Module L", 12, "Moderate",
+  "Interferon-responsive innate immune and antiviral defence",
+  "Interferon-stimulated genes and CXCL9/CXCL10-associated chemokine signalling.",
+  "Assess cell-type distribution and compare interferon-associated responses between neonatal and adult injury."
+)
+
+# ------------------------------------------------------------
+# 5. RETAIN ORIGINAL SEVEN MODULE ANNOTATIONS
+# ------------------------------------------------------------
+
+existing_focus <- original_focus %>%
+  filter(Module %in% focused_module_names)
+
+# ------------------------------------------------------------
+# 6. COMBINE ORIGINAL AND ADDITIONAL FOCUSED MODULES
+# ------------------------------------------------------------
+
+updated_focus <- bind_rows(
+  existing_focus,
+  additional_focus
+) %>%
+  mutate(
+    Module = factor(
+      Module,
+      levels = focused_module_names
+    )
+  ) %>%
+  arrange(Module) %>%
+  mutate(
+    Module = as.character(Module)
+  )
+
+# ------------------------------------------------------------
+# 7. ADD FULL MODULE ANNOTATIONS
+# ------------------------------------------------------------
+
+updated_focus <- updated_focus %>%
+  left_join(
+    all_annotations %>%
+      select(
+        Module,
+        `Number of genes`,
+        `Proposed annotation`,
+        `Annotation confidence`,
+        `Main biological themes`,
+        `Mechanotransduction relevance`,
+        `Interpretation notes / caveats`
+      ),
+    by = "Module"
+  )
+
+# ------------------------------------------------------------
+# 8. CHECK UPDATED TABLE
+# ------------------------------------------------------------
+
+print(updated_focus, n = Inf)
+
+# Confirm all 12 modules are included
+stopifnot(
+  nrow(updated_focus) == 12,
+  !anyDuplicated(updated_focus$Module)
+)
+
+# ------------------------------------------------------------
+# 9. CREATE UPDATED WORKBOOK
+# ------------------------------------------------------------
+
+wb <- loadWorkbook(input_file)
+
+# Remove sheet if it already exists from a previous run
+if ("Updated Focused Groups" %in% names(wb)) {
+  removeWorksheet(wb, "Updated Focused Groups")
+}
+
+# Add new worksheet
+addWorksheet(
+  wb,
+  "Updated Focused Groups"
+)
+
+writeData(
+  wb,
+  sheet = "Updated Focused Groups",
+  x = updated_focus,
+  withFilter = TRUE
+)
+
+# ------------------------------------------------------------
+# 10. FORMAT WORKSHEET
+# ------------------------------------------------------------
+
+header_style <- createStyle(
+  textDecoration = "bold",
+  fgFill = "#D9EAF7",
+  border = "Bottom",
+  wrapText = TRUE,
+  valign = "center"
+)
+
+body_style <- createStyle(
+  wrapText = TRUE,
+  valign = "top"
+)
+
+addStyle(
+  wb,
+  sheet = "Updated Focused Groups",
+  style = header_style,
+  rows = 1,
+  cols = 1:ncol(updated_focus),
+  gridExpand = TRUE
+)
+
+addStyle(
+  wb,
+  sheet = "Updated Focused Groups",
+  style = body_style,
+  rows = 2:(nrow(updated_focus) + 1),
+  cols = 1:ncol(updated_focus),
+  gridExpand = TRUE
+)
+
+setColWidths(
+  wb,
+  sheet = "Updated Focused Groups",
+  cols = 1:ncol(updated_focus),
+  widths = "auto"
+)
+
+# Set wider columns for descriptive information
+wide_columns <- which(
+  names(updated_focus) %in% c(
+    "Why focus on this module",
+    "Key supporting genes / evidence",
+    "Suggested follow-up",
+    "Main biological themes",
+    "Mechanotransduction relevance",
+    "Interpretation notes / caveats"
+  )
+)
+
+setColWidths(
+  wb,
+  sheet = "Updated Focused Groups",
+  cols = wide_columns,
+  widths = 45
+)
+
+setRowHeights(
+  wb,
+  sheet = "Updated Focused Groups",
+  rows = 2:(nrow(updated_focus) + 1),
+  heights = 65
+)
+
+freezePane(
+  wb,
+  sheet = "Updated Focused Groups",
+  firstRow = TRUE
+)
+
+# ------------------------------------------------------------
+# 11. SAVE UPDATED WORKBOOK
+# ------------------------------------------------------------
+
+saveWorkbook(
+  wb,
+  output_file,
+  overwrite = TRUE
+)
+
+message(
+  "Updated workbook saved to: ",
+  output_file
+)
+```
+
+```{r}
+
+# ============================================================
+# NMF MODULE EVIDENCE TABLE
+# Focused 12 modules
+# BH-adjusted significance filtering
+# ============================================================
+
+library(tidyverse)
+library(openxlsx)
+
+# ------------------------------------------------------------
+# 1. FILE PATHS AND SETTINGS
+# ------------------------------------------------------------
+
+module_dir <- data_dir
+output_dir <- fig_dir
+
+# Create output directory if necessary
+if (!dir.exists(output_dir)) {
+  dir.create(output_dir, recursive = TRUE)
+}
+
+# Focused modules
+focus_modules <- paste0(
+  "Module_",
+  c("Q", "E", "D", "G", "W", "M", "B", "Z", "X", "C", "F", "L")
+)
+
+# Analysis settings
+adjusted_p_cutoff <- 0.05
+top_n_pathways <- 5
+
+# ------------------------------------------------------------
+# 2. LOAD CONSENSUS MODULE GENES
+# ------------------------------------------------------------
+
+module_genes <- read_csv(
+  file.path(module_dir, "consensus_module_genes.csv"),
+  show_col_types = FALSE
+)
+
+module_summary <- read_csv(
+  file.path(module_dir, "consensus_module_summary.csv"),
+  show_col_types = FALSE
+)
+
+# Check required columns
+if (!all(c("module", "gene") %in% colnames(module_genes))) {
+  stop("consensus_module_genes.csv must contain module and gene columns.")
+}
+
+if (!all(c("module", "n_genes") %in% colnames(module_summary))) {
+  stop("consensus_module_summary.csv must contain module and n_genes columns.")
+}
+
+# Standardize columns
+module_genes <- module_genes %>%
+  mutate(
+    module = as.character(module),
+    gene = as.character(gene)
+  )
+
+module_summary <- module_summary %>%
+  mutate(
+    module = as.character(module)
+  )
+
+# Check that all focused modules are present
+missing_modules <- setdiff(
+  focus_modules,
+  unique(module_genes$module)
+)
+
+if (length(missing_modules) > 0) {
+  stop(
+    "Missing focused modules in gene file: ",
+    paste(missing_modules, collapse = ", ")
+  )
+}
+
+# ------------------------------------------------------------
+# 3. EXTRACT GENES FOR EACH FOCUSED MODULE
+# ------------------------------------------------------------
+
+gene_summary <- module_genes %>%
+  filter(module %in% focus_modules) %>%
+  group_by(module) %>%
+  summarise(
+    Number_of_Genes = n_distinct(gene),
+
+    All_Module_Genes = paste(
+      sort(unique(gene)),
+      collapse = ", "
+    ),
+
+    Representative_Genes = paste(
+      head(sort(unique(gene)), 10),
+      collapse = ", "
+    ),
+
+    .groups = "drop"
+  )
+
+# ------------------------------------------------------------
+# 4. LOAD ALL FIVE ENRICHMENT DATASETS
+# ------------------------------------------------------------
+
+enrichment_files <- c(
+  Reactome = "Reactome_significant_p05.csv",
+  GO_BP = "GO_BP_significant_p05.csv",
+  GO_CC = "GO_CC_significant_p05.csv",
+  GO_MF = "GO_MF_significant_p05.csv",
+  Hallmark = "Hallmark_significant_p05.csv"
+)
+
+read_enrichment <- function(database, filename) {
+
+  filepath <- file.path(module_dir, filename)
+
+  if (!file.exists(filepath)) {
+    stop("Cannot find enrichment file: ", filepath)
+  }
+
+  dat <- read_csv(
+    filepath,
+    show_col_types = FALSE
+  )
+
+  required_columns <- c(
+    "Module",
+    "PathwayTerm",
+    "p.value",
+    "Genes",
+    "N.Overlap",
+    "p.adjust"
+  )
+
+  missing <- setdiff(
+    required_columns,
+    colnames(dat)
+  )
+
+  if (length(missing) > 0) {
+    stop(
+      "Missing columns in ", filename, ": ",
+      paste(missing, collapse = ", ")
+    )
+  }
+
+  dat %>%
+    mutate(
+      Module = as.character(Module),
+      Database = database,
+      p.value = as.numeric(p.value),
+      p.adjust = as.numeric(p.adjust),
+      N.Overlap = as.numeric(N.Overlap),
+      Genes = as.character(Genes)
+    ) %>%
+    filter(Module %in% focus_modules)
+}
+
+# Read and combine all databases
+enrichment_data <- purrr::imap_dfr(
+  enrichment_files,
+  ~ read_enrichment(
+    database = .y,
+    filename = .x
+  )
+)
+
+# Check enrichment data
+if (nrow(enrichment_data) == 0) {
+  stop("No enrichment results found for the focused modules.")
+}
+
+# Check that all focused modules have enrichment records
+modules_with_enrichment <- unique(enrichment_data$Module)
+
+cat("\nMODULES WITH ENRICHMENT RESULTS:\n")
+print(modules_with_enrichment)
+
+cat("\nENRICHMENT ROWS BY DATABASE:\n")
+print(
+  enrichment_data %>%
+    count(Database, name = "Number_of_Results")
+)
+
+# ------------------------------------------------------------
+# 5. IDENTIFY SIGNIFICANT ENRICHMENT
+# ------------------------------------------------------------
+
+# Use BH-adjusted p-values as the primary significance criterion.
+# Raw p-values are retained for reporting but are NOT used to
+# classify pathways as significant.
+
+enrichment_data <- enrichment_data %>%
+  mutate(
+    Significant = !is.na(p.adjust) &
+      p.adjust < adjusted_p_cutoff,
+
+    P_value_type = "BH-adjusted",
+
+    Evidence_p = p.adjust
+  )
+
+cat("\nENRICHMENT SIGNIFICANCE SUMMARY:\n")
+
+print(
+  enrichment_data %>%
+    group_by(Database) %>%
+    summarise(
+      Total_Pathways = n(),
+      Significant_Pathways = sum(Significant),
+      Non_significant_Pathways = sum(!Significant),
+      .groups = "drop"
+    )
+)
+
+# ------------------------------------------------------------
+# 6. EXTRACT TOP SIGNIFICANT ENRICHED PATHWAYS
+# ------------------------------------------------------------
+
+get_significant_enrichment <- function(database, n = top_n_pathways) {
+
+  results <- enrichment_data %>%
+    filter(
+      Database == database,
+      Significant
+    ) %>%
+    group_by(Module) %>%
+    arrange(
+      p.adjust,
+      p.value,
+      desc(N.Overlap),
+      .by_group = TRUE
+    ) %>%
+    slice_head(n = n) %>%
+    ungroup()
+
+  # Summarise pathways for each module
+  pathway_summary <- results %>%
+    group_by(Module) %>%
+    summarise(
+      Top_Pathways = paste(
+        paste0(
+          PathwayTerm,
+          " (adj. p=",
+          format.pval(
+            p.adjust,
+            digits = 3,
+            eps = 1e-300
+          ),
+          "; raw p=",
+          format.pval(
+            p.value,
+            digits = 3,
+            eps = 1e-300
+          ),
+          "; overlap=",
+          N.Overlap,
+          ")"
+        ),
+        collapse = "\n"
+      ),
+
+      Overlapping_Genes = paste(
+        unique(
+          unlist(
+            str_split(
+              Genes,
+              ",\\s*"
+            )
+          )
+        ),
+        collapse = ", "
+      ),
+
+      .groups = "drop"
+    )
+
+  # Ensure all 12 modules appear, including modules with no
+  # significant enrichment in this particular database.
+  tibble(Module = focus_modules) %>%
+    left_join(
+      pathway_summary,
+      by = "Module"
+    ) %>%
+    mutate(
+      Top_Pathways = coalesce(
+        Top_Pathways,
+        "No significant enrichment"
+      ),
+
+      Overlapping_Genes = coalesce(
+        Overlapping_Genes,
+        "No significant enrichment"
+      )
+    )
+}
+
+# ------------------------------------------------------------
+# 7. CREATE DATABASE-SPECIFIC SUMMARIES
+# ------------------------------------------------------------
+
+reactome_summary <- get_significant_enrichment("Reactome") %>%
+  rename(
+    Reactome_Pathways = Top_Pathways,
+    Reactome_Overlap_Genes = Overlapping_Genes
+  )
+
+go_bp_summary <- get_significant_enrichment("GO_BP") %>%
+  rename(
+    GO_BP_Pathways = Top_Pathways,
+    GO_BP_Overlap_Genes = Overlapping_Genes
+  )
+
+go_cc_summary <- get_significant_enrichment("GO_CC") %>%
+  rename(
+    GO_CC_Pathways = Top_Pathways,
+    GO_CC_Overlap_Genes = Overlapping_Genes
+  )
+
+go_mf_summary <- get_significant_enrichment("GO_MF") %>%
+  rename(
+    GO_MF_Pathways = Top_Pathways,
+    GO_MF_Overlap_Genes = Overlapping_Genes
+  )
+
+hallmark_summary <- get_significant_enrichment("Hallmark") %>%
+  rename(
+    Hallmark_Pathways = Top_Pathways,
+    Hallmark_Overlap_Genes = Overlapping_Genes
+  )
+
+# ------------------------------------------------------------
+# 8. COMBINE INTO ONE MODULE EVIDENCE TABLE
+# ------------------------------------------------------------
+
+module_evidence <- tibble(
+  Module = focus_modules
+) %>%
+
+  left_join(
+    module_summary %>%
+      transmute(
+        Module = module,
+        Number_of_Genes_Summary = n_genes
+      ),
+    by = "Module"
+  ) %>%
+
+  left_join(
+    gene_summary %>%
+      rename(Module = module),
+    by = "Module"
+  ) %>%
+
+  left_join(reactome_summary, by = "Module") %>%
+  left_join(go_bp_summary, by = "Module") %>%
+  left_join(go_cc_summary, by = "Module") %>%
+  left_join(go_mf_summary, by = "Module") %>%
+  left_join(hallmark_summary, by = "Module") %>%
+
+  mutate(
+    Number_of_Genes = coalesce(
+      Number_of_Genes,
+      Number_of_Genes_Summary
+    ),
+
+    # Short module labels for presentation
+    Module = str_remove(Module, "^Module_")
+  ) %>%
+
+  select(
+    Module,
+    Number_of_Genes,
+    Representative_Genes,
+    Reactome_Pathways,
+    GO_BP_Pathways,
+    GO_CC_Pathways,
+    GO_MF_Pathways,
+    Hallmark_Pathways,
+    Reactome_Overlap_Genes,
+    GO_BP_Overlap_Genes,
+    GO_CC_Overlap_Genes,
+    GO_MF_Overlap_Genes,
+    Hallmark_Overlap_Genes,
+    All_Module_Genes
+  )
+
+# Check final evidence table
+if (nrow(module_evidence) != length(focus_modules)) {
+  stop("Evidence table does not contain exactly 12 modules.")
+}
+
+if (any(is.na(module_evidence$Number_of_Genes))) {
+  stop("One or more focused modules are missing gene counts.")
+}
+
+# ------------------------------------------------------------
+# 9. PREPARE COMPLETE ENRICHMENT RESULTS
+# ------------------------------------------------------------
+
+# Keep every enrichment result, including non-significant terms.
+# Remove the Module_ prefix for presentation.
+
+all_enrichment_results <- enrichment_data %>%
+  mutate(
+    Module = str_remove(Module, "^Module_"),
+    Significance = if_else(
+      Significant,
+      "Significant (BH-adjusted p < 0.05)",
+      "Not significant (BH-adjusted p >= 0.05 or unavailable)"
+    )
+  ) %>%
+  arrange(
+    Database,
+    Module,
+    p.adjust,
+    p.value
+  )
+
+# ------------------------------------------------------------
+# 10. EXPORT CSV FILES
+# ------------------------------------------------------------
+
+write_csv(
+  module_evidence,
+  file.path(
+    output_dir,
+    "NMF_Focused_12_Module_Evidence_Significant.csv"
+  )
+)
+
+write_csv(
+  all_enrichment_results,
+  file.path(
+    output_dir,
+    "NMF_Focused_12_All_Enrichment_Results.csv"
+  )
+)
+
+# ------------------------------------------------------------
+# 11. CREATE EXCEL WORKBOOK
+# ------------------------------------------------------------
+
+wb <- createWorkbook()
+
+addWorksheet(
+  wb,
+  "12 Module Evidence"
+)
+
+addWorksheet(
+  wb,
+  "All Enrichment Results"
+)
+
+writeData(
+  wb,
+  "12 Module Evidence",
+  module_evidence
+)
+
+writeData(
+  wb,
+  "All Enrichment Results",
+  all_enrichment_results
+)
+
+# Header formatting
+header_style <- createStyle(
+  textDecoration = "bold",
+  fgFill = "#D9EAF7",
+  wrapText = TRUE,
+  valign = "center",
+  border = "Bottom"
+)
+
+# Wrap text for pathway and gene columns
+wrap_style <- createStyle(
+  wrapText = TRUE,
+  valign = "top"
+)
+
+for (sheet in names(wb)) {
+
+  sheet_data <- if (sheet == "12 Module Evidence") {
+    module_evidence
+  } else {
+    all_enrichment_results
+  }
+
+  addStyle(
+    wb,
+    sheet,
+    header_style,
+    rows = 1,
+    cols = seq_len(ncol(sheet_data)),
+    gridExpand = TRUE
+  )
+
+  freezePane(
+    wb,
+    sheet,
+    firstRow = TRUE
+  )
+
+  addFilter(
+    wb,
+    sheet,
+    rows = 1,
+    cols = seq_len(ncol(sheet_data))
+  )
+
+  setColWidths(
+    wb,
+    sheet,
+    cols = seq_len(ncol(sheet_data)),
+    widths = "auto"
+  )
+
+  if (sheet == "12 Module Evidence") {
+
+    # Wrap long pathway and gene descriptions
+    addStyle(
+      wb,
+      sheet,
+      wrap_style,
+      rows = 2:(nrow(sheet_data) + 1),
+      cols = 3:ncol(sheet_data),
+      gridExpand = TRUE,
+      stack = TRUE
+    )
+
+    setColWidths(
+      wb,
+      sheet,
+      cols = 1:2,
+      widths = c(12, 16)
+    )
+  }
+}
+
+# Save workbook
+output_file <- file.path(
+  output_dir,
+  "NMF_Focused_12_Module_Evidence_Significant.xlsx"
+)
+
+saveWorkbook(
+  wb,
+  output_file,
+  overwrite = TRUE
+)
+
+# ------------------------------------------------------------
+# 12. REVIEW RESULTS
+# ------------------------------------------------------------
+
+cat("\n============================================\n")
+cat("FOCUSED MODULE EVIDENCE TABLE\n")
+cat("============================================\n")
+
+print(
+  module_evidence %>%
+    select(
+      Module,
+      Number_of_Genes,
+      Representative_Genes,
+      GO_BP_Pathways,
+      Reactome_Pathways
+    ),
+  n = Inf,
+  width = Inf
+)
+
+cat("\n============================================\n")
+cat("SIGNIFICANT ENRICHMENT COUNTS BY MODULE\n")
+cat("============================================\n")
+
+print(
+  enrichment_data %>%
+    filter(Significant) %>%
+    count(Module, Database, name = "Significant_Pathways") %>%
+    arrange(Module, Database),
+  n = Inf
+)
+
+cat("\n============================================\n")
+cat("OUTPUT FILES\n")
+cat("============================================\n")
+
+cat("Evidence CSV:\n")
+cat(file.path(
+  output_dir,
+  "NMF_Focused_12_Module_Evidence_Significant.csv"
+), "\n\n")
+
+cat("Complete enrichment CSV:\n")
+cat(file.path(
+  output_dir,
+  "NMF_Focused_12_All_Enrichment_Results.csv"
+), "\n\n")
+
+cat("Excel workbook:\n")
+cat(output_file, "\n")
+
+message("\nFocused 12-module evidence table completed successfully.")
+
+
+```
+
+# violin plots
+```{r}
+
+# ============================================================
+# NMF MODULE UCELL VIOLIN PLOTS
+# Neonatal and Adult Tendon
+# WT vs Injured
+# ============================================================
+
+library(Seurat)
+library(tidyverse)
+library(ggplot2)
+library(patchwork)
+
+# ------------------------------------------------------------
+# 1. SETTINGS
+# ------------------------------------------------------------
+
+# Existing Seurat object
+obj <- ucell_obj
+
+# Output directory
+output_dir <- file.path(fig_dir, "NMF_UCell_Violin_Plots")
+
+if (!dir.exists(output_dir)) {
+  dir.create(output_dir, recursive = TRUE)
+}
+
+# Seven core mechanotransduction-associated modules
+core_modules <- c(
+  "Q", "E", "D", "G", "W", "M", "B"
+)
+
+# Corresponding metadata columns
+ucell_columns <- paste0(
+  "Module_",
+  core_modules,
+  "_UCell"
+)
+
+# Cell annotation column
+celltype_col <- "final_annotations"
+
+# Grouping columns
+dataset_col <- "dataset"
+condition_col <- "condition"
+
+# ------------------------------------------------------------
+# 2. DEFINE CELL TYPE ORDER
+# ------------------------------------------------------------
+
+cell_type_order <- c(
+  "Neonatal TSPCs",
+  "Fibroblast Progenitor",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+# Keep only cell types present in the object
+cell_type_order <- cell_type_order[
+  cell_type_order %in% unique(obj@meta.data[[celltype_col]])
+]
+
+# ------------------------------------------------------------
+# 3. CHECK REQUIRED METADATA
+# ------------------------------------------------------------
+
+required_columns <- c(
+  celltype_col,
+  dataset_col,
+  condition_col,
+  ucell_columns
+)
+
+missing_columns <- setdiff(
+  required_columns,
+  colnames(obj@meta.data)
+)
+
+if (length(missing_columns) > 0) {
+  stop(
+    "Missing metadata columns: ",
+    paste(missing_columns, collapse = ", ")
+  )
+}
+
+cat("\nDATASET LABELS:\n")
+print(table(obj@meta.data[[dataset_col]], useNA = "ifany"))
+
+cat("\nCONDITION LABELS:\n")
+print(table(obj@meta.data[[condition_col]], useNA = "ifany"))
+
+# ------------------------------------------------------------
+# 4. EXTRACT METADATA
+# ------------------------------------------------------------
+
+violin_data <- obj@meta.data %>%
+  rownames_to_column("CellID") %>%
+  select(
+    CellID,
+    all_of(celltype_col),
+    all_of(dataset_col),
+    all_of(condition_col),
+    all_of(ucell_columns)
+  ) %>%
+  rename(
+    Cell_Type = all_of(celltype_col),
+    Dataset = all_of(dataset_col),
+    Condition = all_of(condition_col)
+  ) %>%
+  filter(
+    !is.na(Cell_Type),
+    !is.na(Dataset),
+    !is.na(Condition)
+  )
+
+# ------------------------------------------------------------
+# 5. STANDARDIZE DATASET AND CONDITION LABELS
+# ------------------------------------------------------------
+
+# Inspect labels before standardization
+cat("\nORIGINAL DATASET LABELS:\n")
+print(unique(violin_data$Dataset))
+
+cat("\nORIGINAL CONDITION LABELS:\n")
+print(unique(violin_data$Condition))
+
+# Standardize common dataset naming conventions
+violin_data <- violin_data %>%
+  mutate(
+    Dataset = case_when(
+      str_detect(
+        str_to_lower(Dataset),
+        "neo|newborn"
+      ) ~ "Neonatal",
+
+      str_detect(
+        str_to_lower(Dataset),
+        "adult"
+      ) ~ "Adult",
+
+      TRUE ~ as.character(Dataset)
+    ),
+
+    Condition = case_when(
+      str_detect(
+        str_to_lower(Condition),
+        "inj"
+      ) ~ "Injured",
+
+      str_detect(
+        str_to_lower(Condition),
+        "wt|control|uninjured"
+      ) ~ "WT",
+
+      TRUE ~ as.character(Condition)
+    )
+  )
+
+# Keep only neonatal and adult datasets
+violin_data <- violin_data %>%
+  filter(
+    Dataset %in% c("Neonatal", "Adult"),
+    Condition %in% c("WT", "Injured")
+  )
+
+# Set condition order
+violin_data$Condition <- factor(
+  violin_data$Condition,
+  levels = c("WT", "Injured")
+)
+
+violin_data$Dataset <- factor(
+  violin_data$Dataset,
+  levels = c("Neonatal", "Adult")
+)
+
+# ------------------------------------------------------------
+# 6. CONVERT TO LONG FORMAT
+# ------------------------------------------------------------
+
+violin_long <- violin_data %>%
+  pivot_longer(
+    cols = all_of(ucell_columns),
+    names_to = "Module",
+    values_to = "UCell_Score"
+  ) %>%
+  mutate(
+    Module = str_remove(Module, "_UCell"),
+    Module = str_remove(Module, "^Module_"),
+    Module = factor(
+      Module,
+      levels = core_modules
+    ),
+    Cell_Type = factor(
+      Cell_Type,
+      levels = cell_type_order
+    )
+  ) %>%
+  filter(
+    !is.na(UCell_Score),
+    !is.na(Cell_Type)
+  )
+
+# Check resulting data
+cat("\nNUMBER OF CELLS PER DATASET AND CONDITION:\n")
+
+print(
+  violin_long %>%
+    distinct(CellID, Dataset, Condition) %>%
+    count(Dataset, Condition)
+)
+
+cat("\nNUMBER OF CELLS PER CELL TYPE:\n")
+
+print(
+  violin_long %>%
+    distinct(CellID, Dataset, Condition, Cell_Type) %>%
+    count(Dataset, Condition, Cell_Type),
+  n = Inf
+)
+
+# Stop if no data remain
+if (nrow(violin_long) == 0) {
+  stop(
+    "No data remain after filtering. Check dataset and condition labels."
+  )
+}
+
+# ------------------------------------------------------------
+# 7. DEFINE COLOURS
+# ------------------------------------------------------------
+
+condition_colors <- c(
+  "WT" = "#4C78A8",
+  "Injured" = "#E07B54"
+)
+
+# ------------------------------------------------------------
+# 8. FUNCTION TO GENERATE VIOLIN PLOTS
+# ------------------------------------------------------------
+
+make_violin_plot <- function(dataset_name) {
+
+  plot_data <- violin_long %>%
+    filter(Dataset == dataset_name) %>%
+    droplevels()
+
+  if (nrow(plot_data) == 0) {
+    warning(
+      "No data available for dataset: ",
+      dataset_name
+    )
+    return(NULL)
+  }
+
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = Cell_Type,
+      y = UCell_Score,
+      fill = Condition
+    )
+  ) +
+
+    geom_violin(
+      position = position_dodge(width = 0.85),
+      scale = "width",
+      trim = TRUE,
+      alpha = 0.85,
+      color = "grey25",
+      linewidth = 0.25
+    ) +
+
+    stat_summary(
+      fun = median,
+      geom = "point",
+      position = position_dodge(width = 0.85),
+      shape = 21,
+      size = 1.4,
+      fill = "white",
+      color = "black",
+      stroke = 0.3
+    ) +
+
+    facet_wrap(
+      ~ Module,
+      ncol = 2,
+      scales = "free_y"
+    ) +
+
+    scale_fill_manual(
+      values = condition_colors,
+      drop = FALSE
+    ) +
+
+    labs(
+      title = paste(
+        dataset_name,
+        "Tendon: Mechanotransduction-Associated NMF Module Activity"
+      ),
+      subtitle = "UCell scores across annotated cell populations",
+      x = NULL,
+      y = "UCell score",
+      fill = "Condition"
+    ) +
+
+    theme_classic(base_size = 11) +
+
+    theme(
+      plot.title = element_text(
+        face = "bold",
+        size = 14,
+        hjust = 0.5
+      ),
+
+      plot.subtitle = element_text(
+        size = 10,
+        hjust = 0.5,
+        color = "grey35"
+      ),
+
+      strip.background = element_rect(
+        fill = "grey92",
+        color = "grey65",
+        linewidth = 0.4
+      ),
+
+      strip.text = element_text(
+        face = "bold",
+        size = 11
+      ),
+
+      axis.text.x = element_text(
+        angle = 55,
+        hjust = 1,
+        vjust = 1,
+        size = 8
+      ),
+
+      axis.text.y = element_text(
+        size = 8
+      ),
+
+      axis.title.y = element_text(
+        face = "bold"
+      ),
+
+      legend.position = "top",
+
+      legend.title = element_text(
+        face = "bold"
+      ),
+
+      panel.spacing = unit(1, "lines"),
+
+      plot.margin = margin(
+        10, 10, 10, 10
+      )
+    )
+
+  return(p)
+}
+
+# ------------------------------------------------------------
+# 9. GENERATE NEONATAL AND ADULT PLOTS
+# ------------------------------------------------------------
+
+p_neonatal <- make_violin_plot("Neonatal")
+
+p_adult <- make_violin_plot("Adult")
+
+# Display plots
+print(p_neonatal)
+print(p_adult)
+
+# ------------------------------------------------------------
+# 10. SAVE INDIVIDUAL FIGURES
+# ------------------------------------------------------------
+
+if (!is.null(p_neonatal)) {
+
+  ggsave(
+    filename = file.path(
+      output_dir,
+      "Neonatal_7_Core_NMF_UCell_Violin.png"
+    ),
+    plot = p_neonatal,
+    width = 15,
+    height = 13,
+    dpi = 600,
+    bg = "white"
+  )
+}
+
+if (!is.null(p_adult)) {
+
+  ggsave(
+    filename = file.path(
+      output_dir,
+      "Adult_7_Core_NMF_UCell_Violin.png"
+    ),
+    plot = p_adult,
+    width = 15,
+    height = 13,
+    dpi = 600,
+    bg = "white"
+  )
+}
+
+# ------------------------------------------------------------
+# 11. CREATE COMBINED FIGURE
+# ------------------------------------------------------------
+
+if (!is.null(p_neonatal) && !is.null(p_adult)) {
+
+  combined_plot <- (
+    p_neonatal / p_adult
+  ) +
+    plot_layout(
+      guides = "collect"
+    ) &
+    theme(
+      legend.position = "top"
+    )
+
+  print(combined_plot)
+
+  ggsave(
+    filename = file.path(
+      output_dir,
+      "Combined_Neonatal_Adult_7_Core_NMF_UCell_Violin.png"
+    ),
+    plot = combined_plot,
+    width = 16,
+    height = 24,
+    dpi = 600,
+    bg = "white"
+  )
+}
+
+# ------------------------------------------------------------
+# 12. EXPORT SUMMARY STATISTICS
+# ------------------------------------------------------------
+
+ucell_summary <- violin_long %>%
+  group_by(
+    Dataset,
+    Condition,
+    Cell_Type,
+    Module
+  ) %>%
+  summarise(
+    Number_of_Cells = n(),
+
+    Mean_UCell = mean(
+      UCell_Score,
+      na.rm = TRUE
+    ),
+
+    Median_UCell = median(
+      UCell_Score,
+      na.rm = TRUE
+    ),
+
+    SD_UCell = sd(
+      UCell_Score,
+      na.rm = TRUE
+    ),
+
+    .groups = "drop"
+  )
+
+write_csv(
+  ucell_summary,
+  file.path(
+    output_dir,
+    "Seven_Core_NMF_UCell_Summary_Statistics.csv"
+  )
+)
+
+# ------------------------------------------------------------
+# 13. COMPLETION MESSAGE
+# ------------------------------------------------------------
+
+cat("\n============================================\n")
+cat("UCELL VIOLIN PLOTS COMPLETED\n")
+cat("============================================\n")
+
+cat(
+  "Output directory:\n",
+  output_dir,
+  "\n\n"
+)
+
+cat("Generated figures:\n")
+cat("- Neonatal violin plot\n")
+cat("- Adult violin plot\n")
+cat("- Combined neonatal/adult figure\n")
+cat("- UCell summary statistics CSV\n")
+
+message("\nAll UCell violin plots generated successfully.")
+
+```
+# nmf module ucell vs mechanotransduction
+```{r}
+
+# ============================================================
+# Spearman correlation heatmaps:
+# NMF module UCell scores vs mechanotransduction UCell scores
+#
+# 12 selected NMF modules
+# 4 groups: Neonatal WT, Neonatal Injured, Adult WT, Adult Injured
+# X-axis: Mechanotransduction signatures
+# Y-axis: Cell types (final_annotations)
+# Fill: Spearman correlation
+# ============================================================
+
+library(Seurat)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(stringr)
+library(purrr)
+library(readr)
+
+# ------------------------------------------------------------
+# 1. Load Seurat object
+# ------------------------------------------------------------
+
+# If already loaded, skip this line
+# ucell_obj <- readRDS(file.path(data_dir, "your_object.rds"))
+
+# Output directory
+cor_dir <- file.path(fig_dir, "NMF_Mechanotransduction_Correlations")
+dir.create(cor_dir, recursive = TRUE, showWarnings = FALSE)
+
+
+# ------------------------------------------------------------
+# 2. Define the 12 selected NMF modules
+# ------------------------------------------------------------
+
+focus_modules <- c(
+  "Q", "E", "D", "G",
+  "W", "M", "B", "Z",
+  "X", "C", "F", "L"
+)
+
+nmf_columns <- paste0("Module_", focus_modules, "_UCell")
+
+
+# ------------------------------------------------------------
+# 3. Define ALL mechanotransduction-associated UCell scores
+# ------------------------------------------------------------
+
+mech_columns <- c(
+  "YAP_TEAD_UCell",
+  "Integrin_FAK_UCell",
+  "RhoA_ROCK_UCell",
+  "Myofibroblast_UCell",
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION_UCell",
+  "GOBP_FIBROBLAST_ACTIVATION_UCell",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION_UCell",
+  "HALLMARK_INFLAMMATORY_RESPONSE_UCell",
+  "HALLMARK_TGF_BETA_SIGNALING_UCell",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell",
+  "TGFb_Core_UCell",
+  "TGFb_Inhibitory_UCell"
+)
+
+# Check that all required columns exist
+required_columns <- c(
+  "dataset",
+  "condition",
+  "final_annotations",
+  nmf_columns,
+  mech_columns
+)
+
+missing_columns <- setdiff(
+  required_columns,
+  colnames(ucell_obj@meta.data)
+)
+
+if (length(missing_columns) > 0) {
+  stop(
+    "The following columns are missing from the Seurat metadata:\n",
+    paste(missing_columns, collapse = "\n")
+  )
+}
+
+
+# ------------------------------------------------------------
+# 4. Inspect original dataset and condition labels
+# ------------------------------------------------------------
+
+cat("\nDataset labels:\n")
+print(table(ucell_obj$dataset, useNA = "ifany"))
+
+cat("\nCondition labels:\n")
+print(table(ucell_obj$condition, useNA = "ifany"))
+
+
+# ------------------------------------------------------------
+# 5. Prepare metadata and standardize group labels
+# ------------------------------------------------------------
+
+meta <- ucell_obj@meta.data %>%
+  mutate(
+    Cell_Type = as.character(final_annotations),
+
+    Dataset_original = as.character(dataset),
+    Condition_original = as.character(condition),
+
+    Dataset = case_when(
+      str_detect(
+        str_to_lower(Dataset_original),
+        "neo|newborn"
+      ) ~ "Neonatal",
+
+      str_detect(
+        str_to_lower(Dataset_original),
+        "adult"
+      ) ~ "Adult",
+
+      TRUE ~ NA_character_
+    ),
+
+    Condition = case_when(
+      str_detect(
+        str_to_lower(Condition_original),
+        "inj"
+      ) ~ "Injured",
+
+      str_detect(
+        str_to_lower(Condition_original),
+        "wt|control|uninjured|healthy"
+      ) ~ "WT",
+
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(
+    !is.na(Dataset),
+    !is.na(Condition),
+    !is.na(Cell_Type),
+    Cell_Type != ""
+  ) %>%
+  mutate(
+    Group = paste(Dataset, Condition)
+  )
+
+# Check the four groups
+cat("\nCells in each group:\n")
+print(table(meta$Group))
+
+expected_groups <- c(
+  "Neonatal WT",
+  "Neonatal Injured",
+  "Adult WT",
+  "Adult Injured"
+)
+
+observed_groups <- unique(meta$Group)
+
+if (!all(expected_groups %in% observed_groups)) {
+  stop(
+    "Not all four expected groups were identified. ",
+    "Check the original dataset and condition labels above."
+  )
+}
+
+
+# ------------------------------------------------------------
+# 6. Set cell type order
+# ------------------------------------------------------------
+
+cell_type_order <- c(
+  "Neonatal TSPCs",
+  "Fibroblast Progenitor",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+# Keep any additional annotations after the specified order
+additional_cell_types <- setdiff(
+  unique(meta$Cell_Type),
+  cell_type_order
+)
+
+cell_type_order <- c(
+  cell_type_order[cell_type_order %in% unique(meta$Cell_Type)],
+  sort(additional_cell_types)
+)
+
+
+# ------------------------------------------------------------
+# 7. Calculate correlations within each cell type and group
+# ------------------------------------------------------------
+
+# Minimum number of cells required for a correlation
+min_cells <- 20
+
+calculate_correlations <- function(data) {
+
+  results <- expand_grid(
+    Module = focus_modules,
+    Signature = mech_columns
+  ) %>%
+    mutate(
+      rho = NA_real_,
+      n_cells = NA_integer_
+    )
+
+  for (i in seq_len(nrow(results))) {
+
+    module_col <- paste0(
+      "Module_", results$Module[i], "_UCell"
+    )
+
+    signature_col <- results$Signature[i]
+
+    x <- data[[module_col]]
+    y <- data[[signature_col]]
+
+    valid <- complete.cases(x, y)
+
+    x <- x[valid]
+    y <- y[valid]
+
+    n <- length(x)
+
+    results$n_cells[i] <- n
+
+    if (
+      n >= min_cells &&
+      length(unique(x)) > 1 &&
+      length(unique(y)) > 1
+    ) {
+
+      results$rho[i] <- suppressWarnings(
+        cor(
+          x,
+          y,
+          method = "spearman"
+        )
+      )
+    }
+  }
+
+  results
+}
+
+
+# Calculate separately for each dataset, condition and cell type
+correlation_results <- meta %>%
+  group_by(Dataset, Condition, Group, Cell_Type) %>%
+  group_modify(~ calculate_correlations(.x)) %>%
+  ungroup() %>%
+  mutate(
+    Module = factor(Module, levels = focus_modules),
+    Signature = factor(Signature, levels = mech_columns),
+    Cell_Type = factor(Cell_Type, levels = cell_type_order)
+  )
+
+# Save complete correlation results
+write_csv(
+  correlation_results,
+  file.path(cor_dir, "All_NMF_Mechanotransduction_Correlations.csv")
+)
+
+
+# ------------------------------------------------------------
+# 8. Signature labels for plotting
+# ------------------------------------------------------------
+
+signature_labels <- c(
+  "YAP_TEAD_UCell" =
+    "YAP-TEAD",
+
+  "Integrin_FAK_UCell" =
+    "Integrin-FAK",
+
+  "RhoA_ROCK_UCell" =
+    "RhoA-ROCK",
+
+  "Myofibroblast_UCell" =
+    "Myofibroblast",
+
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION_UCell" =
+    "ECM Organization",
+
+  "GOBP_FIBROBLAST_ACTIVATION_UCell" =
+    "Fibroblast Activation",
+
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION_UCell" =
+    "EMT",
+
+  "HALLMARK_INFLAMMATORY_RESPONSE_UCell" =
+    "Inflammatory Response",
+
+  "HALLMARK_TGF_BETA_SIGNALING_UCell" =
+    "TGF-beta Signaling",
+
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell" =
+    "TGF-beta / SMAD",
+
+  "TGFb_Core_UCell" =
+    "TGF-beta Core",
+
+  "TGFb_Inhibitory_UCell" =
+    "TGF-beta Inhibitory"
+)
+
+
+# ------------------------------------------------------------
+# 9. Generate 12 heatmaps for each of the four groups
+# ------------------------------------------------------------
+
+group_order <- c(
+  "Neonatal WT",
+  "Neonatal Injured",
+  "Adult WT",
+  "Adult Injured"
+)
+
+for (current_group in group_order) {
+
+  cat("\nGenerating heatmaps for:", current_group, "\n")
+
+  group_data <- correlation_results %>%
+    filter(Group == current_group)
+
+  for (current_module in focus_modules) {
+
+    plot_data <- group_data %>%
+      filter(Module == current_module) %>%
+      mutate(
+        Signature_label = factor(
+          as.character(Signature),
+          levels = mech_columns,
+          labels = unname(signature_labels[mech_columns])
+        )
+      )
+
+    # Plot
+    p <- ggplot(
+      plot_data,
+      aes(
+        x = Signature_label,
+        y = Cell_Type,
+        fill = rho
+      )
+    ) +
+
+      geom_tile(
+        color = "white",
+        linewidth = 0.4
+      ) +
+
+      scale_fill_gradient2(
+        low = "#2166AC",
+        mid = "white",
+        high = "#B2182B",
+        midpoint = 0,
+        limits = c(-1, 1),
+        na.value = "grey85",
+        name = "Spearman\nrho"
+      ) +
+
+      scale_x_discrete(
+        drop = FALSE
+      ) +
+
+      scale_y_discrete(
+        drop = FALSE
+      ) +
+
+      labs(
+        title = paste(
+          current_group,
+          "- Module",
+          current_module
+        ),
+        subtitle = paste(
+          "Cell-level Spearman correlations;",
+          "minimum", min_cells, "cells per cell type"
+        ),
+        x = "Mechanotransduction UCell signature",
+        y = "Cell type"
+      ) +
+
+      theme_classic(
+        base_size = 11
+      ) +
+
+      theme(
+        plot.title = element_text(
+          face = "bold",
+          size = 14,
+          hjust = 0.5
+        ),
+
+        plot.subtitle = element_text(
+          size = 9,
+          hjust = 0.5,
+          color = "grey35"
+        ),
+
+        axis.text.x = element_text(
+          angle = 45,
+          hjust = 1,
+          vjust = 1,
+          size = 9
+        ),
+
+        axis.text.y = element_text(
+          size = 9
+        ),
+
+        axis.title = element_text(
+          face = "bold"
+        ),
+
+        legend.title = element_text(
+          size = 9
+        ),
+
+        legend.text = element_text(
+          size = 9
+        ),
+
+        panel.grid = element_blank()
+      )
+
+    # File name
+    safe_group <- gsub(
+      " ",
+      "_",
+      current_group
+    )
+
+    output_file <- file.path(
+      cor_dir,
+      paste0(
+        safe_group,
+        "_Module_",
+        current_module,
+        "_Correlation_Heatmap.png"
+      )
+    )
+
+    ggsave(
+      filename = output_file,
+      plot = p,
+      width = 12,
+      height = 8,
+      dpi = 300,
+      bg = "white"
+    )
+  }
+}
+
+
+# ------------------------------------------------------------
+# 10. Save a summary of available correlations
+# ------------------------------------------------------------
+
+correlation_summary <- correlation_results %>%
+  group_by(Group, Module) %>%
+  summarise(
+    Total_cell_types = n_distinct(Cell_Type),
+    Available_correlations = sum(!is.na(rho)),
+    Missing_correlations = sum(is.na(rho)),
+    .groups = "drop"
+  )
+
+write_csv(
+  correlation_summary,
+  file.path(cor_dir, "Correlation_Summary.csv")
+)
+
+
+# ------------------------------------------------------------
+# 11. Final output
+# ------------------------------------------------------------
+
+cat("\n========================================\n")
+cat("CORRELATION HEATMAPS COMPLETE\n")
+cat("========================================\n")
+
+cat("\nNumber of modules:", length(focus_modules), "\n")
+cat("Number of groups:", length(group_order), "\n")
+cat("Total heatmaps:", length(focus_modules) * length(group_order), "\n")
+
+cat("\nOutput directory:\n")
+cat(cor_dir, "\n")
+
+cat("\nCorrelation summary:\n")
+print(correlation_summary)
+
+```
+
+```{r}
+
+# ============================================================
+# REGENERATE BASE NMF MODULE ACTIVITY HEATMAPS
+#
+# 4 plots:
+#   1. Neonatal UCell
+#   2. Adult UCell
+#   3. Neonatal AUCell
+#   4. Adult AUCell
+#
+# Y-axis: NMF modules
+# X-axis: Cell types
+# Panels: Control and Injured (fully separated)
+# Fill: Mean UCell / AUCell module score
+# ============================================================
+
+library(Seurat)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(stringr)
+library(readr)
+library(scales)
+
+# ------------------------------------------------------------
+# 1. Load object
+# ------------------------------------------------------------
+
+# Use your existing object if already loaded.
+# It contains both UCell and AUCell scores.
+
+# ucell_obj <- readRDS(file.path(data_dir, "your_object.rds"))
+
+meta <- ucell_obj@meta.data
+
+
+# ------------------------------------------------------------
+# 2. Output directory
+# ------------------------------------------------------------
+
+heatmap_dir <- file.path(
+  fig_dir,
+  "Updated_Base_NMF_Heatmaps"
+)
+
+dir.create(
+  heatmap_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+
+# ------------------------------------------------------------
+# 3. Define module order
+# ------------------------------------------------------------
+
+module_order <- c(
+  LETTERS,
+  "AA"
+)
+
+
+# ------------------------------------------------------------
+# 4. Identify UCell and AUCell columns
+# ------------------------------------------------------------
+
+ucell_columns <- grep(
+  "^Module_[A-Z]+_UCell$",
+  colnames(meta),
+  value = TRUE
+)
+
+aucell_columns <- grep(
+  "^AUCell_Module_[A-Z]+$",
+  colnames(meta),
+  value = TRUE
+)
+
+cat("\nUCell modules found:\n")
+print(ucell_columns)
+
+cat("\nAUCell modules found:\n")
+print(aucell_columns)
+
+if (length(ucell_columns) == 0 ||
+    length(aucell_columns) == 0) {
+  stop("Could not identify both UCell and AUCell score columns.")
+}
+
+
+# ------------------------------------------------------------
+# 5. Check dataset and condition labels
+# ------------------------------------------------------------
+
+cat("\nDataset labels:\n")
+print(table(meta$dataset, useNA = "ifany"))
+
+cat("\nCondition labels:\n")
+print(table(meta$condition, useNA = "ifany"))
+
+
+# ------------------------------------------------------------
+# 6. Prepare metadata
+# ------------------------------------------------------------
+
+plot_meta <- meta %>%
+  mutate(
+    Cell_Type = as.character(final_annotations),
+
+    Dataset_original = str_to_lower(as.character(dataset)),
+    Condition_original = str_to_lower(as.character(condition)),
+
+    Dataset = case_when(
+      str_detect(Dataset_original, "neo|newborn") ~ "Neonatal",
+      str_detect(Dataset_original, "adult") ~ "Adult",
+      TRUE ~ NA_character_
+    ),
+
+    Condition = case_when(
+      str_detect(Condition_original, "inj") ~ "Injured",
+      str_detect(
+        Condition_original,
+        "wt|control|uninjured|healthy"
+      ) ~ "Control",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(
+    !is.na(Dataset),
+    !is.na(Condition),
+    !is.na(Cell_Type),
+    Cell_Type != ""
+  ) %>%
+  mutate(
+    Dataset = factor(
+      Dataset,
+      levels = c("Neonatal", "Adult")
+    ),
+
+    Condition = factor(
+      Condition,
+      levels = c("Control", "Injured")
+    )
+  )
+
+cat("\nCells per dataset and condition:\n")
+print(table(plot_meta$Dataset, plot_meta$Condition))
+
+
+# ------------------------------------------------------------
+# 7. Define cell type ordering
+# ------------------------------------------------------------
+
+neonatal_order <- c(
+  "Neonatal TSPCs",
+  "Fibroblast Progenitor",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+adult_order <- c(
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "ECM Fibroblast",
+  "Activated Fibroblast",
+  "Cycling Fibroblast",
+  "Fibroblast Progenitor"
+)
+
+
+# ------------------------------------------------------------
+# 8. Convert scores into long format
+# ------------------------------------------------------------
+
+ucell_long <- plot_meta %>%
+  select(
+    Dataset,
+    Condition,
+    Cell_Type,
+    all_of(ucell_columns)
+  ) %>%
+  pivot_longer(
+    cols = all_of(ucell_columns),
+    names_to = "Score_Column",
+    values_to = "Score"
+  ) %>%
+  mutate(
+    Module = str_match(
+      Score_Column,
+      "^Module_([A-Z]+)_UCell$"
+    )[, 2],
+
+    Assay = "UCell"
+  )
+
+aucell_long <- plot_meta %>%
+  select(
+    Dataset,
+    Condition,
+    Cell_Type,
+    all_of(aucell_columns)
+  ) %>%
+  pivot_longer(
+    cols = all_of(aucell_columns),
+    names_to = "Score_Column",
+    values_to = "Score"
+  ) %>%
+  mutate(
+    Module = str_match(
+      Score_Column,
+      "^AUCell_Module_([A-Z]+)$"
+    )[, 2],
+
+    Assay = "AUCell"
+  )
+
+all_scores <- bind_rows(
+  ucell_long,
+  aucell_long
+) %>%
+  filter(
+    !is.na(Module),
+    Module %in% module_order
+  ) %>%
+  mutate(
+    Module = factor(
+      Module,
+      levels = module_order
+    )
+  )
+
+
+# ------------------------------------------------------------
+# 9. Calculate average module activity
+# ------------------------------------------------------------
+
+module_means <- all_scores %>%
+  group_by(
+    Assay,
+    Dataset,
+    Condition,
+    Cell_Type,
+    Module
+  ) %>%
+  summarise(
+    Mean_Score = mean(Score, na.rm = TRUE),
+    N_Cells = sum(!is.na(Score)),
+    .groups = "drop"
+  ) %>%
+  filter(
+    is.finite(Mean_Score)
+  )
+
+# Save the mean activity values
+write_csv(
+  module_means,
+  file.path(
+    heatmap_dir,
+    "Base_NMF_Module_Mean_Activity.csv"
+  )
+)
+
+
+# ------------------------------------------------------------
+# 10. Determine consistent colour scales
+# ------------------------------------------------------------
+
+# Separate scales for UCell and AUCell.
+# Within each assay, the same scale is used for neonatal
+# and adult plots and for control and injured panels.
+
+ucell_max <- max(
+  module_means$Mean_Score[module_means$Assay == "UCell"],
+  na.rm = TRUE
+)
+
+aucell_max <- max(
+  module_means$Mean_Score[module_means$Assay == "AUCell"],
+  na.rm = TRUE
+)
+
+cat("\nUCell colour maximum:", ucell_max, "\n")
+cat("AUCell colour maximum:", aucell_max, "\n")
+
+
+# ------------------------------------------------------------
+# 11. Colour palette
+# ------------------------------------------------------------
+
+teal_palette <- c(
+  "#FFFFFF",  # White: intermediate
+  "#FDDBC7",
+  "#EF8A62",
+  "#B2182B"   # Red: higher activity
+)
+
+
+# ------------------------------------------------------------
+# 12. Function to generate heatmaps
+# ------------------------------------------------------------
+
+make_module_heatmap <- function(
+    assay_name,
+    dataset_name,
+    colour_max,
+    cell_order
+) {
+
+  plot_data <- module_means %>%
+    filter(
+      Assay == assay_name,
+      Dataset == dataset_name
+    ) %>%
+    mutate(
+      Module = factor(
+        Module,
+        levels = module_order
+      ),
+
+      Cell_Type = factor(
+        Cell_Type,
+        levels = cell_order
+      )
+    )
+
+  # Remove unused cell types
+  plot_data <- plot_data %>%
+    filter(!is.na(Cell_Type))
+
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = Cell_Type,
+      y = Module,
+      fill = Mean_Score
+    )
+  ) +
+
+    geom_tile(
+      color = "white",
+      linewidth = 0.35
+    ) +
+
+    facet_grid(
+      . ~ Condition,
+      scales = "free_x",
+      space = "free_x"
+    ) +
+
+    scale_fill_gradientn(
+      colours = teal_palette,
+      limits = c(0, colour_max),
+      oob = scales::squish,
+      name = paste(assay_name, "score")
+    ) +
+
+    scale_x_discrete(
+      drop = TRUE,
+      expand = expansion(add = 0)
+    ) +
+
+    scale_y_discrete(
+      drop = FALSE,
+      expand = expansion(add = 0)
+    ) +
+
+    labs(
+      title = paste(
+        dataset_name,
+        assay_name,
+        "- Module Activity"
+      ),
+
+      x = NULL,
+      y = "NMF module"
+    ) +
+
+    theme_classic(
+      base_size = 11
+    ) +
+
+    theme(
+      plot.title = element_text(
+        size = 15,
+        face = "bold",
+        hjust = 0.5,
+        margin = margin(b = 12)
+      ),
+
+      strip.background = element_rect(
+        fill = "grey90",
+        color = "grey60",
+        linewidth = 0.5
+      ),
+
+      strip.text = element_text(
+        size = 11,
+        face = "bold",
+        margin = margin(6, 4, 6, 4)
+      ),
+
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        size = 9,
+        color = "black"
+      ),
+
+      axis.text.y = element_text(
+        size = 9,
+        color = "black"
+      ),
+
+      axis.title.y = element_text(
+        face = "bold",
+        size = 11
+      ),
+
+      legend.title = element_text(
+        size = 10
+      ),
+
+      legend.text = element_text(
+        size = 9
+      ),
+
+      panel.spacing.x = unit(0.8, "lines"),
+
+      panel.grid = element_blank(),
+
+      plot.margin = margin(
+        12, 15, 12, 12
+      )
+    )
+
+  return(p)
+}
+
+
+# ------------------------------------------------------------
+# 13. Generate all four heatmaps
+# ------------------------------------------------------------
+
+# Neonatal UCell
+p_neonatal_ucell <- make_module_heatmap(
+  assay_name = "UCell",
+  dataset_name = "Neonatal",
+  colour_max = ucell_max,
+  cell_order = neonatal_order
+)
+
+# Adult UCell
+p_adult_ucell <- make_module_heatmap(
+  assay_name = "UCell",
+  dataset_name = "Adult",
+  colour_max = ucell_max,
+  cell_order = adult_order
+)
+
+# Neonatal AUCell
+p_neonatal_auc <- make_module_heatmap(
+  assay_name = "AUCell",
+  dataset_name = "Neonatal",
+  colour_max = aucell_max,
+  cell_order = neonatal_order
+)
+
+# Adult AUCell
+p_adult_auc <- make_module_heatmap(
+  assay_name = "AUCell",
+  dataset_name = "Adult",
+  colour_max = aucell_max,
+  cell_order = adult_order
+)
+
+
+# ------------------------------------------------------------
+# 14. Save figures
+# ------------------------------------------------------------
+
+ggsave(
+  file.path(
+    heatmap_dir,
+    "Neonatal_UCell_Control_vs_Injured.png"
+  ),
+  p_neonatal_ucell,
+  width = 16,
+  height = 10,
+  dpi = 400,
+  bg = "white"
+)
+
+ggsave(
+  file.path(
+    heatmap_dir,
+    "Adult_UCell_Control_vs_Injured.png"
+  ),
+  p_adult_ucell,
+  width = 16,
+  height = 10,
+  dpi = 400,
+  bg = "white"
+)
+
+ggsave(
+  file.path(
+    heatmap_dir,
+    "Neonatal_AUCell_Control_vs_Injured.png"
+  ),
+  p_neonatal_auc,
+  width = 16,
+  height = 10,
+  dpi = 400,
+  bg = "white"
+)
+
+ggsave(
+  file.path(
+    heatmap_dir,
+    "Adult_AUCell_Control_vs_Injured.png"
+  ),
+  p_adult_auc,
+  width = 16,
+  height = 10,
+  dpi = 400,
+  bg = "white"
+)
+
+
+# ------------------------------------------------------------
+# 15. Display figures
+# ------------------------------------------------------------
+
+print(p_neonatal_ucell)
+print(p_adult_ucell)
+print(p_neonatal_auc)
+print(p_adult_auc)
+
+
+# ------------------------------------------------------------
+# 16. Completion message
+# ------------------------------------------------------------
+
+cat("\n========================================\n")
+cat("BASE NMF HEATMAPS GENERATED\n")
+cat("========================================\n")
+
+cat("\nFigures saved to:\n")
+cat(heatmap_dir, "\n")
+
+cat("\nGenerated:\n")
+cat("1. Neonatal UCell\n")
+cat("2. Adult UCell\n")
+cat("3. Neonatal AUCell\n")
+cat("4. Adult AUCell\n")
+
+```
+```{r}
+
+library(Seurat)
+library(dplyr)
+library(ggplot2)
+
+set.seed(1234)
+
+DefaultAssay(ucell_obj) <- "RNA"
+
+# ============================================================
+# 2. Inspect dataset labels
+# ============================================================
+
+cat("\nDataset labels:\n")
+print(table(ucell_obj$dataset, useNA = "ifany"))
+
+cat("\nCondition labels:\n")
+print(table(ucell_obj$condition, useNA = "ifany"))
+
+# ============================================================
+# 3. Identify neonatal and adult cells
+# ============================================================
+
+dataset_labels <- as.character(ucell_obj$dataset)
+
+neonate_cells <- colnames(ucell_obj)[
+  grepl("Neonate", dataset_labels, ignore.case = TRUE)
+]
+
+adult_cells <- colnames(ucell_obj)[
+  grepl("Adult", dataset_labels, ignore.case = TRUE)
+]
+
+# Check assignments
+if (length(neonate_cells) == 0) {
+  stop("No neonatal cells identified. Check dataset labels.")
+}
+
+if (length(adult_cells) == 0) {
+  stop("No adult cells identified. Check dataset labels.")
+}
+
+if (length(intersect(neonate_cells, adult_cells)) > 0) {
+  stop("Some cells were assigned to both datasets.")
+}
+
+unassigned_cells <- setdiff(
+  colnames(ucell_obj),
+  c(neonate_cells, adult_cells)
+)
+
+if (length(unassigned_cells) > 0) {
+  stop(
+    length(unassigned_cells),
+    " cells were not assigned to neonatal or adult. ",
+    "Inspect dataset labels before proceeding."
+  )
+}
+
+cat("\nNeonatal cells:", length(neonate_cells), "\n")
+cat("Adult cells:", length(adult_cells), "\n")
+
+# ============================================================
+# 4. Split into separate Seurat objects
+# ============================================================
+
+neonate_obj <- subset(
+  ucell_obj,
+  cells = neonate_cells
+)
+
+adult_obj <- subset(
+  ucell_obj,
+  cells = adult_cells
+)
+
+# ============================================================
+# 5. Define preprocessing function
+# ============================================================
+
+process_seurat_object <- function(
+    obj,
+    object_name,
+    dims = 1:30,
+    resolution = 0.4
+) {
+
+  cat("\n====================================\n")
+  cat("Processing:", object_name, "\n")
+  cat("Cells:", ncol(obj), "\n")
+  cat("====================================\n")
+
+  DefaultAssay(obj) <- "RNA"
+
+  # Remove old dimensional reductions and graphs
+  obj@reductions <- list()
+  obj@graphs <- list()
+  obj@neighbors <- list()
+
+  # ----------------------------------------------------------
+  # Normalize RNA expression
+  # ----------------------------------------------------------
+
+  obj <- NormalizeData(
+    obj,
+    normalization.method = "LogNormalize",
+    scale.factor = 10000,
+    verbose = TRUE
+  )
+
+  # ----------------------------------------------------------
+  # Identify highly variable genes
+  # ----------------------------------------------------------
+
+  obj <- FindVariableFeatures(
+    obj,
+    selection.method = "vst",
+    nfeatures = 3000,
+    verbose = TRUE
+  )
+
+  # ----------------------------------------------------------
+  # Scale variable genes
+  # ----------------------------------------------------------
+
+  obj <- ScaleData(
+    obj,
+    features = VariableFeatures(obj),
+    verbose = TRUE
+  )
+
+  # ----------------------------------------------------------
+  # PCA
+  # ----------------------------------------------------------
+
+  obj <- RunPCA(
+    obj,
+    features = VariableFeatures(obj),
+    npcs = 50,
+    verbose = TRUE
+  )
+
+  # ----------------------------------------------------------
+  # Nearest neighbours
+  # ----------------------------------------------------------
+
+  obj <- FindNeighbors(
+    obj,
+    reduction = "pca",
+    dims = dims,
+    verbose = TRUE
+  )
+
+  # ----------------------------------------------------------
+  # Clustering
+  # ----------------------------------------------------------
+
+  obj <- FindClusters(
+    obj,
+    resolution = resolution,
+    algorithm = 1,
+    verbose = TRUE
+  )
+
+  # ----------------------------------------------------------
+  # UMAP
+  # ----------------------------------------------------------
+
+  obj <- RunUMAP(
+    obj,
+    reduction = "pca",
+    dims = dims,
+    reduction.name = "umap",
+    reduction.key = "UMAP_",
+    seed.use = 1234,
+    verbose = TRUE
+  )
+
+  cat("\nCompleted:", object_name, "\n")
+  cat("Final cells:", ncol(obj), "\n")
+  cat("Clusters:", length(unique(Idents(obj))), "\n")
+
+  return(obj)
+}
+
+# ============================================================
+# 6. Independently process neonatal and adult objects
+# ============================================================
+
+neonate_obj <- process_seurat_object(
+  obj = neonate_obj,
+  object_name = "Neonatal",
+  dims = 1:30,
+  resolution = 0.4
+)
+
+adult_obj <- process_seurat_object(
+  obj = adult_obj,
+  object_name = "Adult",
+  dims = 1:30,
+  resolution = 0.4
+)
+
+# ============================================================
+# 7. Verify metadata and UCell scores
+# ============================================================
+
+focus_modules <- c(
+  "Q", "E", "D", "G", "W", "M", "B",
+  "Z", "X", "C", "F", "L"
+)
+
+nmf_score_cols <- paste0(
+  "Module_", focus_modules, "_UCell"
+)
+
+cat("\nMissing neonatal NMF scores:\n")
+print(setdiff(
+  nmf_score_cols,
+  colnames(neonate_obj@meta.data)
+))
+
+cat("\nMissing adult NMF scores:\n")
+print(setdiff(
+  nmf_score_cols,
+  colnames(adult_obj@meta.data)
+))
+
+cat("\nNeonatal annotations:\n")
+print(table(neonate_obj$final_annotations))
+
+cat("\nAdult annotations:\n")
+print(table(adult_obj$final_annotations))
+
+cat("\nNeonatal conditions:\n")
+print(table(neonate_obj$condition))
+
+cat("\nAdult conditions:\n")
+print(table(adult_obj$condition))
+
+# ============================================================
+# 8. Generate UMAP plots
+# ============================================================
+
+p_neonate <- DimPlot(
+  neonate_obj,
+  reduction = "umap",
+  group.by = "final_annotations",
+  label = TRUE,
+  repel = TRUE
+) +
+  ggtitle("Neonatal UMAP") +
+  theme_classic()
+
+p_adult <- DimPlot(
+  adult_obj,
+  reduction = "umap",
+  group.by = "final_annotations",
+  label = TRUE,
+  repel = TRUE
+) +
+  ggtitle("Adult UMAP") +
+  theme_classic()
+
+# Save UMAPs
+ggsave(
+  file.path(data_dir, "neonate_independent_UMAP.png"),
+  p_neonate,
+  width = 12,
+  height = 9,
+  dpi = 300
+)
+
+ggsave(
+  file.path(data_dir, "adult_independent_UMAP.png"),
+  p_adult,
+  width = 12,
+  height = 9,
+  dpi = 300
+)
+
+# ============================================================
+# 9. Save independently processed objects
+# ============================================================
+
+saveRDS(
+  neonate_obj,
+  file.path(data_dir, "neonate_UCell_NMF_processed.rds")
+)
+
+saveRDS(
+  adult_obj,
+  file.path(data_dir, "adult_UCell_NMF_processed.rds")
+)
+
+cat("\n====================================\n")
+cat("Both objects successfully processed!\n")
+cat("Neonatal cells:", ncol(neonate_obj), "\n")
+cat("Adult cells:", ncol(adult_obj), "\n")
+cat("====================================\n")
+
+```
+

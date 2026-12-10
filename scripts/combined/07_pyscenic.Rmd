@@ -1,0 +1,2836 @@
+---
+title: "pyscenic"
+output: html_document
+---
+
+```{r}
+library(SCopeLoomR)
+library(ggpubr)
+library(Seurat)
+```
+
+```{r}
+data_dir <- "../../data/combined"
+immune_dir <- "../../data/combined/pyscenic_immune/immune"
+nonimmune_dir <- "../../data/combined/pyscenic_nonimmune/non_immune"
+fig_dir <- "../../results/pyscenic"
+```
+
+
+```{r}
+nonimmune <- readRDS(file.path(data_dir, "non_immune_pyscenic_modified.rds"))
+```
+
+```{r}
+loom <- open_loom(file.path(nonimmune_dir, "SCENIC_OUTPUT.loom"))
+
+auc <- get_regulons_AUC(loom,column.attr.name='RegulonsAUC')
+
+regulons <- get_regulons(loom,column.attr.name='Regulons')
+
+apply(regulons,1,function(x)names(x[x!=0]))
+
+nonimmune[["AUC"]] <- CreateAssayObject(data = auc)
+close_loom(loom)
+rm("loom")
+```
+
+```{r}
+
+nonimmune <- NormalizeData(nonimmune)%>%
+  FindVariableFeatures() %>% 
+  ScaleData() %>% 
+  RunPCA() %>% 
+  RunUMAP(dims=1:20)
+
+  
+DimPlot(nonimmune, label=T) + NoLegend() 
+
+```
+```{r}
+deg <- wilcoxauc(X = GetAssayData(nonimmune,assay = "AUC",layer = 'data'),y=nonimmune@meta.data$final_annotations)
+top_markers(deg)
+```
+
+```{r}
+FeaturePlot(nonimmune,features = "E2f8(+)",assay = "AUC")
+```
+
+
+```{r}
+gene <- "Nr2f2(+)"
+df <- as.data.frame(nonimmune@reductions$umap@cell.embeddings)%>%
+  tibble::rownames_to_column("CellID")%>%
+  mutate(Expression=GetAssayData(nonimmune,assay = "AUC",layer = "data")[gene,CellID])%>%
+  .[sample(rownames(.),nrow(.),replace = F),]
+
+
+
+plot <- ggplot(df,aes(x=umap_1,y=umap_2))+
+  labs(x="UMAP 1",y="UMAP 2",fill="AUC Score",title=gene)+
+  geom_point_trace(aes(fill=Expression),stroke=0.5,color="darkgrey")+
+  theme_classic()+
+  scale_fill_gradient(low="white",high = "brown",limits=c(0,quantile(df$Expression,0.99)),
+                      oob = scales::squish
+                      )+
+  scale_color_manual(values=colors)+
+  theme(legend.position = "right",
+        plot.title = element_text(color="black",face="bold",size=30,hjust = 0.5),
+        legend.frame = element_rect(color="black"),
+        legend.ticks = element_line(color="black"),
+        legend.title.position = "left",
+        legend.title = element_text(color="black",angle = 90,hjust = 0.5,size=20),
+        legend.text = element_text(color="black",size=18),
+        axis.text = element_blank(),
+        legend.key.height = unit(1,'cm'),
+        axis.title = element_text(colour = "black",size=25),
+        axis.ticks = element_blank())
+
+ggsave(file.path(fig_dir, paste0(gene, "_umap.pdf")),plot,height = 10,width = 11)
+```
+
+
+```{r}
+annotations <- readxl::read_excel(file.path("../../results/final_figures/Colors.xlsx"),sheet = "Annotation")
+```
+```{r}
+deg <- wilcoxauc(X=GetAssayData(nonimmune,assay = "AUC",
+                                layer = "data"),
+                 y=nonimmune@meta.data$final_annotations)
+
+m <- top_markers(deg,2)%>%select(-rank)%>%as.list()%>%
+  .[annotations$Annotation]%>%unlist()%>%unique()
+
+
+```
+```{r}
+df <- DotPlot(object = nonimmune,features = m,group.by = "final_annotations",assay = "AUC")@data
+
+df$id <- as.character(df$id)
+
+df$Broad_Anno <- setNames(annotations$Broad_Group,annotations$Annotation)[df$id]
+
+df$Broad_Anno <- factor(df$Broad_Anno,
+                        levels=unique(annotations$Broad_Group),
+                        ordered = T)
+
+
+df$id <- factor(df$id,
+                levels=rev(annotations$Annotation),
+                ordered = T)
+
+df$features.plot <- as.character(df$features.plot)
+
+df$features.plot <- factor(df$features.plot,
+                levels=m,
+                ordered = T)
+
+df <- df %>% filter(pct.exp>0)
+
+```
+
+```{r}
+plot <- ggplot(df,aes(x=features.plot, y = id)) +
+  labs(x=NULL,y=NULL,fill="Scaled Average AUC Score")+
+  geom_tile(aes(fill=avg.exp.scaled))+
+  scale_x_discrete(expand = c(0,0))+
+  scale_y_discrete(expand = c(0,0))+
+  scale_fill_gradient2(low="blue",mid="white",high = "red")+
+  theme_bw()+
+  facet_grid(rows=vars(Broad_Anno),space="free",scales="free")+
+  theme(axis.text.x = element_text(color="black",angle = 90,hjust = 1,vjust = 0.5, size = 10,
+                                   face="plain"),
+        axis.text.y = element_text(color="black", size = 10 ),
+        panel.grid = element_blank(),
+        strip.text.y = element_text(color="black",angle = 270,hjust = 0.5,size=15),
+        strip.clip = "off", #to avoid cutting off
+        legend.position = "bottom",
+        legend.title.position = "top",
+        legend.title = element_text(color = "black", hjust= 0.5, size = 10),
+        legend.text = element_text(color='black',size=9),
+        legend.frame = element_rect(color="black"),
+        legend.ticks = element_line(color="black"),
+        strip.background = element_blank(),
+        )+
+  guides(fill=guide_colorbar(theme = theme(legend.key.width = unit(8,'cm'))))
+
+ggsave(file.path(fig_dir, "scenic_heatmap.pdf"), plot, height = 10, width = 10)
+```
+
+```{r}
+annotations <- readxl::read_excel(file.path("../../results/final_figures/Colors.xlsx"),sheet = "Annotation")
+```
+
+
+```{r}
+msc_ct <- annotations[annotations$Broad_Group=="Mesenchymal",]$Annotation
+
+obj <- subset(nonimmune, subset =final_annotations%in%msc_ct)%>%
+  NormalizeData()%>%
+  FindVariableFeatures() %>% 
+  ScaleData() %>% 
+  RunPCA() %>% 
+  RunUMAP(dims=1:20)
+
+DimPlot(object = obj,group.by = "")
+```
+
+
+```{r}
+mat <- GetAssayData(obj,assay = "AUC",layer = "data")
+
+df <- reshape2::melt(data = mat,as.is=TRUE)%>%
+  mutate(Age=setNames(obj@meta.data$dataset,rownames(obj@meta.data))[cells],
+         Condition=setNames(obj@meta.data$condition,rownames(obj@meta.data))[cells])
+  
+```
+
+```{r}
+tmp <- df%>%
+  filter(Condition=="Control")
+
+tmp$Age <- factor(tmp$Age,levels = c("Neonate","Adult"),ordered = T)
+stat.df <- compare_means(formula = value ~ Age, group.by = "regulons", data = tmp,method = "wilcox.test",p.adjust.method = "BH")
+
+
+stat.df <- stat.df%>%
+  filter(p.adj<0.05)%>%
+  arrange(p.adj)%>%
+  head(10)
+
+
+stat.df$y.position <- tmp %>%
+  group_by(regulons)%>%
+  summarise(m1=min(value),m2=max(value))%>%
+  mutate(ypos=0.1*(m2-m1)+m2)%>%
+  mutate(ypos=setNames(ypos,regulons))%>%
+  pull(ypos)%>%
+  .[stat.df$regulons]
+```
+
+```{r}
+colors <- c("Neonate"="dodgerblue","Adult"="firebrick2")
+plot <- tmp%>%
+  filter(regulons%in%stat.df$regulons)%>%
+  ggplot(aes(y=value,x=Age))+
+  labs(y="AUC Score",x=NULL,fill=NULL)+
+  geom_violin(aes(fill=Age))+
+  scale_fill_manual(values=colors)+
+  stat_pvalue_manual(data = stat.df,label = "p.signif",label.size = 8)+
+  scale_y_continuous(expand = expansion(mult=c(0,0.1)))+
+  facet_wrap(~regulons,scales="free",nrow=2)+
+  theme_classic()+
+  theme(strip.background = element_blank(),
+        strip.text = element_text(color="black",size=20),
+        strip.clip = "off",
+        axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.text.y = element_text(color="black",size=18),
+        axis.title = element_text(color="black",size=20),
+        legend.position = "bottom",
+        legend.text = element_text(color="black",size=19)
+        )+
+  guides(fill=guide_legend(theme=theme(legend.key.size = unit(0.5,"cm"))))
+
+ggsave(file.path(fig_dir, "violin_plots_top10_TF_control.png"), plot, height = 10, width = 15)
+```
+
+
+Injured
+
+```{r}
+tmp <- df%>%
+  filter(Condition=="Injured")
+
+tmp$Age <- factor(tmp$Age,levels = c("Neonate","Adult"),ordered = T)
+stat.df <- compare_means(formula = value ~ Age, group.by = "regulons", data = tmp,method = "wilcox.test",p.adjust.method = "BH")
+
+
+stat.df <- stat.df%>%
+  filter(p.adj<0.05)%>%
+  arrange(p.adj)%>%
+  head(10)
+
+
+stat.df$y.position <- tmp %>%
+  group_by(regulons)%>%
+  summarise(m1=min(value),m2=max(value))%>%
+  mutate(ypos=0.1*(m2-m1)+m2)%>%
+  mutate(ypos=setNames(ypos,regulons))%>%
+  pull(ypos)%>%
+  .[stat.df$regulons]
+```
+
+```{r}
+colors <- c("Neonate"="dodgerblue","Adult"="firebrick2")
+plot <- tmp%>%
+  filter(regulons%in%stat.df$regulons)%>%
+  ggplot(aes(y=value,x=Age))+
+  labs(y="AUC Score",x=NULL,fill=NULL)+
+  geom_violin(aes(fill=Age))+
+  scale_fill_manual(values=colors)+
+  stat_pvalue_manual(data = stat.df,label = "p.signif",label.size = 8)+
+  scale_y_continuous(expand = expansion(mult=c(0,0.1)))+
+  facet_wrap(~regulons,scales="free",nrow=2)+
+  theme_classic()+
+  theme(strip.background = element_blank(),
+        strip.text = element_text(color="black",size=20),
+        strip.clip = "off",
+        axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.text.y = element_text(color="black",size=18),
+        axis.title = element_text(color="black",size=20),
+        legend.position = "bottom",
+        legend.text = element_text(color="black",size=19)
+        )+
+  guides(fill=guide_legend(theme=theme(legend.key.size = unit(0.5,"cm"))))
+
+ggsave(file.path(fig_dir, "violin_plots_top10_TF_injured.png"), plot, height = 10, width = 15)
+```
+
+Control and Injured Heatmaps 
+
+```{r}
+msc_ct <- annotations[annotations$Broad_Group=="Mesenchymal",]$Annotation
+
+obj <- subset(
+  nonimmune,
+  subset = final_annotations %in% msc_ct & condition == "Injured"
+) %>%
+  NormalizeData() %>%
+  FindVariableFeatures() %>%
+  ScaleData() %>%
+  RunPCA() %>%
+  RunUMAP(dims = 1:20)
+```
+
+```{r}
+df <- DotPlot(object = obj,features = m,group.by = "final_annotations",assay = "AUC")@data
+
+df$id <- as.character(df$id)
+
+df$Broad_Anno <- setNames(annotations$Broad_Group,annotations$Annotation)[df$id]
+
+df$Broad_Anno <- factor(df$Broad_Anno,
+                        levels=unique(annotations$Broad_Group),
+                        ordered = T)
+
+
+df$id <- factor(df$id,
+                levels=rev(annotations$Annotation),
+                ordered = T)
+
+df$features.plot <- as.character(df$features.plot)
+
+df$features.plot <- factor(df$features.plot,
+                levels=m,
+                ordered = T)
+
+df <- df %>% filter(pct.exp>0)
+
+```
+
+```{r}
+plot <- ggplot(df,aes(x=features.plot, y = id)) +
+  labs(x=NULL,y=NULL,fill="Scaled Average AUC Score")+
+  geom_tile(aes(fill=avg.exp.scaled))+
+  scale_x_discrete(expand = c(0,0))+
+  scale_y_discrete(expand = c(0,0))+
+  scale_fill_gradient2(low="blue",mid="white",high = "red")+
+  theme_bw()+
+  facet_grid(rows=vars(Broad_Anno),space="free",scales="free")+
+  theme(axis.text.x = element_text(color="black",angle = 90,hjust = 1,vjust = 0.5, size = 10,
+                                   face="plain"),
+        axis.text.y = element_text(color="black", size = 10 ),
+        panel.grid = element_blank(),
+        strip.text.y = element_text(color="black",angle = 270,hjust = 0.5,size=15),
+        strip.clip = "off", #to avoid cutting off
+        legend.position = "bottom",
+        legend.title.position = "top",
+        legend.title = element_text(color = "black", hjust= 0.5, size = 10),
+        legend.text = element_text(color='black',size=9),
+        legend.frame = element_rect(color="black"),
+        legend.ticks = element_line(color="black"),
+        strip.background = element_blank(),
+        )+
+  guides(fill=guide_colorbar(theme = theme(legend.key.width = unit(8,'cm'))))
+
+ggsave(file.path(fig_dir, "injured_mes_scenic_heatmap.png"), plot, height = 10, width = 10)
+```
+
+```{r}
+# ============================================================
+# MESENCHYMAL SCENIC HEATMAP: CONTROL VS INJURED
+# ============================================================
+
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(Matrix)
+
+# ------------------------------------------------------------
+# 1. Identify mesenchymal cell populations
+# ------------------------------------------------------------
+
+msc_ct <- annotations[
+  annotations$Broad_Group == "Mesenchymal",
+]$Annotation
+
+
+# ------------------------------------------------------------
+# 2. Extract regulon AUC matrix
+# ------------------------------------------------------------
+
+auc_mat <- GetAssayData(
+  nonimmune,
+  assay = "AUC",
+  layer = "data"
+)
+
+# Keep selected regulons
+m <- intersect(m, rownames(auc_mat))
+
+auc_mat <- auc_mat[m, , drop = FALSE]
+
+
+# ------------------------------------------------------------
+# 3. Extract matching metadata
+# ------------------------------------------------------------
+
+meta <- nonimmune@meta.data[
+  colnames(auc_mat),
+  ,
+  drop = FALSE
+]
+
+# Keep mesenchymal cells and both conditions
+keep <- meta$final_annotations %in% msc_ct &
+  meta$condition %in% c("Control", "Injured")
+
+auc_mat <- auc_mat[, keep, drop = FALSE]
+meta <- meta[keep, , drop = FALSE]
+
+# Check cell numbers
+print(table(meta$condition, meta$final_annotations))
+
+
+# ------------------------------------------------------------
+# 4. Calculate average AUC per cell type and condition
+# ------------------------------------------------------------
+
+group_id <- interaction(
+  meta$condition,
+  meta$final_annotations,
+  drop = TRUE,
+  sep = "|||"
+)
+
+groups <- split(
+  seq_len(ncol(auc_mat)),
+  group_id
+)
+
+df <- lapply(names(groups), function(g) {
+
+  cells <- groups[[g]]
+
+  mean_auc <- Matrix::rowMeans(
+    auc_mat[, cells, drop = FALSE]
+  )
+
+  group_info <- strsplit(g, "\\|\\|\\|")[[1]]
+
+  data.frame(
+    Condition = group_info[1],
+    id = group_info[2],
+    features.plot = names(mean_auc),
+    avg_auc = as.numeric(mean_auc)
+  )
+
+}) %>%
+  bind_rows()
+
+
+# ------------------------------------------------------------
+# 5. Scale AUC scores jointly across conditions
+# ------------------------------------------------------------
+
+df <- df %>%
+  group_by(features.plot) %>%
+  mutate(
+    avg.exp.scaled = {
+      s <- sd(avg_auc, na.rm = TRUE)
+
+      if (is.na(s) || s == 0) {
+        rep(0, n())
+      } else {
+        as.numeric(scale(avg_auc))
+      }
+    }
+  ) %>%
+  ungroup()
+
+
+# ------------------------------------------------------------
+# 6. Add broad annotations
+# ------------------------------------------------------------
+
+df$Broad_Anno <- setNames(
+  annotations$Broad_Group,
+  annotations$Annotation
+)[df$id]
+
+df$Broad_Anno <- factor(
+  df$Broad_Anno,
+  levels = unique(annotations$Broad_Group),
+  ordered = TRUE
+)
+
+
+# ------------------------------------------------------------
+# 7. Set cell type ordering
+# ------------------------------------------------------------
+
+df$id <- factor(
+  df$id,
+  levels = rev(msc_ct),
+  ordered = TRUE
+)
+
+
+# ------------------------------------------------------------
+# 8. Set regulon ordering
+# ------------------------------------------------------------
+
+df$features.plot <- factor(
+  df$features.plot,
+  levels = m,
+  ordered = TRUE
+)
+
+
+# ------------------------------------------------------------
+# 9. Set condition ordering
+# ------------------------------------------------------------
+
+df$Condition <- factor(
+  df$Condition,
+  levels = c("Control", "Injured")
+)
+
+
+# ------------------------------------------------------------
+# 10. Generate heatmap using original plotting style
+# ------------------------------------------------------------
+
+plot <- ggplot(
+  df,
+  aes(x = features.plot, y = id)
+) +
+
+  labs(
+    x = NULL,
+    y = NULL,
+    fill = "Scaled Average AUC Score"
+  ) +
+
+  geom_tile(
+    aes(fill = avg.exp.scaled)
+  ) +
+
+  scale_x_discrete(
+    expand = c(0, 0),
+    drop = FALSE
+  ) +
+
+  scale_y_discrete(
+    expand = c(0, 0),
+    drop = FALSE
+  ) +
+
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0,
+    limits = c(-2.5, 2.5),
+    oob = scales::squish
+  ) +
+
+  theme_bw() +
+
+  facet_grid(
+    rows = vars(Broad_Anno),
+    cols = vars(Condition),
+    space = "free",
+    scales = "free"
+  ) +
+
+  theme(
+    axis.text.x = element_text(
+      color = "black",
+      angle = 90,
+      hjust = 1,
+      vjust = 0.5,
+      size = 10,
+      face = "plain"
+    ),
+
+    axis.text.y = element_text(
+      color = "black",
+      size = 10
+    ),
+
+    panel.grid = element_blank(),
+
+    strip.text.y = element_text(
+      color = "black",
+      angle = 270,
+      hjust = 0.5,
+      size = 15
+    ),
+
+    strip.text.x = element_text(
+      color = "black",
+      face = "bold",
+      size = 12
+    ),
+
+    strip.clip = "off",
+
+    legend.position = "bottom",
+
+    legend.title.position = "top",
+
+    legend.title = element_text(
+      color = "black",
+      hjust = 0.5,
+      size = 10
+    ),
+
+    legend.text = element_text(
+      color = "black",
+      size = 9
+    ),
+
+    legend.frame = element_rect(
+      color = "black"
+    ),
+
+    legend.ticks = element_line(
+      color = "black"
+    ),
+
+    strip.background = element_blank()
+  ) +
+
+  guides(
+    fill = guide_colorbar(
+      theme = theme(
+        legend.key.width = unit(8, "cm")
+      )
+    )
+  )
+
+
+# ------------------------------------------------------------
+# 11. Save figure
+# ------------------------------------------------------------
+
+ggsave(
+  file.path(
+    fig_dir,
+    "mesenchymal_scenic_control_vs_injured.png"
+  ),
+  plot,
+  height = 10,
+  width = 15,
+  dpi = 300
+)
+
+plot
+```
+```{r}
+# ============================================================
+# DIFFERENTIAL SCENIC REGULON ACTIVITY
+# INJURED - CONTROL
+# ============================================================
+
+# 1. Calculate difference in average AUC
+
+delta_df <- df %>%
+  select(
+    Condition,
+    id,
+    Broad_Anno,
+    features.plot,
+    avg_auc
+  ) %>%
+  pivot_wider(
+    names_from = Condition,
+    values_from = avg_auc
+  ) %>%
+  mutate(
+    delta_AUC = Injured - Control
+  )
+
+
+# 2. Determine symmetric colour scale
+
+max_delta <- max(
+  abs(delta_df$delta_AUC),
+  na.rm = TRUE
+)
+
+
+# 3. Generate differential heatmap
+
+plot_delta <- ggplot(
+  delta_df,
+  aes(x = features.plot, y = id)
+) +
+
+  labs(
+    x = NULL,
+    y = NULL,
+    fill = "Difference in AUC\n(Injured - Control)"
+  ) +
+
+  geom_tile(
+    aes(fill = delta_AUC)
+  ) +
+
+  scale_x_discrete(
+    expand = c(0, 0)
+  ) +
+
+  scale_y_discrete(
+    expand = c(0, 0)
+  ) +
+
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0,
+    limits = c(-max_delta, max_delta)
+  ) +
+
+  theme_bw() +
+
+  facet_grid(
+    rows = vars(Broad_Anno),
+    space = "free",
+    scales = "free"
+  ) +
+
+  theme(
+    axis.text.x = element_text(
+      color = "black",
+      angle = 90,
+      hjust = 1,
+      vjust = 0.5,
+      size = 10
+    ),
+
+    axis.text.y = element_text(
+      color = "black",
+      size = 10
+    ),
+
+    panel.grid = element_blank(),
+
+    strip.text.y = element_text(
+      color = "black",
+      angle = 270,
+      size = 15
+    ),
+
+    strip.clip = "off",
+
+    legend.position = "bottom",
+
+    legend.title.position = "top",
+
+    legend.title = element_text(
+      color = "black",
+      size = 10
+    ),
+
+    strip.background = element_blank()
+  ) +
+
+  guides(
+    fill = guide_colorbar(
+      theme = theme(
+        legend.key.width = unit(8, "cm")
+      )
+    )
+  )
+
+
+# 4. Save figure
+
+ggsave(
+  file.path(
+    fig_dir,
+    "mesenchymal_scenic_delta_AUC.png"
+  ),
+  plot_delta,
+  height = 10,
+  width = 10,
+  dpi = 300
+)
+
+plot_delta
+```
+```{r}
+gene_sets <- readRDS(file.path(data_dir, "all_gene_sets_refined.rds"))
+
+# Inspect gene-set names and sizes
+
+names(gene_sets)
+
+sapply(gene_sets, length)
+
+# Check example genes
+lapply(gene_sets, head)
+```
+```{r}
+# Print all genes in the smaller mechanotransduction signatures
+
+gene_sets[c(
+  "YAP_TEAD",
+  "Integrin_FAK",
+  "RhoA_ROCK",
+  "Myofibroblast",
+  "GOBP_FIBROBLAST_ACTIVATION"
+)]
+```
+```{r}
+# Load pySCENIC regulon/motif results
+
+reg <- read.csv(
+  file.path(nonimmune_dir, "reg.csv"),
+  skip = 3,
+  header = FALSE,
+  stringsAsFactors = FALSE,
+  check.names = FALSE
+)
+
+colnames(reg) <- c(
+  "TF",
+  "MotifID",
+  "AUC",
+  "NES",
+  "MotifSimilarityQvalue",
+  "OrthologousIdentity",
+  "Annotation",
+  "Context",
+  "TargetGenes",
+  "RankAtMax"
+)
+
+# Inspect
+dim(reg)
+head(reg)
+```
+```{r}
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(purrr)
+library(tibble)
+
+# Parse the target genes and their weights from each motif entry
+target_long <- reg %>%
+  mutate(
+    target_pairs = str_extract_all(
+      TargetGenes,
+      "'[^']+',\\s*[0-9.eE+-]+"
+    )
+  ) %>%
+  select(TF, MotifID, NES, target_pairs) %>%
+  unnest_longer(target_pairs) %>%
+  mutate(
+    target_gene = str_extract(target_pairs, "(?<=')[^']+"),
+    target_weight = as.numeric(
+      str_extract(target_pairs, "[0-9.eE+-]+$")
+    )
+  ) %>%
+  filter(!is.na(target_gene))
+
+# Inspect parsed results
+head(target_long)
+
+# Check number of unique target genes
+n_distinct(target_long$target_gene)
+
+# Check number of predicted targets per TF
+target_long %>%
+  distinct(TF, target_gene) %>%
+  count(TF, sort = TRUE)
+```
+```{r}
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(tibble)
+library(ggplot2)
+
+# --------------------------------------------------
+# 1. Consolidate predicted targets by TF
+# --------------------------------------------------
+
+# Keep one entry per TF-target pair.
+# Retain the maximum predicted target weight across motifs.
+tf_targets <- target_long %>%
+  group_by(TF, target_gene) %>%
+  summarise(
+    target_weight = max(target_weight, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# --------------------------------------------------
+# 2. Calculate overlap with mechanotransduction sets
+# --------------------------------------------------
+
+overlap_results <- map_dfr(names(gene_sets), function(gs) {
+
+  genes <- unique(gene_sets[[gs]])
+
+  tf_targets %>%
+    group_by(TF) %>%
+    summarise(
+      n_predicted_targets = n_distinct(target_gene),
+      n_overlap = sum(target_gene %in% genes),
+      overlap_genes = paste(
+        sort(unique(target_gene[target_gene %in% genes])),
+        collapse = ", "
+      ),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      gene_set = gs,
+      gene_set_size = length(genes),
+      gene_set_coverage = n_overlap / gene_set_size,
+      target_coverage = n_overlap / n_predicted_targets,
+      jaccard = n_overlap /
+        (n_predicted_targets + gene_set_size - n_overlap)
+    )
+})
+
+# --------------------------------------------------
+# 3. Inspect strongest TF-gene set connections
+# --------------------------------------------------
+
+overlap_results %>%
+  filter(n_overlap > 0) %>%
+  arrange(gene_set, desc(n_overlap)) %>%
+  print(n = 50)
+
+# --------------------------------------------------
+# 4. Save results
+# --------------------------------------------------
+
+write.csv(
+  overlap_results,
+  file.path(fig_dir, "TF_mechanotransduction_target_overlaps.csv"),
+  row.names = FALSE
+)
+```
+
+```{r}
+# Select TFs with at least one overlapping target
+top_tfs <- overlap_results %>%
+  group_by(TF) %>%
+  summarise(
+    total_overlap = sum(n_overlap),
+    .groups = "drop"
+  ) %>%
+  filter(total_overlap > 0) %>%
+  slice_max(total_overlap, n = 30) %>%
+  pull(TF)
+
+# --------------------------------------------------
+# Shorten pathway names
+# --------------------------------------------------
+
+pathway_labels <- c(
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION" = "ECM Organization",
+  "GOBP_FIBROBLAST_ACTIVATION" = "Fibroblast Activation",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION" = "EMT",
+  "HALLMARK_INFLAMMATORY_RESPONSE" = "Inflammation",
+  "HALLMARK_TGF_BETA_SIGNALING" = "TGF-beta Signaling",
+  "Integrin_FAK" = "Integrin/FAK",
+  "Myofibroblast" = "Myofibroblast",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS" = "TGF-beta/SMAD",
+  "RhoA_ROCK" = "RhoA/ROCK",
+  "YAP_TEAD" = "YAP/TEAD"
+)
+
+# --------------------------------------------------
+# Prepare heatmap data
+# --------------------------------------------------
+
+heatmap_data <- overlap_results %>%
+  filter(TF %in% top_tfs) %>%
+  mutate(
+    gene_set_label = recode(gene_set, !!!pathway_labels)
+  )
+
+# Preserve pathway order
+heatmap_data$gene_set_label <- factor(
+  heatmap_data$gene_set_label,
+  levels = unname(pathway_labels)
+)
+
+# --------------------------------------------------
+# Plot
+# --------------------------------------------------
+
+p_overlap <- ggplot(
+  heatmap_data,
+  aes(
+    x = gene_set_label,
+    y = TF,
+    fill = n_overlap
+  )
+) +
+  geom_tile(
+    color = "white",
+    linewidth = 0.3
+  ) +
+  scale_fill_gradient(
+    low = "#F2F5FA",
+    high = "#245A8D",
+    name = "Overlapping\ntargets"
+  ) +
+  labs(
+    title = "Predicted TF Targets Overlapping Mechanotransduction Pathways",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 10
+    ),
+    axis.text.y = element_text(size = 10),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14
+    ),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9),
+    axis.ticks = element_blank()
+  )
+
+p_overlap
+
+ggsave(
+  file.path(fig_dir, "TF_mechanotransduction_overlap_heatmap.png"),
+  p_overlap,
+  width = 10,
+  height = 8,
+  dpi = 300
+)
+```
+```{r}
+p_coverage <- ggplot(
+  heatmap_data,
+  aes(
+    x = gene_set_label,
+    y = TF,
+    fill = gene_set_coverage * 100
+  )
+) +
+  geom_tile(color = "white", linewidth = 0.3) +
+  scale_fill_gradient(
+    low = "#F2F5FA",
+    high = "#245A8D",
+    name = "Gene-set\ncoverage (%)"
+  ) +
+  labs(
+    title = "Coverage of Mechanotransduction Gene Sets by Predicted TF Targets",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 10
+    ),
+    axis.text.y = element_text(size = 10),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14
+    ),
+    axis.ticks = element_blank()
+  )
+
+p_coverage
+
+ggsave(
+  file.path(fig_dir, "TF_mechanotransduction_coverage_heatmap.png"),
+  p_coverage,
+  width = 10,
+  height = 8,
+  dpi = 300
+)
+```
+```{r}
+# Core TGF-beta signalling genes
+tgfb_core <- c(
+  "Tgfb1",
+  "Tgfb2",
+  "Tgfb3",
+  "Tgfbr1",
+  "Tgfbr2",
+  "Tgfbr3",
+  "Smad2",
+  "Smad3",
+  "Smad4"
+)
+
+# Add to existing gene sets
+gene_sets[["TGFb_Core"]] <- tgfb_core
+```
+
+```{r}
+# Consolidate predicted targets by TF
+tf_targets <- target_long %>%
+  group_by(TF, target_gene) %>%
+  summarise(
+    target_weight = max(target_weight, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Calculate overlaps for all gene sets
+overlap_results <- purrr::map_dfr(
+  names(gene_sets),
+  function(gs) {
+
+    genes <- unique(gene_sets[[gs]])
+
+    tf_targets %>%
+      group_by(TF) %>%
+      summarise(
+        n_predicted_targets = n_distinct(target_gene),
+        n_overlap = sum(target_gene %in% genes),
+        overlap_genes = paste(
+          sort(unique(target_gene[target_gene %in% genes])),
+          collapse = ", "
+        ),
+        .groups = "drop"
+      ) %>%
+      mutate(
+        gene_set = gs,
+        gene_set_size = length(genes),
+        gene_set_coverage = n_overlap / gene_set_size,
+        target_coverage = n_overlap / n_predicted_targets,
+        jaccard = n_overlap /
+          (n_predicted_targets + gene_set_size - n_overlap)
+      )
+  }
+)
+```
+
+```{r}
+# Shortened pathway labels
+pathway_labels <- c(
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION" = "ECM Organization",
+  "GOBP_FIBROBLAST_ACTIVATION" = "Fibroblast Activation",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION" = "EMT",
+  "HALLMARK_INFLAMMATORY_RESPONSE" = "Inflammation",
+  "HALLMARK_TGF_BETA_SIGNALING" = "TGF-beta Signaling",
+  "Integrin_FAK" = "Integrin/FAK",
+  "Myofibroblast" = "Myofibroblast",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS" = "TGF-beta/SMAD",
+  "RhoA_ROCK" = "RhoA/ROCK",
+  "YAP_TEAD" = "YAP/TEAD",
+  "TGFb_Core" = "TGF-beta Core"
+)
+
+# Select top 30 TFs based on total raw overlaps
+top_tfs <- overlap_results %>%
+  group_by(TF) %>%
+  summarise(
+    total_overlap = sum(n_overlap),
+    .groups = "drop"
+  ) %>%
+  filter(total_overlap > 0) %>%
+  slice_max(total_overlap, n = 30) %>%
+  pull(TF)
+
+# Prepare plotting data
+heatmap_data <- overlap_results %>%
+  filter(TF %in% top_tfs) %>%
+  mutate(
+    gene_set_label = recode(
+      gene_set,
+      !!!pathway_labels
+    )
+  )
+
+# Set pathway order
+heatmap_data$gene_set_label <- factor(
+  heatmap_data$gene_set_label,
+  levels = unname(pathway_labels)
+)
+
+# Plot
+p_coverage <- ggplot(
+  heatmap_data,
+  aes(
+    x = gene_set_label,
+    y = TF,
+    fill = gene_set_coverage * 100
+  )
+) +
+  geom_tile(
+    color = "white",
+    linewidth = 0.3
+  ) +
+  scale_fill_gradient(
+    low = "#FFF5F5",
+    high = "#B2182B",
+    name = "Gene-set\ncoverage (%)"
+  ) +
+  labs(
+    title = "Coverage of Mechanotransduction Gene Sets by Predicted TF Targets",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 10
+    ),
+    axis.text.y = element_text(size = 10),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14
+    ),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9),
+    axis.ticks = element_blank()
+  )
+
+p_coverage
+
+ggsave(
+  file.path(
+    fig_dir,
+    "TF_mechanotransduction_coverage_heatmap.png"
+  ),
+  p_coverage,
+  width = 11,
+  height = 8,
+  dpi = 300
+)
+```
+```{r}
+library(Seurat)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+
+# --------------------------------------------------
+# 1. Extract regulon AUC matrix
+# --------------------------------------------------
+
+auc_mat <- GetAssayData(
+  nonimmune,
+  assay = "AUC",
+  layer = "data"
+)
+
+# Check dimensions and regulon names
+dim(auc_mat)
+head(rownames(auc_mat))
+
+# --------------------------------------------------
+# 2. Select the candidate TFs
+# --------------------------------------------------
+
+# Use the TFs selected for your target-overlap heatmap
+selected_tfs <- top_tfs
+
+# Identify TF names associated with each regulon
+regulon_names <- rownames(auc_mat)
+regulon_tfs <- sub("\\([+-]\\)$", "", regulon_names)
+
+# Prefer positive regulons when available
+positive_regulons <- grepl("\\(\\+\\)$", regulon_names)
+
+if (any(positive_regulons)) {
+  selected_rows <- positive_regulons &
+    regulon_tfs %in% selected_tfs
+} else {
+  selected_rows <- regulon_tfs %in% selected_tfs
+}
+
+auc_selected <- auc_mat[selected_rows, , drop = FALSE]
+
+# Check which TFs were matched
+matched_tfs <- unique(
+  sub("\\([+-]\\)$", "", rownames(auc_selected))
+)
+
+cat("Selected TFs:", length(selected_tfs), "\n")
+cat("Matched TFs:", length(matched_tfs), "\n")
+
+setdiff(selected_tfs, matched_tfs)
+```
+```{r}
+# --------------------------------------------------
+# 3. Convert AUC matrix to long format
+# --------------------------------------------------
+
+auc_long <- as.data.frame(
+  as.matrix(auc_selected)
+) %>%
+  tibble::rownames_to_column("regulon") %>%
+  tidyr::pivot_longer(
+    cols = -regulon,
+    names_to = "cell_id",
+    values_to = "AUC"
+  ) %>%
+  mutate(
+    TF = sub("\\([+-]\\)$", "", regulon)
+  )
+
+# --------------------------------------------------
+# 4. Extract matching metadata
+# --------------------------------------------------
+
+metadata <- nonimmune@meta.data %>%
+  tibble::rownames_to_column("cell_id") %>%
+  select(
+    cell_id,
+    dataset,
+    condition,
+    final_annotations
+  )
+
+# --------------------------------------------------
+# 5. Join AUC scores with metadata
+# --------------------------------------------------
+
+auc_combined <- auc_long %>%
+  inner_join(metadata, by = "cell_id") %>%
+  filter(
+    dataset %in% c("Neonate", "Adult"),
+    condition %in% c("Control", "Injured")
+  )
+
+# Check group distributions
+table(auc_combined$dataset, auc_combined$condition)
+
+# --------------------------------------------------
+# 6. Calculate mean AUC
+# --------------------------------------------------
+
+auc_summary <- auc_combined %>%
+  group_by(
+    TF,
+    dataset,
+    condition,
+    final_annotations
+  ) %>%
+  summarise(
+    mean_AUC = mean(AUC, na.rm = TRUE),
+    n_cells = n(),
+    .groups = "drop"
+  )
+
+# Inspect results
+head(auc_summary)
+
+# Check dimensions
+dim(auc_summary)
+```
+```{r}
+# --------------------------------------------------
+# 7. Filter groups with fewer than 20 cells
+# --------------------------------------------------
+
+auc_summary_filtered <- auc_summary %>%
+  filter(n_cells >= 20)
+
+# Check how many groups remain
+dim(auc_summary_filtered)
+
+# Check remaining cell counts
+summary(auc_summary_filtered$n_cells)
+
+# --------------------------------------------------
+# 8. Calculate Z-scores for each TF
+# --------------------------------------------------
+
+auc_summary_filtered <- auc_summary_filtered %>%
+  group_by(TF) %>%
+  mutate(
+    AUC_zscore = ifelse(
+      sd(mean_AUC, na.rm = TRUE) > 0,
+      as.numeric(scale(mean_AUC)),
+      0
+    )
+  ) %>%
+  ungroup()
+```
+```{r}
+# --------------------------------------------------
+# 8. Calculate Z-scores for each TF
+# --------------------------------------------------
+
+# --------------------------------------------------
+# Recalculate Z-scores correctly
+# --------------------------------------------------
+
+auc_summary_filtered <- auc_summary_filtered %>%
+  ungroup() %>%
+  group_by(TF) %>%
+  mutate(
+    AUC_zscore = if (sd(mean_AUC, na.rm = TRUE) > 0) {
+      as.numeric(scale(mean_AUC))
+    } else {
+      rep(0, n())
+    }
+  ) %>%
+  ungroup()
+
+# --------------------------------------------------
+# 9. Set ordering
+# --------------------------------------------------
+
+celltype_order <- sort(unique(
+  auc_summary_filtered$final_annotations
+))
+
+tf_order <- selected_tfs[
+  selected_tfs %in% unique(auc_summary_filtered$TF)
+]
+
+auc_summary_filtered <- auc_summary_filtered %>%
+  mutate(
+    TF = factor(TF, levels = rev(tf_order)),
+    final_annotations = factor(
+      final_annotations,
+      levels = celltype_order
+    ),
+    dataset = factor(
+      dataset,
+      levels = c("Neonate", "Adult")
+    ),
+    condition = factor(
+      condition,
+      levels = c("Control", "Injured")
+    )
+  )
+
+# --------------------------------------------------
+# 10. Generate heatmap
+# --------------------------------------------------
+
+p_auc <- ggplot(
+  auc_summary_filtered,
+  aes(
+    x = final_annotations,
+    y = TF,
+    fill = AUC_zscore
+  )
+) +
+  geom_tile(
+    color = "white",
+    linewidth = 0.3
+  ) +
+  facet_grid(
+    condition ~ dataset,
+    scales = "free_x",
+    space = "free_x"
+  ) +
+  scale_fill_gradient2(
+    low = "#2166AC",
+    mid = "white",
+    high = "#B2182B",
+    midpoint = 0,
+    name = "Regulon\nactivity (Z-score)"
+  ) +
+  labs(
+    title = "Age- and Condition-Specific Transcription Factor Activity",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 9
+    ),
+    axis.text.y = element_text(size = 9),
+    strip.text = element_text(face = "bold", size = 11),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14
+    ),
+    axis.ticks = element_blank()
+  )
+
+p_auc
+
+ggsave(
+  file.path(fig_dir, "TF_regulon_AUC_age_condition_heatmap.png"),
+  p_auc,
+  width = 13,
+  height = 10,
+  dpi = 300
+)
+
+
+```
+```{r}
+# Use your established annotation order
+celltype_order <- annotations$Annotation
+
+# Keep only cell types present in the AUC summary
+celltype_order_used <- celltype_order[
+  celltype_order %in%
+    unique(as.character(auc_summary_filtered$final_annotations))
+]
+
+# Apply consistent ordering
+auc_summary_filtered <- auc_summary_filtered %>%
+  mutate(
+    final_annotations = factor(
+      as.character(final_annotations),
+      levels = celltype_order_used
+    )
+  )
+
+# Check ordering
+levels(auc_summary_filtered$final_annotations)
+```
+```{r}
+# Rebuild from the original, unmodified summary
+auc_summary_filtered <- auc_summary %>%
+  filter(n_cells >= 20)
+
+# Recalculate Z-scores correctly
+auc_summary_filtered <- auc_summary_filtered %>%
+  group_by(TF) %>%
+  mutate(
+    AUC_zscore = if (sd(mean_AUC, na.rm = TRUE) > 0) {
+      as.numeric(scale(mean_AUC))
+    } else {
+      rep(0, n())
+    }
+  ) %>%
+  ungroup()
+```
+
+```{r}
+# Your established biological annotation order
+celltype_order <- as.character(annotations$Annotation)
+
+# Keep annotations represented in the dataset
+celltype_order_used <- celltype_order[
+  celltype_order %in%
+    unique(as.character(auc_summary_filtered$final_annotations))
+]
+
+# Apply ordering
+auc_summary_filtered <- auc_summary_filtered %>%
+  mutate(
+    final_annotations = factor(
+      final_annotations,
+      levels = celltype_order_used
+    )
+  )
+
+# Verify
+levels(auc_summary_filtered$final_annotations)
+
+# Confirm no labels were lost
+sum(is.na(auc_summary_filtered$final_annotations))
+```
+```{r}
+# Extract all mesenchymal cell types from the annotation table
+mesenchymal_types <- annotations %>%
+  filter(Broad_Group == "Mesenchymal") %>%
+  pull(Annotation)
+
+mesenchymal_types
+```
+# plot heatmap function
+```{r}
+plot_regulon_heatmap <- function(plot_data, age_group,
+                                 mesenchymal_only = FALSE) {
+
+  age_data <- plot_data %>%
+    filter(dataset == age_group)
+
+  # Restrict to mesenchymal populations when requested
+  if (mesenchymal_only) {
+    age_data <- age_data %>%
+      filter(as.character(final_annotations) %in% mesenchymal_types)
+  }
+
+  # Preserve annotation order
+  present_types <- celltype_order[
+    celltype_order %in% unique(as.character(age_data$final_annotations))
+  ]
+
+  age_data <- age_data %>%
+    mutate(
+      final_annotations = factor(final_annotations, levels = present_types),
+      condition = factor(condition, levels = c("Control", "Injured"))
+    )
+
+  p <- ggplot(
+    age_data,
+    aes(x = final_annotations, y = TF, fill = AUC_zscore)
+  ) +
+    geom_tile(color = "white", linewidth = 0.3) +
+    facet_grid(. ~ condition, scales = "free_x", space = "free_x") +
+    scale_fill_gradient2(
+      low = "#2166AC",
+      mid = "white",
+      high = "#B2182B",
+      midpoint = 0,
+      limits = c(-2.5, 2.5),
+      oob = scales::squish,
+      name = "Regulon activity\n(Z-score)"
+    ) +
+    labs(
+      title = paste0(
+        age_group,
+        ifelse(
+          mesenchymal_only,
+          " Mesenchymal Regulon Activity",
+          " Regulon Activity Across Cell Types"
+        )
+      ),
+      x = NULL,
+      y = NULL
+    ) +
+    theme_classic() +
+    theme(
+      axis.text.x = element_text(angle = 55, hjust = 1, vjust = 1, size = 9),
+      axis.text.y = element_text(size = 9),
+      strip.text = element_text(face = "bold", size = 12),
+      plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+      axis.ticks = element_blank(),
+      panel.spacing.x = grid::unit(0.5, "cm")
+    )
+
+  return(p)
+}
+```
+
+```{r}
+p_neonate_all <- plot_regulon_heatmap(auc_summary_filtered, "Neonate")
+p_adult_all   <- plot_regulon_heatmap(auc_summary_filtered, "Adult")
+
+p_neonate_mes <- plot_regulon_heatmap(
+  auc_summary_filtered, "Neonate", mesenchymal_only = TRUE
+)
+
+p_adult_mes <- plot_regulon_heatmap(
+  auc_summary_filtered, "Adult", mesenchymal_only = TRUE
+)
+```
+
+```{r}
+# Create output directory if it doesn't already exist
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Save all four heatmaps
+ggsave(
+  file.path(fig_dir, "Neonate_All_CellTypes_Regulon_Heatmap.png"),
+  plot = p_neonate_all,
+  width = 16, height = 10, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_All_CellTypes_Regulon_Heatmap.png"),
+  plot = p_adult_all,
+  width = 16, height = 10, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Neonate_Mesenchymal_Regulon_Heatmap.png"),
+  plot = p_neonate_mes,
+  width = 14, height = 9, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_Mesenchymal_Regulon_Heatmap.png"),
+  plot = p_adult_mes,
+  width = 14, height = 9, dpi = 300
+)
+
+# Create output directory if it doesn't already exist
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Save all four heatmaps
+ggsave(
+  file.path(fig_dir, "Neonate_All_CellTypes_Regulon_Heatmap.png"),
+  plot = p_neonate_all,
+  width = 16, height = 10, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_All_CellTypes_Regulon_Heatmap.png"),
+  plot = p_adult_all,
+  width = 16, height = 10, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Neonate_Mesenchymal_Regulon_Heatmap.png"),
+  plot = p_neonate_mes,
+  width = 14, height = 9, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_Mesenchymal_Regulon_Heatmap.png"),
+  plot = p_adult_mes,
+  width = 14, height = 9, dpi = 300
+)
+```
+
+```{r}
+library(UCell)
+
+nonimmune <- AddModuleScore_UCell(
+  nonimmune,
+  features = gene_sets,
+  assay = "RNA"
+)
+
+# Identify generated UCell scores
+ucell_cols <- grep(
+  "_UCell$",
+  colnames(nonimmune@meta.data),
+  value = TRUE
+)
+
+# Confirm all 12 signatures were scored
+print(ucell_cols)
+length(ucell_cols)
+
+# Inspect score distributions
+summary(nonimmune@meta.data[, ucell_cols, drop = FALSE])
+
+# Save updated object
+saveRDS(
+  nonimmune,
+  file = file.path(data_dir, "non_immune_annotated_UCell.rds")
+)
+```
+```{r}
+# Extract AUCell matrix
+auc_mat <- GetAssayData(
+  nonimmune,
+  assay = "AUC",
+  layer = "data"
+)
+
+# Confirm cell barcode alignment
+all(colnames(auc_mat) %in% rownames(nonimmune@meta.data))
+
+# Confirm candidate TFs
+length(selected_tfs)
+selected_tfs
+```
+```{r}
+# -----------------------------------------
+# 1. Original marker TFs
+# -----------------------------------------
+
+original_marker_table <- data.frame(
+  TF = original_marker_tfs,
+  original_marker = TRUE
+)
+
+# -----------------------------------------
+# 2. Coverage-based TFs
+# -----------------------------------------
+
+coverage_table <- data.frame(
+  TF = selected_tfs,
+  coverage_candidate = TRUE
+)
+
+# -----------------------------------------
+# 3. Mean mesenchymal AUCell activity
+# -----------------------------------------
+
+overall_activity <- auc_mesenchymal %>%
+  group_by(TF) %>%
+  summarise(
+    mean_AUCell = mean(AUCell, na.rm = TRUE),
+    median_AUCell = median(AUCell, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# -----------------------------------------
+# 4. Injury-associated changes
+# -----------------------------------------
+
+injury_changes <- auc_injury_changes %>%
+  select(
+    TF,
+    dataset,
+    injury_difference
+  ) %>%
+  pivot_wider(
+    names_from = dataset,
+    values_from = injury_difference,
+    names_prefix = "injury_change_"
+  )
+
+# -----------------------------------------
+# 5. Combine evidence
+# -----------------------------------------
+
+tf_candidate_table <- full_join(
+  original_marker_table,
+  coverage_table,
+  by = "TF"
+) %>%
+  left_join(overall_activity, by = "TF") %>%
+  left_join(injury_changes, by = "TF") %>%
+  mutate(
+    original_marker = replace_na(original_marker, FALSE),
+    coverage_candidate = replace_na(coverage_candidate, FALSE)
+  ) %>%
+  arrange(desc(original_marker),
+          desc(coverage_candidate),
+          desc(mean_AUCell))
+
+tf_candidate_table
+
+# Save candidate table
+write.csv(
+  tf_candidate_table,
+  file.path(fig_dir, "Consolidated_TF_Candidate_Evidence.csv"),
+  row.names = FALSE
+)
+```
+```{r}
+selected_tfs_final <- c(
+  # Supported by both original analyses
+  "Egr1",
+  "Creb3l1",
+  "Klf6",
+  "Klf9",
+  "Xbp1",
+  "Nfe2l2",
+
+  # High regulon activity / coverage candidates
+  "Junb",
+  "Jund",
+  "Cebpd",
+  "Cebpb",
+  "Klf4",
+  "Fosl2",
+  "Hif1a",
+  "Ebf1",
+  "Bach1",
+
+  # Injury-associated candidates
+  "Foxp1",
+  "Runx1",
+  "Nfkb1",
+  "Zfp354c",
+
+  # Original cell-type marker candidates
+  "Pbx1",
+  "Dbp",
+  "Klf3",
+  "Sox9",
+  "Nr2f2",
+  "Pparg"
+)
+
+length(selected_tfs_final)
+```
+
+```{r}
+selected_tfs_final <- c(
+  "Egr1", "Creb3l1", "Klf6", "Klf9", "Xbp1", "Nfe2l2",
+  "Junb", "Jund", "Cebpd", "Cebpb", "Klf4", "Fosl2",
+  "Hif1a", "Ebf1", "Bach1",
+  "Foxp1", "Runx1", "Nfkb1", "Zfp354c",
+  "Pbx1", "Dbp", "Klf3", "Sox9", "Nr2f2", "Pparg"
+)
+
+length(selected_tfs_final)
+```
+```{r}
+# Extract AUCell matrix
+auc_mat <- GetAssayData(
+  nonimmune,
+  assay = "AUC",
+  layer = "data"
+)
+
+# Identify positive regulons
+regulon_names <- rownames(auc_mat)
+
+positive_rows <- grepl("\\(\\+\\)$", regulon_names)
+
+positive_regulon_names <- regulon_names[positive_rows]
+
+# Match candidate TFs
+available_tfs <- sub(
+  "\\(\\+\\)$",
+  "",
+  positive_regulon_names
+)
+
+matched_tfs <- intersect(selected_tfs_final, available_tfs)
+
+missing_tfs <- setdiff(selected_tfs_final, matched_tfs)
+
+cat("Matched TFs:", length(matched_tfs), "\n")
+cat("Missing TFs:", length(missing_tfs), "\n")
+
+missing_tfs
+
+# Extract matching regulons
+selected_regulons <- positive_regulon_names[
+  sub("\\(\\+\\)$", "", positive_regulon_names) %in% matched_tfs
+]
+
+auc_selected <- auc_mat[selected_regulons, , drop = FALSE]
+```
+```{r}
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(purrr)
+
+# AUCell scores
+auc_long <- as.data.frame(
+  t(as.matrix(auc_selected))
+) %>%
+  rownames_to_column("cell_id") %>%
+  pivot_longer(
+    cols = -cell_id,
+    names_to = "regulon",
+    values_to = "AUCell"
+  ) %>%
+  mutate(
+    TF = sub("\\(\\+\\)$", "", regulon)
+  )
+
+# UCell scores
+ucell_long <- nonimmune@meta.data %>%
+  rownames_to_column("cell_id") %>%
+  select(cell_id, all_of(ucell_cols)) %>%
+  pivot_longer(
+    cols = -cell_id,
+    names_to = "pathway",
+    values_to = "UCell"
+  ) %>%
+  mutate(
+    pathway = sub("_UCell$", "", pathway)
+  )
+
+# Cell metadata
+cell_metadata <- nonimmune@meta.data %>%
+  rownames_to_column("cell_id") %>%
+  select(
+    cell_id,
+    dataset,
+    condition,
+    final_annotations
+  )
+
+# Mesenchymal populations
+mesenchymal_types <- annotations %>%
+  filter(Broad_Group == "Mesenchymal") %>%
+  pull(Annotation)
+
+# Combine everything
+correlation_data <- auc_long %>%
+  inner_join(ucell_long, by = "cell_id") %>%
+  inner_join(cell_metadata, by = "cell_id") %>%
+  filter(
+    final_annotations %in% mesenchymal_types
+  )
+
+# Verify
+dim(correlation_data)
+
+length(unique(correlation_data$cell_id))
+length(unique(correlation_data$TF))
+length(unique(correlation_data$pathway))
+
+table(
+  correlation_data$dataset,
+  correlation_data$condition
+)
+```
+
+```{r}
+correlation_results <- correlation_data %>%
+  group_by(
+    dataset,
+    condition,
+    final_annotations,
+    TF,
+    pathway
+  ) %>%
+  summarise(
+
+    n_cells = n(),
+
+    correlation = if (
+      n() >= 20 &&
+      sd(AUCell, na.rm = TRUE) > 0 &&
+      sd(UCell, na.rm = TRUE) > 0
+    ) {
+      cor(
+        AUCell,
+        UCell,
+        method = "spearman",
+        use = "complete.obs"
+      )
+    } else {
+      NA_real_
+    },
+
+    p_value = if (
+      n() >= 20 &&
+      sd(AUCell, na.rm = TRUE) > 0 &&
+      sd(UCell, na.rm = TRUE) > 0
+    ) {
+      cor.test(
+        AUCell,
+        UCell,
+        method = "spearman",
+        exact = FALSE
+      )$p.value
+    } else {
+      NA_real_
+    },
+
+    .groups = "drop"
+  )
+
+# Multiple-testing correction within each
+# developmental stage, condition and cell type
+correlation_results <- correlation_results %>%
+  group_by(
+    dataset,
+    condition,
+    final_annotations
+  ) %>%
+  mutate(
+    p_adj = p.adjust(p_value, method = "BH")
+  ) %>%
+  ungroup() %>%
+  mutate(
+    significance = case_when(
+      is.na(p_adj) ~ NA_character_,
+      p_adj < 0.001 ~ "***",
+      p_adj < 0.01 ~ "**",
+      p_adj < 0.05 ~ "*",
+      TRUE ~ "ns"
+    )
+  )
+
+# Inspect results
+dim(correlation_results)
+head(correlation_results, 10)
+```
+
+```{r}
+saveRDS(
+  correlation_results,
+  file = file.path(
+    fig_dir,
+    "TF_UCell_Correlation_Results_25TFs.rds"
+  )
+)
+
+write.csv(
+  correlation_results,
+  file = file.path(
+    fig_dir,
+    "TF_UCell_Correlation_Results_25TFs.csv"
+  ),
+  row.names = FALSE
+)
+```
+
+```{r}
+# Retain only cell types with >=50 cells in BOTH conditions
+correlation_results_comparable <- correlation_results %>%
+  inner_join(
+    comparable_celltypes %>%
+      select(dataset, final_annotations),
+    by = c("dataset", "final_annotations")
+  )
+
+# Check the resulting data
+correlation_results_comparable %>%
+  count(dataset, condition, final_annotations) %>%
+  print(n = Inf)
+```
+```{r}
+# Neonatal correlations
+neonate_correlations <- correlation_results_comparable %>%
+  filter(dataset == "Neonate") %>%
+  select(
+    dataset, condition, final_annotations,
+    TF, pathway, n_cells, correlation, p_adj
+  )
+
+# Adult correlations
+adult_correlations <- correlation_results_comparable %>%
+  filter(dataset == "Adult") %>%
+  select(
+    dataset, condition, final_annotations,
+    TF, pathway, n_cells, correlation, p_adj
+  )
+
+# Inspect results
+print(neonate_correlations, n = 20)
+print(adult_correlations, n = 20)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Filter to comparable cell types
+heatmap_data <- correlation_results_comparable %>%
+  mutate(
+    significance = case_when(
+      is.na(p_adj) ~ "",
+      p_adj < 0.001 ~ "***",
+      p_adj < 0.01  ~ "**",
+      p_adj < 0.05  ~ "*",
+      TRUE ~ ""
+    ),
+    label = ifelse(
+      is.na(correlation),
+      "",
+      paste0(round(correlation, 2), significance)
+    )
+  )
+```
+
+```{r}
+
+library(dplyr)
+library(ggplot2)
+library(stringr)
+
+# Shorter, publication-friendly pathway names
+pathway_labels <- c(
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION" = "ECM Organization",
+  "GOBP_FIBROBLAST_ACTIVATION" = "Fibroblast Activation",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION" = "EMT",
+  "HALLMARK_INFLAMMATORY_RESPONSE" = "Inflammatory Response",
+  "HALLMARK_TGF_BETA_SIGNALING" = "TGF-beta Signaling",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS" = "TGF-beta / SMAD",
+  "Integrin_FAK" = "Integrin-FAK",
+  "Myofibroblast" = "Myofibroblast",
+  "RhoA_ROCK" = "RhoA-ROCK",
+  "TGFb_Core" = "TGF-beta Core",
+  "TGFb_Inhibitory" = "TGF-beta Inhibitory",
+  "YAP_TEAD" = "YAP-TEAD"
+)
+
+
+plot_correlation_heatmap <- function(data, dataset_name, condition_name) {
+
+  plot_data <- data %>%
+    filter(
+      dataset == dataset_name,
+      condition == condition_name
+    ) %>%
+    mutate(
+      pathway_short = recode(
+        pathway,
+        !!!pathway_labels,
+        .default = pathway
+      ),
+      TF = factor(TF, levels = rev(sort(unique(TF)))),
+      # Only annotate statistically significant correlations
+      label = case_when(
+        is.na(p_adj) ~ "",
+        p_adj < 0.001 ~ "***",
+        p_adj < 0.01  ~ "**",
+        p_adj < 0.05  ~ "*",
+        TRUE ~ ""
+      )
+    )
+
+  p <- ggplot(
+    plot_data,
+    aes(x = pathway_short, y = TF, fill = correlation)
+  ) +
+    geom_tile(
+      color = "white",
+      linewidth = 0.3
+    ) +
+geom_text(
+  aes(label = label),
+  size = 4,
+  fontface = "bold",
+  color = "black"
+) +
+    scale_fill_gradient2(
+      low = "#2166AC",
+      mid = "white",
+      high = "#B2182B",
+      midpoint = 0,
+      limits = c(-1, 1),
+      na.value = "grey90",
+      name = "Spearman\nrho"
+    ) +
+    labs(
+  title = paste(dataset_name, condition_name),
+  subtitle = "TF regulon activity vs mechanotransduction pathway scores",
+  caption = "* FDR < 0.05   ** FDR < 0.01   *** FDR < 0.001",
+  x = NULL,
+  y = NULL
+) +
+    theme_minimal(base_size = 13) +
+theme(
+  axis.text.x = element_text(
+    size = 10,
+    angle = 40,
+    hjust = 1,
+    vjust = 1,
+    color = "black"
+  ),
+  axis.text.y = element_text(
+    size = 10,
+    color = "black"
+  ),
+  plot.title = element_text(
+    size = 19,
+    face = "bold",
+    hjust = 0.5
+  ),
+  plot.subtitle = element_text(
+    size = 13,
+    hjust = 0.5
+  ),
+  legend.title = element_text(size = 12),
+  legend.text = element_text(size = 11),
+  panel.grid = element_blank(),
+  plot.margin = margin(15, 20, 20, 15),
+  plot.caption = element_text(
+  size = 11,
+  face = "italic",
+  hjust = 0.5,
+  color = "black",
+  margin = margin(t = 12)
+)
+)
+
+  return(p)
+}
+
+```
+
+```{r}
+
+# Generate plots
+p_neonate_control <- plot_correlation_heatmap(
+  heatmap_data, "Neonate", "Control"
+)
+
+p_neonate_injured <- plot_correlation_heatmap(
+  heatmap_data, "Neonate", "Injured"
+)
+
+p_adult_control <- plot_correlation_heatmap(
+  heatmap_data, "Adult", "Control"
+)
+
+p_adult_injured <- plot_correlation_heatmap(
+  heatmap_data, "Adult", "Injured"
+)
+
+# Display
+p_neonate_control
+p_neonate_injured
+p_adult_control
+p_adult_injured
+```
+```{r}
+ggsave(
+  file.path(fig_dir, "Neonate_Control_TF_Pathway_Correlations.png"),
+  p_neonate_control,
+  width = 14, height = 10, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Neonate_Injured_TF_Pathway_Correlations.png"),
+  p_neonate_injured,
+  width = 14, height = 10, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_Control_TF_Pathway_Correlations.png"),
+  p_adult_control,
+  width = 14, height = 10, dpi = 300
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_Injured_TF_Pathway_Correlations.png"),
+  p_adult_injured,
+  width = 14, height = 10, dpi = 300
+)
+```
+
+```{r}
+
+# ============================================================
+# pySCENIC: CONSOLIDATED NUMERICAL RESULTS
+# ============================================================
+
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(readr)
+library(stringr)
+
+# ------------------------------------------------------------
+# 1. Output directory
+# ------------------------------------------------------------
+
+results_table_dir <- file.path(fig_dir, "Numerical_Results")
+
+dir.create(
+  results_table_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# ------------------------------------------------------------
+# 2. Regulon summary
+# ------------------------------------------------------------
+
+auc_mat <- GetAssayData(
+  nonimmune,
+  assay = "AUC",
+  layer = "data"
+)
+
+regulon_names <- rownames(auc_mat)
+
+regulon_summary <- tibble(
+  total_positive_regulons = sum(grepl("\\(\\+\\)$", regulon_names)),
+  total_negative_regulons = sum(grepl("\\(-\\)$", regulon_names)),
+  total_regulons = length(regulon_names),
+  unique_positive_TFs = n_distinct(
+    sub("\\(\\+\\)$", "", regulon_names[grepl("\\(\\+\\)$", regulon_names)])
+  ),
+  total_cells = ncol(auc_mat)
+)
+
+print(regulon_summary)
+
+write.csv(
+  regulon_summary,
+  file.path(results_table_dir, "01_Regulon_Summary.csv"),
+  row.names = FALSE
+)
+
+# ------------------------------------------------------------
+# 3. Motif enrichment summary
+# ------------------------------------------------------------
+
+motif_file <- file.path(
+  nonimmune_dir,
+  "reg.csv"
+)
+
+if (!exists("reg")) {
+  reg <- read.csv(
+    motif_file,
+    stringsAsFactors = FALSE,
+    check.names = FALSE
+  )
+}
+
+# Inspect column names if needed
+print(names(reg))
+
+motif_summary <- tibble(
+  motif_enrichment_rows = nrow(reg),
+  unique_TFs = if ("TF" %in% names(reg)) {
+    n_distinct(reg$TF)
+  } else {
+    NA_integer_
+  },
+  unique_motifs = if ("MotifID" %in% names(reg)) {
+    n_distinct(reg$MotifID)
+  } else {
+    NA_integer_
+  }
+)
+
+print(motif_summary)
+
+write.csv(
+  motif_summary,
+  file.path(results_table_dir, "02_Motif_Enrichment_Summary.csv"),
+  row.names = FALSE
+)
+
+# ------------------------------------------------------------
+# 4. TF-target gene network summary
+# ------------------------------------------------------------
+
+# Use existing parsed target relationships if available.
+# Otherwise, use the previously generated tf_targets object.
+
+if (exists("tf_targets")) {
+
+  network_summary <- tibble(
+    unique_TF_target_relationships = nrow(tf_targets),
+    unique_TFs = n_distinct(tf_targets$TF),
+    unique_target_genes = n_distinct(tf_targets$target_gene)
+  )
+
+  print(network_summary)
+
+  write.csv(
+    network_summary,
+    file.path(results_table_dir, "03_TF_Target_Network_Summary.csv"),
+    row.names = FALSE
+  )
+
+  # Number of targets per TF
+  targets_per_TF <- tf_targets %>%
+    group_by(TF) %>%
+    summarise(
+      n_target_genes = n_distinct(target_gene),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(n_target_genes))
+
+  write.csv(
+    targets_per_TF,
+    file.path(results_table_dir, "04_Target_Genes_Per_TF.csv"),
+    row.names = FALSE
+  )
+}
+
+# ------------------------------------------------------------
+# 5. Cell-type-specific marker regulons
+# ------------------------------------------------------------
+
+# Recalculate the top two marker regulons per cell type
+# using the original presto results.
+
+if (exists("deg")) {
+
+  celltype_markers <- top_markers(deg, 2) %>%
+    select(-any_of("rank"))
+
+  print(celltype_markers)
+
+  write.csv(
+    celltype_markers,
+    file.path(results_table_dir, "05_Cell_Type_Marker_Regulons.csv"),
+    row.names = FALSE
+  )
+}
+
+# ------------------------------------------------------------
+# 6. AUCell activity summaries
+# ------------------------------------------------------------
+
+# Summarize the top 20 regulons by mean AUCell
+# in each dataset-condition combination.
+
+top_auc_TFs <- auc_mesenchymal_summary %>%
+  group_by(dataset, condition) %>%
+  slice_max(
+    order_by = mean_AUC,
+    n = 20,
+    with_ties = FALSE
+  ) %>%
+  arrange(dataset, condition, desc(mean_AUC)) %>%
+  ungroup()
+
+write.csv(
+  top_auc_TFs,
+  file.path(results_table_dir, "06_Top_20_AUCell_Per_Group.csv"),
+  row.names = FALSE
+)
+
+# ------------------------------------------------------------
+# 7. Injury-associated AUCell changes
+# ------------------------------------------------------------
+
+injury_auc_changes <- auc_mesenchymal_summary %>%
+  select(TF, dataset, condition, mean_AUC) %>%
+  pivot_wider(
+    names_from = condition,
+    values_from = mean_AUC
+  ) %>%
+  filter(
+    !is.na(Control),
+    !is.na(Injured)
+  ) %>%
+  mutate(
+    delta_AUC = Injured - Control
+  ) %>%
+  arrange(dataset, desc(delta_AUC))
+
+write.csv(
+  injury_auc_changes,
+  file.path(results_table_dir, "07_AUCell_Injury_Changes.csv"),
+  row.names = FALSE
+)
+
+# Top 15 increases and decreases in each dataset
+top_increases <- injury_auc_changes %>%
+  group_by(dataset) %>%
+  slice_max(delta_AUC, n = 15, with_ties = FALSE) %>%
+  ungroup()
+
+top_decreases <- injury_auc_changes %>%
+  group_by(dataset) %>%
+  slice_min(delta_AUC, n = 15, with_ties = FALSE) %>%
+  ungroup()
+
+write.csv(
+  top_increases,
+  file.path(results_table_dir, "08_Top_AUCell_Increases.csv"),
+  row.names = FALSE
+)
+
+write.csv(
+  top_decreases,
+  file.path(results_table_dir, "09_Top_AUCell_Decreases.csv"),
+  row.names = FALSE
+)
+
+# ------------------------------------------------------------
+# 8. Final candidate TF evidence table
+# ------------------------------------------------------------
+
+# Identify TFs supported by each evidence source.
+
+activity_TFs <- unique(c(
+  top_auc_TFs$TF,
+  top_increases$TF,
+  top_decreases$TF
+))
+
+candidate_evidence <- tibble(
+  TF = selected_tfs_final
+) %>%
+  mutate(
+    cell_type_marker = TF %in% original_marker_tfs,
+    network_coverage_candidate = TF %in% selected_tfs,
+    mesenchymal_AUCell_evidence = TF %in% activity_TFs
+  )
+
+print(candidate_evidence, n = Inf)
+
+write.csv(
+  candidate_evidence,
+  file.path(results_table_dir, "10_Final_Candidate_TF_Evidence.csv"),
+  row.names = FALSE
+)
+
+# ------------------------------------------------------------
+# 9. Correlation results summary
+# ------------------------------------------------------------
+
+if (exists("correlation_results_comparable")) {
+
+  correlation_summary <- correlation_results_comparable %>%
+    group_by(dataset, condition) %>%
+    summarise(
+      total_correlations = n(),
+      correlations_with_p_values = sum(!is.na(p_value)),
+      FDR_significant = sum(p_adj < 0.05, na.rm = TRUE),
+      positive_correlations = sum(correlation > 0, na.rm = TRUE),
+      negative_correlations = sum(correlation < 0, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  print(correlation_summary)
+
+  write.csv(
+    correlation_summary,
+    file.path(results_table_dir, "11_Correlation_Summary.csv"),
+    row.names = FALSE
+  )
+}
+
+# ------------------------------------------------------------
+# 10. Final confirmation
+# ------------------------------------------------------------
+
+cat(
+  "\nAll numerical results tables saved to:\n",
+  results_table_dir,
+  "\n"
+)
+
+```
+```{r}
+motif_TF_summary <- reg %>%
+  group_by(TF) %>%
+  summarise(
+    n_enriched_motifs = n_distinct(MotifID),
+    maximum_NES = max(NES, na.rm = TRUE),
+    mean_NES = mean(NES, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(maximum_NES))
+
+print(motif_TF_summary, n = 30)
+
+write.csv(
+  motif_TF_summary,
+  file.path(results_table_dir, "12_Motif_Enrichment_Per_TF.csv"),
+  row.names = FALSE
+)
+```
+
+
+### Prioritization of candidate transcription factors
+
+Candidate transcription factors were prioritized through an integrated assessment of cell-type-specific regulon activity, predicted gene regulatory network coverage, and mesenchymal regulon activity. First, cell-type-specific regulon markers were identified by comparing AUCell regulon activity across annotated cell populations using the Wilcoxon-based `presto::wilcoxauc` approach. The top two marker regulons per cell type were extracted to identify transcription factors associated with distinct cellular identities and states.
+
+Second, transcription factors were evaluated based on the coverage of their predicted target genes across the gene sets relevant to tendon repair and mechanotransduction. Motif-enrichment results were used to construct transcription factor–target gene relationships, which were compared with the selected biological gene sets to identify regulators with broader representation among genes associated with extracellular matrix organization, fibroblast activation, and related repair processes. Third, AUCell activity was summarized across mesenchymal populations in neonatal and adult control and injured conditions to identify transcription factors exhibiting notable regulon activity or changes associated with injury.
+
+These three sources of evidence were considered together to establish a provisional shortlist of 25 candidate transcription factors for downstream correlation analysis. This shortlist included transcription factors identified through cell-type-specific regulon markers, regulators with substantial predicted target-gene coverage, and transcription factors exhibiting notable activity within mesenchymal populations. Six transcription factors—Xbp1, Klf6, Egr1, Klf9, Creb3l1, and Nfe2l2—were shared between the original cell-type-specific marker list and the network-coverage candidate list. The final shortlist was therefore intended to capture complementary evidence of cellular identity, predicted regulatory potential, and mesenchymal transcriptional activity rather than represent a definitive ranking of regulatory importance.
+
+211 positive regulon rows in the AUC assay.
+
+
+
+1,488 motif-enrichment rows in reg.csv.
+
+
+
+211 unique TFs represented in the motif-enrichment results.
+
+
+
+43,115 unique TF–target gene relationships.
+
+
+
+11,094 unique target genes.
+
+
+
+25 cell-type-specific marker regulons were retained in the original marker shortlist.
+## new figure
+```{r}
+# --------------------------------------------------
+# 1. Select TFs displayed in the violin plots
+# --------------------------------------------------
+
+selected_tfs_violin <- c(
+  "Atf4", "E2f6", "E2f7", "E2f8",
+  "Egr1", "Elk4", "Fos",
+  "Dbp", "Foxo1", "Hif1a", "Erg",
+  "Foxp1", "Mxd4", "Nfia", "Runx1",
+  "Sox11", "Xbp1"
+)
+```
+
+```{r}
+# --------------------------------------------------
+# 2. Extract AUC matrix
+# --------------------------------------------------
+
+auc_mat <- GetAssayData(
+  nonimmune,
+  assay = "AUC",
+  layer = "data"
+)
+
+regulon_names <- rownames(auc_mat)
+regulon_tfs <- sub("\\([+-]\\)$", "", regulon_names)
+
+positive_regulons <- grepl("\\(\\+\\)$", regulon_names)
+
+selected_rows <- positive_regulons &
+  regulon_tfs %in% selected_tfs_violin
+
+auc_selected <- auc_mat[selected_rows, , drop = FALSE]
+
+# Check matched TFs
+matched_tfs <- unique(
+  sub("\\([+-]\\)$", "", rownames(auc_selected))
+)
+
+cat("Requested TFs:", length(selected_tfs_violin), "\n")
+cat("Matched positive regulons:", length(matched_tfs), "\n")
+
+setdiff(selected_tfs_violin, matched_tfs)
+```
+
+
+```{r}
+auc_long <- as.data.frame(
+  as.matrix(auc_selected)
+) %>%
+  tibble::rownames_to_column("regulon") %>%
+  tidyr::pivot_longer(
+    cols = -regulon,
+    names_to = "cell_id",
+    values_to = "AUC"
+  ) %>%
+  mutate(
+    TF = sub("\\([+-]\\)$", "", regulon)
+  )
+```
+
+```{r}
+metadata <- nonimmune@meta.data %>%
+  tibble::rownames_to_column("cell_id") %>%
+  select(
+    cell_id,
+    dataset,
+    condition,
+    final_annotations
+  )
+
+auc_combined <- auc_long %>%
+  inner_join(metadata, by = "cell_id") %>%
+  filter(
+    dataset %in% c("Neonate", "Adult"),
+    condition %in% c("Control", "Injured")
+  )
+
+auc_summary <- auc_combined %>%
+  group_by(
+    TF,
+    dataset,
+    condition,
+    final_annotations
+  ) %>%
+  summarise(
+    mean_AUC = mean(AUC, na.rm = TRUE),
+    n_cells = n(),
+    .groups = "drop"
+  )
+```
+
+```{r}
+auc_summary_filtered <- auc_summary %>%
+  filter(n_cells >= 20) %>%
+  group_by(TF) %>%
+  mutate(
+    AUC_zscore = as.numeric(scale(mean_AUC))
+  ) %>%
+  ungroup()
+```
+
+```{r}
+# --------------------------------------------------
+# Generate heatmaps
+# --------------------------------------------------
+
+p_neonate_all <- plot_regulon_heatmap(
+  auc_summary_filtered,
+  "Neonate"
+)
+
+p_adult_all <- plot_regulon_heatmap(
+  auc_summary_filtered,
+  "Adult"
+)
+
+p_neonate_mes <- plot_regulon_heatmap(
+  auc_summary_filtered,
+  "Neonate",
+  mesenchymal_only = TRUE
+)
+
+p_adult_mes <- plot_regulon_heatmap(
+  auc_summary_filtered,
+  "Adult",
+  mesenchymal_only = TRUE
+)
+
+# Display
+p_neonate_all
+p_adult_all
+p_neonate_mes
+p_adult_mes
+```
+```{r}
+ggsave(
+  file.path(fig_dir, "Neonate_Regulon_Heatmap_All_TFs.png"),
+  plot = p_neonate_all,
+  width = 10,
+  height = 7,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_Regulon_Heatmap_All_TFs.png"),
+  plot = p_adult_all,
+  width = 10,
+  height = 7,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+ggsave(
+  file.path(fig_dir, "Neonate_Mesenchymal_Regulon_Heatmap_TFs.png"),
+  plot = p_neonate_mes,
+  width = 9,
+  height = 7,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+ggsave(
+  file.path(fig_dir, "Adult_Mesenchymal_Regulon_Heatmap_TFs.png"),
+  plot = p_adult_mes,
+  width = 9,
+  height = 7,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+```
+

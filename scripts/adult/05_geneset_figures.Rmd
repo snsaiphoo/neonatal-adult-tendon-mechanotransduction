@@ -1,0 +1,322 @@
+---
+title: "geneset_figures_adult"
+output: html_document
+---
+```{r}
+library(dplyr)
+library(ggplot2)
+library(presto)
+library(readxl)
+library(tidyr)
+library(tibble)
+library(patchwork)
+library(reshape2)
+```
+
+```{r}
+color_dir <- "../../results/final_figures"
+fig_dir <- "../../results/final_figures/adult_heatmaps"
+data_dir <- "../../data/combined"
+```
+
+```{r}
+obj <- readRDS(file.path(data_dir, "adult_annotated_fullscored_YAPTEAD_updated.rds"))
+```
+
+```{r}
+library(Seurat)
+library(UCell)
+
+# --------------------------------------------------
+# 1. Load annotated, full-scored adult object
+# --------------------------------------------------
+
+obj <- readRDS(
+  file.path(data_dir, "adult_annotated_fullscored.rds")
+)
+
+# --------------------------------------------------
+# 2. Define corrected YAP-TEAD gene signature
+# --------------------------------------------------
+
+yap_taz <- c(
+  "Ccn2",
+  "Ccn1",
+  "Ankrd1",
+  "Amotl2",
+  "Lats2",
+  "Ccnd1",
+  "Birc5"
+)
+
+# --------------------------------------------------
+# 3. Confirm all genes are present
+# --------------------------------------------------
+
+genes_present <- yap_taz %in% rownames(obj[["RNA"]])
+
+gene_check <- data.frame(
+  Gene = yap_taz,
+  Present = genes_present
+)
+
+print(gene_check)
+
+if (!all(genes_present)) {
+  stop("One or more YAP-TEAD genes are missing from the RNA assay.")
+}
+
+# --------------------------------------------------
+# 4. Remove the previous YAP-TEAD score
+# --------------------------------------------------
+
+obj@meta.data$YAP_TEAD_UCell <- NULL
+
+# --------------------------------------------------
+# 5. Recalculate YAP-TEAD UCell score
+# --------------------------------------------------
+
+obj <- AddModuleScore_UCell(
+  obj,
+  features = list(
+    YAP_TEAD = yap_taz
+  ),
+  assay = "RNA"
+)
+
+# --------------------------------------------------
+# 6. Validate updated score
+# --------------------------------------------------
+
+summary(obj@meta.data$YAP_TEAD_UCell)
+
+cat(
+  "\nUpdated YAP-TEAD score column:",
+  "YAP_TEAD_UCell",
+  "\n"
+)
+
+# Confirm all 12 signatures are still present
+grep(
+  "_UCell",
+  colnames(obj@meta.data),
+  value = TRUE
+)
+
+# --------------------------------------------------
+# 7. Save updated object
+# --------------------------------------------------
+
+saveRDS(
+  obj,
+  file.path(
+    data_dir,
+    "adult_annotated_fullscored_YAPTEAD_updated.rds"
+  )
+)
+
+cat("\nUpdated adult object saved successfully.\n")
+```
+
+Heatmaps per Cell type 
+```{r}
+# This is for the facet grid, to separate the different cell types into their respective groups 
+annotations <- readxl::read_excel(file.path(color_dir, "Colors.xlsx"), sheet = "Annotation")
+
+```
+
+```{r}
+geneset_names <- grep("_UCell", colnames(obj@meta.data), value = TRUE)
+
+geneset_info <- obj@meta.data %>% 
+  select(
+    final_annotations,
+    condition,
+    all_of(geneset_names)
+  ) %>%
+  pivot_longer(
+    cols = all_of(geneset_names),
+    names_to = "gene_set",
+    values_to = "score"
+  )
+
+head(geneset_info)
+```
+
+```{r}
+avg_scores <- geneset_info %>% 
+  group_by(final_annotations, condition, gene_set) %>% 
+  summarise(mean_score = mean(score, na.rm = TRUE)
+            )
+  
+head(avg_scores)
+```
+```{r}
+# 1. Count cells by cell type and condition
+celltype_condition <- obj@meta.data %>%
+  dplyr::count(condition, final_annotations, name = "n_cells")
+
+# 2. Calculate total cells per condition
+condition_totals <- obj@meta.data %>%
+  dplyr::count(condition, name = "total_cells")
+
+# 3. Calculate percentage of each cell type within each condition
+celltype_condition_percent <- celltype_condition %>%
+  left_join(condition_totals, by = "condition") %>%
+  mutate(
+    percent = n_cells / total_cells * 100)
+  
+
+cell_type_order <- c(annotations$Annotation)
+
+# 4. Combine average UCell scores with cell counts and percentages
+mechano <- avg_scores %>%
+  left_join(
+    celltype_condition_percent,
+    by = c("condition", "final_annotations")
+  ) %>%
+  mutate(
+    final_annotations = factor(
+      final_annotations,
+      levels = rev(cell_type_order)
+    ),
+    condition = factor(
+      condition,
+      levels = c("Control", "Injured")
+    )
+  )
+
+# 5. Inspect results
+head(mechano)
+```
+```{r}
+gene_set_titles <- c(
+  "YAP_TEAD_UCell" =
+    "YAP–TEAD Activity",
+  "Integrin_FAK_UCell" =
+    "Integrin–FAK Activity",
+  "RhoA_ROCK_UCell" =
+    "RhoA–ROCK Activity",
+  "Myofibroblast_UCell" =
+    "Myofibroblast Program",
+  "GOBP_EXTRACELLULAR_STRUCTURE_ORGANIZATION_UCell" =
+    "ECM Organization",
+  "GOBP_FIBROBLAST_ACTIVATION_UCell" =
+    "Fibroblast Activation",
+  "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION_UCell" =
+    "Epithelial–Mesenchymal Transition",
+  "HALLMARK_INFLAMMATORY_RESPONSE_UCell" =
+    "Inflammatory Response",
+  "HALLMARK_TGF_BETA_SIGNALING_UCell" =
+    "TGF-β Signaling",
+  "REACTOME_TGF_BETA_RECEPTOR_SIGNALING_ACTIVATES_SMADS_UCell" =
+    "TGF-β Receptor → SMAD Signaling",
+  "TGFb_Core_UCell" = "TGF-β Core",                                           
+  "TGFb_Inhibitory_UCell" =  "TGF-β Inhibitory"
+)
+```
+
+```{r}
+for (gene_set in geneset_names) {
+  
+  plot_data <- mes_mechano %>%
+  filter(gene_set == !!gene_set) %>%
+  ungroup() %>%
+  mutate(
+    final_annotations = as.character(final_annotations),
+    condition = as.character(condition)
+  ) %>%
+  tidyr::complete(
+    final_annotations,
+    condition,
+    fill = list(
+      n_cells = 0,
+      percent = 0
+    )
+  ) %>%
+  mutate(
+    final_annotations = factor(
+      final_annotations,
+      levels = rev(cell_type_order)
+    ),
+    condition = factor(
+      condition,
+      levels = c("Control", "Injured")
+    )
+  )
+  
+  p <- ggplot(
+    plot_data,
+    aes(
+      x = condition,
+      y = final_annotations,
+      fill = mean_score
+    )
+  ) +
+    geom_tile() +
+    geom_text(
+      aes(
+        label = paste0(round(percent, 1), "%")
+      ),
+      color = "black",
+      size = 3 ) +
+  scale_fill_gradientn(
+  colours = c("#3975B5", "#f7f4d7", "#faf096", "#ff7b47", "#D73027"),
+  na.value = "grey"
+)  +
+    labs(
+      title = gene_set_titles[gene_set],
+      subtitle = "Colour = Mean UCell Score; Values = Cell-Type Composition (%) per Condition",
+      x = NULL,
+      y = NULL,
+      fill = "Mean UCell score"
+    ) +
+    theme_minimal() +
+    theme(
+      panel.grid = element_blank(),
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold"
+      ),
+      plot.subtitle = element_text(
+      hjust = 0.5,
+      size = 10
+      ),
+      axis.title.y = element_text(
+  margin = margin(r = 20)
+)
+    )
+  
+  ggsave(
+    filename = file.path(
+      fig_dir,
+      paste0(gene_set, "_adult_mes_heatmap.png")
+    ),
+    plot = p,
+  width = 6,
+    height = 5,
+    dpi = 600
+  )
+}
+```
+
+```{r}
+mes_mechano <- mechano %>%
+  left_join(
+    annotations %>%
+      select(Annotation, Broad_Group),
+    by = c("final_annotations" = "Annotation")
+  ) %>% filter(Broad_Group == "Mesenchymal")
+
+cell_type_order <- annotations %>%
+  filter(Broad_Group == "Mesenchymal") %>%
+  pull(Annotation)
+
+mes_mechano <- mes_mechano %>% 
+  mutate(
+    final_annotations = factor(
+      final_annotations,
+      levels = rev(cell_type_order)
+    ))
+```
+

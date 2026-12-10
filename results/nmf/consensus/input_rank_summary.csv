@@ -1,0 +1,13 @@
+"dataset","replicate","accepted_rank","n_modules"
+"adult_control","ac1",25,25
+"adult_control","ac2",24,24
+"adult_control","ac3",25,25
+"adult_injured","ai1",25,25
+"adult_injured","ai2",25,25
+"adult_injured","ai3",24,24
+"neonate_control","nc1",20,20
+"neonate_control","nc2",25,25
+"neonate_control","nc3",23,23
+"neonate_injured","ni1",24,24
+"neonate_injured","ni2",25,25
+"neonate_injured","ni3",25,25

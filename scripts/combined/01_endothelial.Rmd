@@ -1,0 +1,725 @@
+---
+title: "endothelial"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+library(presto)
+library(clustree)
+library(scDblFinder)
+library(SingleCellExperiment)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/combined"
+
+dir.create(paste0(fig_dir, "/endothelial"), recursive = TRUE, showWarnings = FALSE)
+
+endo_dir <- "../../results/combined/endothelial"
+
+obj <- readRDS(file.path(data_dir, "endothelial_combined.rds"))
+
+#saveRDS(obj, file.path(data_dir, "endothelial_processed.rds"))
+
+#obj <- readRDS(file.path(data_dir, "endothelial_processed.rds"))
+
+```
+
+```{r}
+colnames(obj@meta.data)
+```
+
+```{r}
+set.seed(123)
+
+# Normalize
+obj <- NormalizeData(obj)
+
+# Find variable features
+obj <- FindVariableFeatures(obj, selection.method = "vst", nfeatures = 2000)
+
+# Scale variable features
+obj <- ScaleData(obj, features = VariableFeatures(obj))
+
+# PCA
+obj <- RunPCA(obj, features = VariableFeatures(obj))
+
+ElbowPlot(obj, ndims = 50)
+DimPlot(obj, reduction = "pca")
+```
+
+```{r}
+obj[["RNA"]] <- JoinLayers(obj[["RNA"]])
+obj <- RunUMAP(obj, dims = 1:25)
+```
+```{r}
+DimPlot(obj, reduction = "umap")
+```
+```{r}
+set.seed(123)
+# Recalculate neighbors on the combined object
+obj <- FindNeighbors(
+  obj,
+  reduction = "pca",
+  dims = 1:25
+)
+
+# Test multiple resolutions
+resolutions <- c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
+
+for (res in resolutions) {
+  
+  obj <- FindClusters(
+    obj,
+    resolution = res,
+    cluster.name = paste0("endothelial_res_", res)
+  )
+}
+```
+
+```{r}
+plots <- lapply(resolutions, function(res) {
+  
+  DimPlot(
+    obj,
+    reduction = "umap",
+    group.by = paste0("endothelial_res_", res),
+    label = TRUE,
+    repel = TRUE
+  ) +
+    ggtitle(paste0("Endothelial Resolution ", res)) +
+    theme(
+      plot.title = element_text(hjust = 0.5)
+    )
+})
+
+mes_res_plot <- wrap_plots(
+  plots,
+  ncol = 2
+)
+
+ggsave(
+  file.path(endo_dir, "endothelial_clustering_resolutions.png"),
+  mes_res_plot,
+  width = 12,
+  height = 18,
+  dpi = 300
+)
+```
+
+```{r}
+library(clustree)
+
+clust <- clustree(
+  obj,
+  prefix = "endothelial_res_"
+)
+
+clust
+
+ggsave(
+  file.path(endo_dir, "endo_cluster_tree.png"),
+  clust,
+  width = 18,
+  height = 12,
+  dpi = 300
+)
+```
+Inspecting resolutions
+```{r}
+library(Seurat)
+library(dplyr)
+
+resolutions <- c("endothelial_res_0.3",
+                 "endothelial_res_0.4",
+                 "endothelial_res_0.5")
+
+# Compare the number of cells per cluster
+for (res in resolutions) {
+  cat("\nResolution:", res, "\n")
+  print(sort(table(obj[[res]][, 1]), decreasing = TRUE))
+}
+```
+```{r}
+Idents(obj) <- "endothelial_res_0.5"
+
+endo_markers_0.5 <- FindAllMarkers(
+  obj,
+  only.pos = TRUE,
+  min.pct = 0.25,
+  logfc.threshold = 0.25
+)
+
+endo_markers_0.5 %>%
+  group_by(cluster) %>%
+  slice_max(order_by = avg_log2FC, n = 10) %>%
+  arrange(as.numeric(as.character(cluster)), desc(avg_log2FC))
+```
+
+Resolution 0.3 was selected because it captured the major endothelial populations while maintaining a more conservative level of clustering. Higher resolutions primarily subdivided existing populations without consistently revealing additional biologically distinct cell states, so 0.3 provided a balance between cluster granularity and interpretability.
+
+```{r}
+Idents(obj) <- "endothelial_res_0.3"
+
+DotPlot(
+  obj,
+  features = c(
+    "Pecam1", "Cdh5", "Kdr", "Emcn",
+    "Gja5", "Ackr1", "Car4", "Vwf",
+    "Rgs5", "Pdgfrb", "Acta2",
+    "Ptprc", "Lyz2", "Itgam",
+    "Mki67", "Top2a"
+  )
+) + RotatedAxis()
+```
+
+```{r}
+chosen_resolution <- 0.3
+
+Idents(obj) <- paste0("endothelial_res_", chosen_resolution)
+
+obj[["RNA"]] <- JoinLayers(obj[["RNA"]])
+
+Layers(obj)
+
+markers <- wilcoxauc(obj, group_by = paste0("endothelial_res_", chosen_resolution))
+
+marker_file <- file.path(endo_dir, paste0("endo_markers_res_", chosen_resolution, ".csv"))
+
+write.csv(markers, marker_file, row.names = FALSE)
+
+topmarkers <- top_markers(markers)
+
+top_marker_file <- file.path(endo_dir, paste0("endo_top_markers_res_", chosen_resolution, ".csv"))
+
+write.csv(topmarkers, top_marker_file, row.names = FALSE)
+
+markers <- read.csv(file.path(endo_dir, paste0("endo_markers_res_", chosen_resolution, ".csv")))
+topmarkers <- read.csv(file.path(endo_dir, paste0("endo_top_markers_res_", chosen_resolution, ".csv")))
+```
+
+```{r}
+DimPlot(obj, reduction = "umap")
+```
+
+Re-annotate new clusters
+
+```{r, fig.height=8, fig.width=10}
+# 1. Broad endothelial markers
+FeaturePlot(obj, features = c("Pecam1", "Cdh5", "Kdr", "Emcn"), ncol = 2)
+
+# 2. Arterial endothelial markers
+FeaturePlot(obj, features = c("Gja5", "Efnb2", "Sox17", "Dll4"), ncol = 2)
+
+# 3. Lymphatic endothelial markers
+FeaturePlot(obj, features = c("Prox1", "Pdpn", "Lyve1", "Flt4"), ncol = 2)
+```
+
+```{r}
+# Drop the rank column, then turn each column into a vector inside a named list
+cluster_genes <- as.list(topmarkers[, colnames(topmarkers) != "rank"])
+
+cluster_genes <- cluster_genes[order(as.numeric(names(cluster_genes)))]
+
+cluster_genes
+```
+
+```{r}
+markers %>% filter(group == 0) %>% arrange(desc(logFC)) %>% head(50)
+#table(obj$condition[Idents(obj) == "9"])
+```
+
+Run FindMarkers between clusters
+Positive log2FC means the gene is more highly expressed in cluster 4, while negative log2FC means it is more highly expressed in cluster 7. The adjusted p-value tells you whether the difference is statistically significant.
+
+```{r}
+# Set identities to resolution 0.3 clusters
+Idents(obj) <- "endothelial_res_0.3"
+
+# Compare two clusters
+markers_4_vs_7 <- FindMarkers(
+  obj,
+  ident.1 = "4",
+  ident.2 = "7",
+  only.pos = FALSE,
+  min.pct = 0.1,
+  logfc.threshold = 0.25
+)
+
+markers_4_vs_7 <- markers_4_vs_7 %>%
+  tibble::rownames_to_column("gene") %>%
+  arrange(p_val_adj)
+
+head(markers_4_vs_7, 30)
+```
+
+```{r}
+markers_7_vs_8 <- FindMarkers(
+  obj,
+  ident.1 = "7",
+  ident.2 = "8",
+  only.pos = FALSE,
+  min.pct = 0.1,
+  logfc.threshold = 0.25
+)
+
+markers_7_vs_8 <- markers_7_vs_8 %>%
+  tibble::rownames_to_column("gene") %>%
+  arrange(p_val_adj)
+
+# Genes enriched in cluster 7
+head(
+  markers_7_vs_8 %>% filter(avg_log2FC > 0),
+  30
+)
+
+# Genes enriched in cluster 8
+head(
+  markers_7_vs_8 %>% filter(avg_log2FC < 0) %>%
+    arrange(avg_log2FC),
+  30
+)
+```
+
+```{r}
+markers_7_vs_0 <- FindMarkers(
+  obj,
+  ident.1 = "7",
+  ident.2 = "0",
+  only.pos = FALSE,
+  min.pct = 0.1,
+  logfc.threshold = 0.25
+)
+
+markers_7_vs_0 <- markers_7_vs_0 %>%
+  tibble::rownames_to_column("gene") %>%
+  arrange(p_val_adj)
+
+head(markers_7_vs_0, 30)
+```
+
+```{r}
+markers_7_vs_8 <- FindMarkers(
+  obj,
+  ident.1 = "7",
+  ident.2 = "8",
+  only.pos = FALSE,
+  min.pct = 0.1,
+  logfc.threshold = 0.25
+)
+
+markers_7_vs_8 <- markers_7_vs_8 %>%
+  tibble::rownames_to_column("gene") %>%
+  arrange(p_val_adj)
+
+head(markers_7_vs_8, 30)
+```
+
+```{r}
+library(Seurat)
+library(dplyr)
+
+# Set identities to the correct clustering resolution
+Idents(obj) <- "endothelial_res_0.3"
+
+# Cluster 7 vs cluster 0
+markers_7_vs_0 <- FindMarkers(
+  obj,
+  ident.1 = "7",
+  ident.2 = "0",
+  logfc.threshold = 0.25,
+  min.pct = 0.1
+)
+
+# Cluster 7 vs cluster 6
+markers_7_vs_6 <- FindMarkers(
+  obj,
+  ident.1 = "7",
+  ident.2 = "6",
+  logfc.threshold = 0.25,
+  min.pct = 0.1
+)
+```
+
+```{r}
+# Set cluster identities
+Idents(obj) <- "endothelial_res_0.3"
+
+# Plot additional markers to identify cluster 7
+library(Seurat)
+library(ggplot2)
+
+markers_cluster7 <- c(
+  # Fibroblast / stromal markers
+  "Pdgfra", "Dcn", "Lum", "Col14a1", "Pi16", "C7",
+
+  # Fibrocartilage markers
+  "Sox9", "Acan", "Col9a1", "Col2a1", "Comp",
+
+  # Tendon markers
+  "Scx", "Mkx", "Tnmd",
+
+  # Endothelial markers
+  "Pecam1", "Cdh5", "Kdr", "Cldn5",
+
+  # Proliferation markers
+  "Mki67", "Top2a", "Birc5"
+)
+
+# DotPlot
+p <- DotPlot(
+  obj,
+  features = markers_cluster7,
+  group.by = "endothelial_res_0.3"
+) +
+  RotatedAxis() +
+  labs(
+    title = "Cluster 7 Identity Validation",
+    x = "Markers",
+    y = "Cluster"
+  ) +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    axis.text.x = element_text(size = 9),
+    axis.text.y = element_text(size = 10)
+  )
+
+p
+
+# Save figure
+ggsave(
+  filename = file.path(fig_dir, "cluster7_identity_validation.png"),
+  plot = p,
+  width = 12,
+  height = 6,
+  dpi = 300
+)
+```
+
+```{r}
+library(Seurat)
+library(dplyr)
+
+# Preserve original cluster identities
+obj$endothelial_res_0.3_merged <- as.character(
+  obj$endothelial_res_0.3
+)
+
+# Merge clusters 3 and 7
+obj$endothelial_res_0.3_merged[
+  obj$endothelial_res_0.3_merged %in% c("3", "7")
+] <- "3_7_merged"
+
+# Check the new cluster sizes
+table(obj$endothelial_res_0.3_merged)
+```
+
+```{r}
+Idents(obj) <- "endothelial_res_0.3"
+
+markers_3_vs_7 <- FindMarkers(
+  obj,
+  ident.1 = "3",
+  ident.2 = "7",
+  min.pct = 0.1,
+  logfc.threshold = 0.25
+)
+
+markers_3_vs_7 %>%
+  tibble::rownames_to_column("gene") %>%
+  dplyr::arrange(p_val_adj) %>%
+  dplyr::select(gene, avg_log2FC, pct.1, pct.2, p_val_adj) %>%
+  head(30)
+```
+
+
+Annotations
+Cluster annotations (resolution 0.3)
+0: Endothelial Cells – core endothelial markers (Pecam1, Cdh5, Kdr).
+1: Capillary Endothelial – endothelial markers with Lpl, Car4, Car8, and Timp4.
+2: Activated/Venous Endothelial – Ackr1, Sele, Selp, and Lrg1.
+3: Cycling Endothelial – Mki67, Top2a, Birc5, and Ube2c.
+4: Pericytes/Mural Cells – Rgs5, Pdgfrb, Notch3, and Abcc9.
+5: : Endothelial Cells – distinct vascular-associated expression profile.
+6: Arterial Endothelial – Sox17, Gja4, Gja5, Sema3g, and Bmx.
+7: Unresolved Endothelial/Stromal – mixed endothelial, ECM, and cell-cycle signals.
+8: Mixed Immune-Stromal – Lyz2, Ptprc, and Itgam alongside Col1a1, Col1a2, Dcn, and Lum.
+
+```{r}
+annotation_map <- c(
+  "0" = "Endothelial Cells",
+  "1" = "Capillary Endothelial",
+  "2" = "Activated/Venous Endothelial",
+  "3" = "Cycling Endothelial",
+  "4" = "Pericytes/Mural Cells",
+  "5" = "Endothelial Cells",
+  "6" = "Arterial Endothelial",
+  "7" = "Unresolved Endothelial/Stromal",
+  "8" = "Mixed Immune-Stromal"
+)
+
+obj <- RenameIdents(obj, annotation_map)
+
+table(Idents(obj))
+
+obj$cell_type <- Idents(obj)
+
+table(obj$cell_type)
+```
+
+```{r, fig.height=7, fig.width=10}
+p1 <- DimPlot(
+  obj,
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE,
+  split.by = "dataset"
+) + NoLegend()
+
+p1 
+
+p2 <- DimPlot(
+  obj,
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE,
+  split.by = "condition"
+) + NoLegend()
+
+p2 
+
+ggsave(
+  filename = file.path(
+    endo_dir,
+    "endothelial_cell_adultvsneo.png"
+  ),
+  plot = p1,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+
+ggsave(
+  filename = file.path(
+    endo_dir,
+    "endothelial_cell_condition.png"
+  ),
+  plot = p2,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+```
+
+```{r}
+# Check annotations
+table(obj$cell_type)
+colnames(obj@meta.data)
+
+saveRDS(
+  obj,
+  file = file.path(data_dir, "endothelial_annotated.rds")
+)
+```
+
+```{r}
+library(dplyr)
+
+# Extract metadata
+meta <- as.data.frame(obj[[]])
+
+# Calculate cell counts and percentages
+composition <- meta %>%
+  dplyr::filter(
+    !is.na(cell_type),
+    !is.na(dataset),
+    !is.na(condition)
+  ) %>%
+  dplyr::group_by(dataset, condition, cell_type) %>%
+  dplyr::summarise(
+    n = dplyr::n(),
+    .groups = "drop"
+  ) %>%
+  dplyr::group_by(dataset, condition) %>%
+  dplyr::mutate(
+    percent = n / sum(n) * 100
+  ) %>%
+  dplyr::ungroup()
+
+# Set cell type order
+composition$cell_type <- factor(
+  composition$cell_type,
+  levels = c(
+    "Endothelial Cells",
+    "Capillary Endothelial",
+    "Activated/Venous Endothelial",
+    "Cycling Endothelial",
+    "Arterial Endothelial",
+    "Pericytes/Mural Cells",
+    "Unresolved Endothelial/Stromal",
+    "Mixed Immune-Stromal"
+  )
+)
+
+# Set age order
+composition$dataset <- factor(
+  composition$dataset,
+  levels = c("Adult", "Neonate")
+)
+
+# Set condition order
+composition$condition <- factor(
+  composition$condition,
+  levels = c("Control", "Injured")
+)
+
+# Create combined x-axis variable
+composition$group <- factor(
+  paste(composition$dataset, composition$condition, sep = " - "),
+  levels = c(
+    "Adult - Control",
+    "Adult - Injured",
+    "Neonate - Control",
+    "Neonate - Injured"
+  )
+)
+
+# Plot cell composition
+p_composition <- ggplot(
+  composition,
+  aes(x = group, y = percent, fill = cell_type)
+) +
+  geom_col(
+    width = 0.65,
+    color = "white",
+    linewidth = 0.2
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 100, 25),
+    expand = c(0, 0)
+  ) +
+  labs(
+    title = "Cellular Composition by Age and Injury Status",
+    x = NULL,
+    y = "Cell composition (%)",
+    fill = "Cell type"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      size = 15, face = "bold", hjust = 0.5,
+      margin = margin(b = 10)
+    ),
+    axis.text.x = element_text(size = 10, face = "bold"),
+    axis.text.y = element_text(size = 10),
+    axis.title.y = element_text(size = 11, margin = margin(r = 8)),
+    legend.title = element_text(size = 10, face = "bold"),
+    legend.text = element_text(size = 9),
+    legend.position = "right"
+  )
+
+p_composition
+
+ggsave(
+  filename = file.path(
+    endo_dir,
+    "endothelial_cell_composition_age_injury.png"
+  ),
+  plot = p_composition,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+```
+
+
+```{r}
+p_umap_final <- DimPlot(
+  obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE,
+  label.size = 4
+) +
+  labs(
+    title = "Annotated Endothelial Cell Populations"
+  ) +
+  NoLegend() +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      size = 15,
+      face = "bold",
+      hjust = 0.5
+    ),
+    axis.title = element_text(size = 11),
+    axis.text = element_text(size = 9),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  ) + NoLegend()
+
+p_umap_final
+
+ggsave(
+  filename = file.path(endo_dir, "endothelial_annotated_umap.png"),
+  plot = p_umap_final,
+  width = 9,
+  height = 7,
+  dpi = 300
+)
+```
+```{r}
+p_endothelial_abundance <- ggplot(
+  composition,
+  aes(
+    x = cell_type,
+    y = percent,
+    fill = group
+  )
+) +
+  geom_col(
+    position = position_dodge(width = 0.8),
+    width = 0.7
+  ) +
+  labs(
+    title = "Relative Abundance of Endothelial Cell Types",
+    x = NULL,
+    y = "Percentage of endothelial cells (%)",
+    fill = "Library"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5
+    ),
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1
+    ),
+    legend.position = "right"
+  )
+
+p_endothelial_abundance
+
+ggsave(
+  filename = file.path(endo_dir, "endothelial_abundance.png"),
+  plot = p_endothelial_abundance,
+  width = 9,
+  height = 7,
+  dpi = 300
+)
+```
+
+
+

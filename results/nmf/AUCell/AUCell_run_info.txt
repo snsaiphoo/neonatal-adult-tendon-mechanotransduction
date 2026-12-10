@@ -1,0 +1,31 @@
+AUCell run started: 2026-11-13 15:35:26.422725
+Input Seurat object: /scratch/ssaiphoo/nmf_full/nmf_full_data/nmf_fibro_tc_subset.rds
+Consensus modules: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/consensus_modules.rds
+Output Seurat object: /scratch/ssaiphoo/nmf_full/nmf_full_data/nmf_fibro_tc_subset_AUCell_scored.rds
+Assay: RNA
+Expression layer: data
+AUCell top-rank fraction: 0.05
+Random seed: 123456
+Allocated CPUs: 8
+-----------------------------------------------
+2026-11-13 15:35:26 | Loading annotated Seurat object. 
+2026-11-13 15:35:38 | Expression matrix loaded: 25423 genes x 19956 cells; class = dgCMatrix 
+2026-11-13 15:35:38 | AUCell aucMaxRank = 1272 (5% of 25423 genes). 
+2026-11-13 15:35:39 | Cells with at least aucMaxRank detected genes: 93.55% 
+2026-11-13 15:35:39 | Loading 27 all_12 consensus modules. 
+2026-11-13 15:35:40 | Consensus modules loaded: 27 
+2026-11-13 15:35:40 | Total unique genes across modules: 692 
+2026-11-13 15:35:41 | Minimum module gene-match percentage: 100% 
+2026-11-13 15:35:41 | Building AUCell gene rankings. 
+2026-11-13 15:35:56 | AUCell rankings completed. 
+2026-11-13 15:35:56 | Calculating AUCell scores for 27 modules. 
+2026-11-13 15:36:10 | Saving AUCell-scored Seurat object. 
+2026-11-13 15:37:08 | AUCell scoring completed successfully. 
+2026-11-13 15:37:08 | Cells scored: 19956 
+2026-11-13 15:37:08 | Consensus modules scored: 27 
+2026-11-13 15:37:08 | AUCell metadata columns added: 27 
+2026-11-13 15:37:08 | Original UMAP retained: TRUE 
+2026-11-13 15:37:08 | Output Seurat object: /scratch/ssaiphoo/nmf_full/nmf_full_data/nmf_fibro_tc_subset_AUCell_scored.rds 
+2026-11-13 15:37:08 | AUC matrix: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/AUCell/AUCell_scores_27_modules.rds 
+2026-11-13 15:37:08 | Gene matching report: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/AUCell/AUCell_module_gene_matching.csv 
+2026-11-13 15:37:08 | Detected-gene summary: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/AUCell/AUCell_detected_gene_summary.csv 

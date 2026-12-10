@@ -1,0 +1,1394 @@
+---
+title: "modified_annotations"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+
+data_dir <- "../../data/combined"
+
+# Load individual objects
+other_obj <- readRDS(file.path(data_dir, "other_annotated.rds"))
+endothelial_obj <- readRDS(file.path(data_dir, "endothelial_annotated.rds"))
+immune_obj <- readRDS(file.path(data_dir, "immune_annotated.rds"))
+mesenchymal_obj <- readRDS(file.path(data_dir, "mesenchymal_annotated.rds"))
+
+# Merge into one object
+obj <- merge(
+  x = other_obj,
+  y = list(endothelial_obj, immune_obj, mesenchymal_obj)
+)
+
+# Check combined object
+obj
+dim(obj)
+```
+
+```{r}
+DimPlot(obj, reduction = "umap", group.by = "Annotation", label = TRUE, repel = TRUE) + NoLegend()
+```
+```{r}
+DimPlot(obj, reduction = "umap", label = TRUE, repel = TRUE) + NoLegend()
+```
+```{r}
+DimPlot(obj, reduction = "umap", group.by = "Fine_Clusters", label = TRUE, repel = TRUE) + NoLegend()
+```
+```{r}
+obj1 <- subset(obj, obj$Broad_Cluster == "SMC")
+table(obj1$Broad_Cluster)
+```
+```{r}
+FeaturePlot(obj1, features = c("Abcc9", "Vtn"))
+FeaturePlot(obj1, features = c("Acta2", "Cnn1"))
+```
+```{r}
+FeaturePlot(
+  obj,
+  features = c(
+    "Cdh15", "Mybpc1", "Fgfr4", "Dlk1"
+    #"Acta2", "Col15a1", "Pdgfra",
+    #"Scx", "Tnmd", "Col1a1",
+    #"Myod1", "Myog", "Des", "Pax7"
+  )
+)
+```
+
+```{r}
+obj2 <- subset(obj, obj$Broad_Cluster == "Myofibroblast")
+table(obj2$Broad_Cluster)
+table(obj2$Fine_Clusters)
+
+library(presto)
+
+obj2_markers <- presto::wilcoxauc(
+  obj2,
+  group_by = "Fine_Clusters"
+)
+```
+```{r}
+library(dplyr)
+obj2_top_markers <- obj2_markers %>%
+  filter(logFC > 0) %>%
+  group_by(group) %>%
+  slice_max(order_by = logFC, n = 20, with_ties = FALSE) %>%
+  arrange(group, desc(logFC))
+
+```
+
+```{r}
+obj3 <- subset(obj, obj$Broad_Cluster == "Fibro_Tc")
+table(obj3$Fine_Clusters)
+
+obj3_markers <- presto::wilcoxauc(
+  obj3,
+  group_by = "Fine_Clusters"
+)
+```
+
+```{r}
+obj4 <- subset(obj, obj$Broad_Cluster == "EC")
+
+table(obj4$Fine_Clusters)
+
+obj4_markers <- presto::wilcoxauc(
+  obj4,
+  group_by = "Fine_Clusters"
+)
+```
+```{r}
+obj5 <- subset(obj, obj$Broad_Cluster == "Immune")
+
+table(obj5$Fine_Clusters)
+
+obj5_markers <- presto::wilcoxauc(
+  obj5,
+  group_by = "Fine_Clusters"
+)
+```
+Adding final annotations 
+```{r}
+# Map fine clusters to final annotations
+annotation_map <- c(
+  "LEC" = "LEC",
+
+  "SMC_0" = "Pericyte",
+  "SMC_1" = "SMC",
+  "SMC_2" = "SMC",
+  "SMC_3" = "Pericyte",
+
+  "Schwann_0" = "Schwann Cell",
+  "Schwann_1" = "Myelinating Schwann Cell",
+  "Schwann_2" = "Schwann Cell",
+  "Schwann_3" = "Schwann Cell",
+  "Schwann_4" = "Cycling Schwann Cell",
+  "Schwann_5" = "Schwann Cell",
+
+  "Myofibroblast_0" = "Developmental Mesenchymal Cell",
+  "Myofibroblast_1" = "Cycling Mesenchymal Cell",
+  "Myofibroblast_2" = "Developmental Mesenchymal Cell",
+  "Myofibroblast_3" = "Differentiating Myogenic Cell",
+  "Myofibroblast_4" = "Muscle Progenitor",
+
+  "Fibro_Tc_0" = "ECM Fibroblast",
+  "Fibro_Tc_1" = "Neonatal TSPCs",
+  "Fibro_Tc_2" = "ECM Fibroblast",
+  "Fibro_Tc_3" = "ECM Fibroblast",
+  "Fibro_Tc_4" = "Neonatal Immature Tenocyte",
+  "Fibro_Tc_5" = "Adult Fibrochondrocyte-like Tenocyte",
+  "Fibro_Tc_6" = "Resident Fibroblast",
+  "Fibro_Tc_7" = "Activated Fibroblast",
+  "Fibro_Tc_8" = "Neonatal Mature Tenocyte",
+  "Fibro_Tc_9" = "Cycling Fibroblast",
+  "Fibro_Tc_10" = "Chondrocyte",
+  "Fibro_Tc_11" = "Fibroblast Progenitor",
+  "Fibro_Tc_12" = "Adult Tenocyte",
+  "Fibro_Tc_13" = "Fibroblast",
+  "Fibro_Tc_14" = "Fibroblast",
+  "Fibro_Tc_15" = "ECM Fibroblast",
+  "Fibro_Tc_18" = "Cycling Chondrocyte",
+
+  "EC_0" = "Neonate Capillary EC",
+  "EC_1" = "Cycling EC",
+  "EC_2" = "Adult Capillary EC",
+  "EC_4" = "Mural Cell",
+  "EC_5" = "Arterial EC",
+
+  "Immune_0" = "Macrophage",
+  "Immune_1" = "Macrophage",
+  "Immune_2" = "DC",
+  "Immune_3" = "Resident Macrophage",
+  "Immune_4" = "Injury-Associated Macrophage",
+  "Immune_5" = "Cycling Immune",
+  "Immune_6" = "B-Cell",
+  "Immune_7" = "Erythrocyte",
+  "Immune_8" = "Neutrophil",
+  "Immune_9" = "T-Cell",
+  "Immune_10" = "T-Cell",
+  "Immune_11" = "Mast cell",
+  "Immune_12" = "Neutrophil",
+  "Immune_14" = "DC"
+)
+
+# Add the new metadata column
+obj$final_annotations <- unname(
+  annotation_map[as.character(obj$Fine_Clusters)]
+)
+
+# Check annotation coverage
+table(obj$Fine_Clusters, useNA = "ifany")
+table(obj$final_annotations, useNA = "ifany")
+
+# Identify any clusters without a matching annotation
+unique(obj$Fine_Clusters[is.na(obj$final_annotations)])
+```
+```{r}
+DimPlot(obj, reduction = "umap", group.by = "final_annotations", label = TRUE, repel = TRUE) + NoLegend()
+```
+
+```{r}
+saveRDS(
+  obj,
+  file = file.path(data_dir, "full_final_annotated.rds")
+)
+```
+
+```{r}
+# 2. Split into Adult and Neonate objects
+adult_obj <- subset(obj, subset = dataset == "Adult")
+neonate_obj <- subset(obj, subset = dataset == "Neonate")
+
+```
+
+```{r}
+saveRDS(
+  adult_obj,
+  file = file.path(data_dir, "adult_annotated.rds")
+)
+
+saveRDS(
+  neonate_obj,
+  file = file.path(data_dir, "neonate_annotated.rds")
+)
+```
+
+```{r}
+# 5. Split into immune and non-immune objects
+immune_obj <- subset(obj, subset = Broad_Cluster == "Immune")
+
+non_immune_obj <- subset(obj, subset = Broad_Cluster != "Immune")
+
+# 6. Save both objects
+saveRDS(
+  immune_obj,
+  file = file.path(data_dir, "immune_annotated.rds")
+)
+
+saveRDS(
+  non_immune_obj,
+  file = file.path(data_dir, "non_immune_annotated.rds")
+)
+
+# 7. Verify the split
+table(immune_obj$Broad_Cluster)
+table(non_immune_obj$Broad_Cluster)
+
+# Confirm cell counts
+ncol(immune_obj)
+ncol(non_immune_obj)
+
+# Check that all cells are accounted for
+ncol(obj) == ncol(immune_obj) + ncol(non_immune_obj)
+```
+```{r}
+# Subset to Fibro_Tc populations only
+nmf_obj <- subset(
+  obj,
+  subset = Broad_Cluster == "Fibro_Tc"
+)
+
+# Check cell counts
+ncol(nmf_obj)
+table(nmf_obj$Fine_Clusters)
+table(nmf_obj$final_annotations)
+
+# Check adult vs. neonatal composition
+table(nmf_obj$dataset)
+
+# Save the subsetted object
+saveRDS(
+  nmf_obj,
+  file = file.path(data_dir, "nmf_fibro_tc_subset.rds")
+)
+```
+```{r}
+library(Seurat)
+data_dir <- "../../data/combined"
+obj <- readRDS(file.path(data_dir, "nmf_fibro_tc_subset.rds"))
+
+adult_obj <- subset(obj, subset = dataset == "Adult")
+neonate_obj <- subset(obj, subset = dataset == "Neonate")
+
+```
+
+```{r}
+saveRDS(
+  adult_obj,
+  file = file.path(data_dir, "adult_nmf_ftc_annotated.rds")
+)
+
+saveRDS(
+  neonate_obj,
+  file = file.path(data_dir, "neonate_nmf_ftc_annotated.rds")
+)
+```
+
+```{r}
+obj <- readRDS(file.path(data_dir, "full_final_annotated.rds"))
+```
+
+```{r}
+library(Seurat)
+library(ggplot2)
+
+#obj <- readRDS(file.path(data_dir, "nmf_fibro_tc_subset.rds"))
+# Replace obj with your combined Seurat object name if needed
+
+marker_list <- list(
+  "ECM Fibroblast" = c(
+    "Cthrc1", "Postn", "Col1a1", "Col3a1", "Tnc"
+  ),
+  "Neonatal TSPCs" = c(
+    "Mest", "Fbn2", "Col12a1", "Ly6a", "Prrx1"
+  ),
+  "Chondrocyte" = c(
+    "Acan", "Col2a1", "Col9a1", "Sox9", "Comp"
+  ),
+  "Fibroblast Progenitor" = c(
+    "Ly6a", "Cd34", "Pi16", "Dpt", "Pdgfra"
+  ),
+  "Adult Tenocyte" = c(
+    "Tnmd", "Scx", "Mkx", "Thbs4", "Col12a1"
+  ),
+  "Fibroblast" = c(
+    "Col1a1", "Col1a2", "Dcn", "Lum", "Col3a1"
+  ),
+  "Resident Fibroblast" = c(
+    "Gsn", "Myoc", "Scara5", "Ly6a", "Pdgfra"
+  ),
+  "Activated Fibroblast" = c(
+    "Postn", "Cthrc1", "Tnc", "Adam12", "Thbs2"
+  ),
+  "Neonatal Immature Tenocyte" = c(
+    "Ecrg4", "Col2a1", "Col11a1", "Cilp2"
+  ),
+  "Neonatal Mature Tenocyte" = c(
+    "Tnmd", "Scx", "Fmod", "Chod1", "Mkx"
+  ),
+  "Adult Fibrochondrocyte-like Tenocyte" = c(
+    "Col11a1", "Col11a2", "Cilp", "Acan", "Comp"
+  ),
+  "Cycling Fibroblast" = c(
+    "Mki67", "Top2a", "Birc5", "Cenpf", "Ube2c"
+  ),
+  "Cycling Chondrocyte" = c(
+    "Mki67", "Top2a", "Birc5", "Acan", "Col2a1"
+  )
+)
+
+# Flatten the marker list while retaining the specified gene order
+genes <- unique(unlist(marker_list, use.names = FALSE))
+
+# Retain genes present in the expression matrix
+genes <- genes[genes %in% rownames(obj)]
+
+# Set the annotation column and order
+celltype_order <- c(
+  "ECM Fibroblast",
+  "Neonatal TSPCs",
+  "Chondrocyte",
+  "Fibroblast Progenitor",
+  "Adult Tenocyte",
+  "Fibroblast",
+  "Resident Fibroblast",
+  "Activated Fibroblast",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Cycling Fibroblast",
+  "Cycling Chondrocyte"
+)
+
+# Check that the annotation column exists
+stopifnot("final_annotations" %in% colnames(obj[[]]))
+
+# Exclude annotations not in the biological marker panel
+plot_obj <- subset(
+  obj,
+  subset = final_annotations %in% celltype_order
+)
+
+plot_obj$final_annotations <- factor(
+  plot_obj$final_annotations,
+  levels = celltype_order
+)
+
+p <- DotPlot(
+  plot_obj,
+  features = genes,
+  group.by = "final_annotations",
+  assay = "RNA",
+  dot.scale = 6
+) +
+  RotatedAxis() +
+  labs(
+    title = "Marker expression across annotated tendon cell types",
+    x = "Marker genes",
+    y = "Cell type",
+    color = "Average Expression",
+    size = "Percent Expressed"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      color = "black",
+      size = 9
+    ),
+    axis.text.y = element_text(
+      color = "black",
+      size = 10
+    ),
+    axis.title = element_text(size = 11),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    )
+  )
+
+p
+```
+
+```{r}
+library(Seurat)
+library(dplyr)
+library(ggplot2)
+
+# Subset to the two neonatal tenocyte populations
+neo_tenocytes <- subset(
+  obj,
+  subset = final_annotations %in% c(
+    "Neonatal Mature Tenocyte",
+    "Neonatal Immature Tenocyte"
+  )
+)
+
+# Set identities using the final annotations
+Idents(neo_tenocytes) <- "final_annotations"
+
+# Check cell numbers
+table(Idents(neo_tenocytes))
+
+# Differential expression:
+# Positive log2FC = higher in mature tenocytes
+# Negative log2FC = higher in immature tenocytes
+neo_tenocyte_markers <- FindMarkers(
+  neo_tenocytes,
+  ident.1 = "Neonatal Mature Tenocyte",
+  ident.2 = "Neonatal Immature Tenocyte",
+  assay = "RNA",
+  test.use = "wilcox",
+  min.pct = 0.10,
+  logfc.threshold = 0.25
+)
+
+# Add gene names as a column
+neo_tenocyte_markers$gene <- rownames(neo_tenocyte_markers)
+
+# Sort by adjusted p-value
+neo_tenocyte_markers <- neo_tenocyte_markers %>%
+  arrange(p_val_adj)
+
+# Inspect top markers
+head(neo_tenocyte_markers, 20)
+
+# Save results
+# write.csv(
+#   neo_tenocyte_markers,
+#   "neonatal_mature_vs_immature_tenocytes.csv",
+#   row.names = FALSE
+# )
+```
+
+```{r}
+library(Seurat)
+library(ggplot2)
+library(patchwork)
+
+# Select the strongest candidate markers
+violin_genes <- c(
+  "Chodl",
+  "Cilp",
+  "Kirrel3",
+  "Ecrg4",
+  "Comp",
+  "Itgbl1"
+)
+
+# Ensure identities are set correctly
+Idents(neo_tenocytes) <- "final_annotations"
+
+# Generate violin plots
+p_vln <- VlnPlot(
+  neo_tenocytes,
+  features = violin_genes,
+  group.by = "final_annotations",
+  pt.size = 0,
+  ncol = 3,
+  assay = "RNA"
+) &
+  theme_classic() &
+  theme(
+    axis.title.x = element_blank(),
+    axis.text.x = element_text(
+      angle = 30,
+      hjust = 1,
+      color = "black"
+    ),
+    axis.text.y = element_text(color = "black"),
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5
+    )
+  )
+
+p_vln
+```
+```{r}
+maturation_genes <- c(
+  "Scx", "Mkx", "Tnmd",
+  "Col1a1", "Col1a2",
+  "Fmod", "Ogn",
+  "Col11a1", "Acan", "Cilp"
+)
+
+maturation_genes <- maturation_genes[
+  maturation_genes %in% rownames(neonate_obj)
+]
+
+maturation_types <- c(
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte",
+  "Adult Tenocyte",
+  "Adult Fibrochondrocyte-like Tenocyte"
+)
+
+maturation_obj <- subset(
+  obj,
+  subset = final_annotations %in% maturation_types
+)
+
+maturation_obj$final_annotations <- factor(
+  maturation_obj$final_annotations,
+  levels = maturation_types
+)
+
+p_maturation <- DotPlot(
+  maturation_obj,
+  features = maturation_genes,
+  group.by = "final_annotations",
+  assay = "RNA"
+) +
+  RotatedAxis() +
+  labs(
+    title = "Tendon differentiation and maturation markers",
+    x = "Gene",
+    y = "Cell population",
+    color = "Average expression",
+    size = "% expressing cells"
+  ) +
+  theme_classic()
+
+p_maturation
+```
+```{r}
+
+library(Seurat)
+library(ggplot2)
+library(patchwork)
+
+# Define cell populations and marker panels
+# Figure 1: Neonatal tendon differentiation
+groups1 <- c(
+  "Neonatal TSPCs",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte"
+)
+
+genes1 <- c(
+  # Progenitor-associated
+  "Mest", "Fbn2", "Ly6a", "Cd34", "Prrx1",
+  # Immature / ECM-associated
+  "Ecrg4", "Itgbl1", "Col11a1", "Col2a1", "Cilp2",
+  # Tendon identity / maturation
+  "Scx", "Mkx", "Tnmd", "Chodl", "Thbs4", "Fmod"
+)
+
+# Figure 2: Tenocyte and chondrogenic populations
+groups2 <- c(
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Adult Tenocyte",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+genes2 <- c(
+  # Fibrochondrocyte-like
+  "Col11a1", "Col11a2", "Cilp", "Comp",
+  # Tenocyte identity
+  "Tnmd", "Scx", "Mkx", "Thbs4", "Col12a1",
+  # Chondrogenic identity
+  "Sox9", "Acan", "Col2a1", "Col9a1",
+  # Cycling
+  "Mki67", "Top2a", "Birc5", "Cenpf"
+)
+
+# Figure 3: Fibroblast heterogeneity
+groups3 <- c(
+  "Cycling Fibroblast",
+  "Activated Fibroblast",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "Fibroblast Progenitor",
+  "ECM Fibroblast"
+)
+
+genes3 <- c(
+  # Cycling
+  "Mki67", "Top2a", "Birc5",
+  # Activation / ECM remodelling
+  "Postn", "Cthrc1", "Adam12", "Thbs2", "Tnc",
+  # Resident fibroblast candidates
+  "Gsn", "Myoc", "Scara5",
+  # General fibroblast identity
+  "Dcn", "Lum", "Col1a1", "Col3a1",
+  # Progenitor-associated
+  "Ly6a", "Cd34", "Pi16", "Pdgfra",
+  # ECM-associated
+  "Thbs4", "Col12a1", "Fn1"
+)
+
+# Helper to generate consistent plots
+make_dotplot <- function(object, celltypes, markers, plot_title) {
+
+  # Confirm that requested annotations exist
+  present <- unique(as.character(object$final_annotations))
+  missing_types <- setdiff(celltypes, present)
+
+  if (length(missing_types) > 0) {
+    warning(
+      "Annotations not found: ",
+      paste(missing_types, collapse = ", ")
+    )
+  }
+
+  celltypes <- celltypes[celltypes %in% present]
+
+  if (length(celltypes) == 0) {
+    stop("None of the requested cell types were found.")
+  }
+
+  # Retain only genes present in the object
+  markers <- unique(markers)
+  missing_genes <- setdiff(markers, rownames(object))
+  markers <- intersect(markers, rownames(object))
+
+  if (length(missing_genes) > 0) {
+    message(
+      "Genes not found: ",
+      paste(missing_genes, collapse = ", ")
+    )
+  }
+
+  # Subset to the requested populations
+  sub_obj <- subset(
+    object,
+    subset = final_annotations %in% celltypes
+  )
+
+  sub_obj$final_annotations <- factor(
+    sub_obj$final_annotations,
+    levels = celltypes
+  )
+
+  DotPlot(
+    sub_obj,
+    features = markers,
+    group.by = "final_annotations",
+    assay = "RNA",
+    dot.scale = 6
+  ) +
+    RotatedAxis() +
+    labs(
+      title = plot_title,
+      x = "Marker genes",
+      y = "Cell type",
+      color = "Average expression",
+      size = "% expressing cells"
+    ) +
+    theme_classic() +
+    theme(
+      plot.title = element_text(
+        face = "bold",
+        hjust = 0.5,
+        size = 13
+      ),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        color = "black",
+        size = 9
+      ),
+      axis.text.y = element_text(
+        color = "black",
+        size = 10
+      )
+    )
+}
+
+# Generate the three plots
+p1 <- make_dotplot(
+  obj, groups1, genes1,
+  "Neonatal Tendon Cell Differentiation"
+)
+
+p2 <- make_dotplot(
+  obj, groups2, genes2,
+  "Tenocyte and Chondrogenic Populations"
+)
+
+p3 <- make_dotplot(
+  obj, groups3, genes3,
+  "Fibroblast Heterogeneity"
+)
+
+# Display individually
+p1
+p2
+p3
+
+```
+```{r}
+library(Seurat)
+library(dplyr)
+
+# Set identities to your final annotations
+Idents(obj) <- "final_annotations"
+
+# ECM Fibroblast vs Fibroblast Progenitor
+ecm_vs_prog <- FindMarkers(
+  obj,
+  ident.1 = "ECM Fibroblast",
+  ident.2 = "Fibroblast Progenitor",
+  assay = "RNA",
+  test.use = "wilcox",
+  min.pct = 0.10,
+  logfc.threshold = 0.25
+)
+
+# Add gene names and rank results
+ecm_vs_prog$gene <- rownames(ecm_vs_prog)
+
+ecm_vs_prog <- ecm_vs_prog %>%
+  arrange(p_val_adj)
+
+# View top 30 differentially expressed genes
+head(ecm_vs_prog, 30)
+```
+```{r}
+library(Seurat)
+library(ggplot2)
+library(patchwork)
+
+# Set cell type annotations
+Idents(obj) <- "final_annotations"
+
+# Helper function to generate dot plots
+make_dotplot <- function(obj, groups, genes, plot_title) {
+
+  # Keep only cell types and genes present in the object
+  available_groups <- unique(as.character(obj$final_annotations))
+  groups_use <- groups[groups %in% available_groups]
+  genes_use <- genes[genes %in% rownames(obj)]
+
+  if (length(groups_use) == 0) {
+    stop(paste("None of the requested cell types were found for:", plot_title))
+  }
+
+  if (length(genes_use) == 0) {
+    stop(paste("None of the requested genes were found for:", plot_title))
+  }
+
+  # Subset to selected cell types
+  obj_sub <- subset(
+    obj,
+    subset = final_annotations %in% groups_use
+  )
+
+  # Preserve the requested cell type order
+  obj_sub$final_annotations <- factor(
+    obj_sub$final_annotations,
+    levels = groups_use
+  )
+
+  # Generate dot plot
+  p <- DotPlot(
+    obj_sub,
+    features = genes_use,
+    group.by = "final_annotations",
+    assay = "RNA"
+  ) +
+    RotatedAxis() +
+    labs(
+      title = plot_title,
+      x = "Genes",
+      y = "Cell Type",
+      color = "Average Expression",
+      size = "Percent Expressed"
+    ) +
+    theme_classic() +
+    theme(
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 14
+      ),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        size = 9
+      ),
+      axis.text.y = element_text(size = 10),
+      axis.title = element_text(size = 11),
+      legend.position = "right"
+    )
+
+  return(p)
+}
+
+
+# ============================================================
+# PLOT 1: Neonatal tendon cell populations
+# ============================================================
+
+groups1 <- c(
+  "Neonatal TSPCs",
+  "Neonatal Immature Tenocyte",
+  "Neonatal Mature Tenocyte"
+)
+
+genes1 <- c(
+  # Progenitor / stem-like
+  "Ly6a", "Cd34", "Pdgfra", "Pi16",
+
+  # Immature / matrix-producing tenocytes
+  "Col1a1", "Col1a2", "Col3a1", "Col14a1",
+  "Fmod", "Sparc", "Itgbl1",
+
+  # Mature tenocyte-associated markers
+  "Chodl", "Cilp", "Kirrel3", "Col22a1",
+  "Sparcl1", "Itih5", "Ebf1"
+)
+
+p1 <- make_dotplot(
+  obj = obj,
+  groups = groups1,
+  genes = genes1,
+  plot_title = "Neonatal Tendon Cell Populations"
+)
+
+
+# ============================================================
+# PLOT 2: Adult tenocytes and chondrocyte populations
+# ============================================================
+
+groups2 <- c(
+  "Adult Fibrochondrocyte-like Tenocyte",
+  "Adult Tenocyte",
+  "Chondrocyte",
+  "Cycling Chondrocyte"
+)
+
+genes2 <- c(
+  # Tenocyte markers
+  "Scx", "Tnmd", "Mkx", "Thbs4",
+  "Col12a1", "Tnc",
+
+  # Fibrochondrocyte / cartilage-associated markers
+  "Sox9", "Acan", "Comp", "Cilp",
+  "Chad", "Col2a1", "Col10a1",
+
+  # Proliferation
+  "Mki67", "Top2a", "Birc5"
+)
+
+p2 <- make_dotplot(
+  obj = obj,
+  groups = groups2,
+  genes = genes2,
+  plot_title = "Adult Tenocyte and Chondrocyte Populations"
+)
+
+
+# ============================================================
+# PLOT 3: Fibroblast populations
+# ============================================================
+
+groups3 <- c(
+  "Cycling Fibroblast",
+  "Activated Fibroblast",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "Fibroblast Progenitor",
+  "ECM Fibroblast"
+)
+
+genes3 <- c(
+  # Proliferation
+  "Mki67", "Top2a", "Birc5",
+
+  # Activated / ECM-remodelling fibroblasts
+  "Postn", "Cthrc1", "Adam12", "Thbs2", "Tnc",
+
+  # Resident fibroblast-associated markers
+  "Gsn", "Myoc", "Scara5",
+
+  # General fibroblast / collagen matrix
+  "Dcn", "Lum", "Col1a1", "Col3a1",
+
+  # Progenitor-associated markers
+  "Ly6a", "Cd34", "Pi16", "Pdgfra",
+
+  # ECM Fibroblast contrast markers
+  "Col15a1", "Ecrg4", "Cxcl14", "Spink2",
+  "Igfbp2", "Ccbe1", "Chodl",
+
+  # Additional matrix-associated markers
+  "Thbs4", "Col12a1", "Fn1"
+)
+
+genes3_additional <- c(
+  # ECM Fibroblast vs Fibroblast Progenitor
+  "Col15a1", "Ecrg4", "Cxcl14", "Spink2",
+  "Ccbe1", "P3h2", "Hmcn2", "Meox1",
+
+  # ECM organization / remodelling
+  "Tnfaip6", "Lox", "Loxl1", "Mmp2", "Fap",
+
+  # Resident / progenitor-like fibroblasts
+  "Scara5", "Dpt", "Col14a1", "Fbn1",
+  "Igfbp4", "Cxcl12"
+)
+
+genes3_updated <- unique(c(genes3, genes3_additional))
+
+p3_updated <- make_dotplot(
+  obj = obj,
+  groups = groups3,
+  genes = genes3_updated,
+  plot_title = "Fibroblast Populations"
+)
+
+p3_updated
+
+
+# ============================================================
+# DISPLAY THE THREE PLOTS
+# ============================================================
+
+p1
+p2
+p3_updated
+#p3
+
+
+```
+
+```{r}
+library(Seurat)
+library(ggplot2)
+library(patchwork)
+
+# Select fibroblast populations to compare
+fibroblast_groups <- c(
+  "ECM Fibroblast",
+  "Fibroblast Progenitor",
+  "Activated Fibroblast",
+  "Resident Fibroblast",
+  "Fibroblast",
+  "Cycling Fibroblast"
+)
+
+# Select a small panel of potentially discriminating genes
+violin_genes <- c(
+  "Col15a1",
+  "Ecrg4",
+  "Pi16",
+  "Dpp4",
+  "Postn",
+  "Scara5"
+)
+
+# Keep only cell types and genes present in the object
+groups_use <- fibroblast_groups[
+  fibroblast_groups %in% unique(as.character(obj$final_annotations))
+]
+
+genes_use <- violin_genes[violin_genes %in% rownames(obj)]
+
+# Subset to selected fibroblast populations
+fibro_obj <- subset(
+  obj,
+  subset = final_annotations %in% groups_use
+)
+
+# Preserve the desired cell type order
+fibro_obj$final_annotations <- factor(
+  fibro_obj$final_annotations,
+  levels = groups_use
+)
+
+# Generate violin plots
+Idents(fibro_obj) <- "final_annotations"
+
+p_violin <- VlnPlot(
+  fibro_obj,
+  features = genes_use,
+  group.by = "final_annotations",
+  assay = "RNA",
+  slot = "data",
+  pt.size = 0,
+  ncol = 2
+) &
+  theme_classic() &
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 9
+    ),
+    axis.title.x = element_blank(),
+    plot.title = element_text(
+      face = "bold",
+      size = 12
+    )
+  )
+
+p_violin
+```
+
+```{r}
+Idents(ecm_prog_obj) <- "final_annotations"
+
+p4 <- VlnPlot(
+  ecm_prog_obj,
+  features = c("Ecrg4", "Pi16", "Wnt2", "Col15a1"),
+  group.by = "final_annotations",
+  assay = "RNA",
+  slot = "data",
+  pt.size = 0,
+  ncol = 2
+) &
+  theme_classic() &
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.title.x = element_blank()
+  )
+
+p4
+```
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(ggrepel)
+
+# Calculate cell-type percentages within each dataset
+celltype_composition <- obj@meta.data %>%
+  count(dataset, final_annotations, name = "n") %>%
+  group_by(dataset) %>%
+  mutate(percent = 100 * n / sum(n)) %>%
+  ungroup() %>%
+  select(dataset, final_annotations, percent) %>%
+  pivot_wider(
+    names_from = dataset,
+    values_from = percent,
+    values_fill = 0
+  )
+
+# Use the exact dataset column names from colnames(celltype_composition)
+# Change Adult and Neonate below if your columns have different names
+
+celltype_composition <- celltype_composition %>%
+  mutate(
+    difference = Neonate - Adult,
+    enrichment = case_when(
+      difference > 0.5  ~ "Neonate-enriched",
+      difference < -0.5 ~ "Adult-enriched",
+      TRUE              ~ "Similar"
+    )
+  )
+
+library(ggrepel)
+library(ggplot2)
+
+p <- ggplot(
+  celltype_composition,
+  aes(x = Adult, y = Neonate, color = enrichment)
+) +
+  geom_abline(
+    slope = 1, intercept = 0,
+    linetype = "dashed",
+    color = "grey60"
+  ) +
+  geom_point(size = 3.5, alpha = 0.9) +
+  geom_text_repel(
+    aes(label = final_annotations),
+    size = 3.2,
+    box.padding = 0.8,
+    point.padding = 0.6,
+    force = 3,
+    force_pull = 0.3,
+    max.overlaps = Inf,
+    max.iter = 10000,
+    min.segment.length = 0,
+    direction = "both",
+    seed = 123,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(
+    values = c(
+      "Neonate-enriched" = "#2878B5",
+      "Adult-enriched" = "#D9534F",
+      "Similar" = "grey60"
+    )
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0.15, 0.25))
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0.15, 0.20))
+  ) +
+  theme(
+  plot.title = element_text(face = "bold", hjust = 0.5),
+  legend.position = "right",
+  plot.margin = margin(20, 65, 25, 25),
+  aspect.ratio = 0.7
+) +
+  labs(
+    title = "Cell Type Composition: Neonate vs Adult",
+    x = "Adult cells (%)",
+    y = "Neonatal cells (%)",
+    color = "Relative abundance"
+  ) +
+  theme_classic(base_size = 14) 
+  
+
+p
+```
+
+NMF Preparation
+```{r}
+cells <- rownames(data@meta.data)
+ 
+cells <- sample(cells,size = length(cells),replace = F)
+ 
+split_cells <- split(cells, cut(seq_along(cells), 3, labels=FALSE))
+ 
+ 
+d1 <- data[,split_cells$`1`]
+d2 <- data[,split_cells$`2`]
+d3 <- data[,split_cells$`3`]
+```
+
+```{r}
+library(dplyr)
+
+obj <- obj %>% NormalizeData() %>% FindVariableFeatures() %>% ScaleData() %>% RunPCA() %>% RunUMAP(dims = 1:20)
+```
+```{r}
+# separate into 4 objs adult (WT and injured) & neonate (WT & injured)
+
+adult_C <- subset(obj, subset = dataset == "Adult" & condition == "Control")
+adult_I <- subset(obj, subset = dataset == "Adult" & condition == "Injured")
+
+neonate_C <- subset(obj, subset = dataset == "Neonate" & condition == "Control")
+neonate_I <- subset(obj, subset = dataset == "Neonate" & condition == "Injured")
+
+
+```
+
+```{r}
+
+var_names <- c(adult_C, adult_I, neonate_C, neonate_I)
+
+for (i in seq_along(var_names)) {
+var_names[[i]] <- var_names[[i]] %>% NormalizeData() %>% FindVariableFeatures() %>% ScaleData() %>% RunPCA() %>% RunUMAP(dims = 1:20)
+}
+```
+
+```{r}
+
+for (i in seq_along(var_names)) {
+  print(DimPlot(var_names[[i]], reduction = "umap", group.by = "final_annotations", label = TRUE, repel = TRUE) + NoLegend())
+}
+```
+
+```{r}
+# sampling the whole adult + neonate + all conditions into 3 objs 
+
+obj1 <- var_names[[4]]
+
+cells <- rownames(obj1@meta.data)
+cells <- sample(cells, size = length(cells), replace = FALSE)
+
+split_cells <- split(cells, cut(seq_along(cells), 3, labels = FALSE))
+
+ni1 <- obj1[,split_cells$`1`]
+ni2 <- obj1[,split_cells$`2`]
+ni3 <- obj1[,split_cells$`3`]
+
+```
+
+```{r}
+for (i in 1:3) {
+  print(DimPlot(get(paste0("ni", i)), reduction = "umap", label = TRUE, repel = TRUE) + NoLegend())
+}
+```
+```{r}
+for (i in 1:3) {saveRDS(get(paste0("ni", i)), file.path(data_dir, "nmf_age_condition", "neonateI", paste0("ni", i, "_neonateI")))}
+```
+
+```{r}
+library(Seurat)
+library(Matrix)
+
+# Load object
+#obj <- readRDS("nmf_fibro_tc_subset.rds")
+
+counts <- LayerData(
+  obj,
+  assay = "RNA",
+  layer = "counts"
+)
+
+# Extract metadata
+metadata <- obj@meta.data
+
+# Check alignment
+stopifnot(
+  identical(colnames(counts), rownames(metadata))
+)
+
+dim(counts)
+
+# Inspect gene identifiers
+head(rownames(counts), 20)
+
+# Check for duplicate identifiers
+sum(duplicated(rownames(counts)))
+
+# Check cell barcodes
+head(colnames(counts))
+```
+```{r}
+library(Matrix)
+
+# Adult dataset
+adult_cells <- colnames(obj)[obj$dataset == "Adult"]
+
+adult_counts <- counts[, adult_cells, drop = FALSE]
+
+# Neonatal dataset
+neonate_cells <- colnames(obj)[obj$dataset == "Neonate"]
+
+neonate_counts <- counts[, neonate_cells, drop = FALSE]
+
+# Save sparse matrices in current working directory
+Matrix::writeMM(adult_counts, "adult_counts.mtx")
+
+Matrix::writeMM(neonate_counts, "neonate_counts.mtx")
+
+# Save gene identifiers
+write.table(
+  rownames(counts),
+  "gene_names.tsv",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+# Save corresponding cell barcodes
+write.table(
+  colnames(adult_counts),
+  "adult_barcodes.tsv",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+write.table(
+  colnames(neonate_counts),
+  "neonate_barcodes.tsv",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+```
+
+```{r}
+neonate_mesenchymal_subset <- readRDS(
+  file.path(data_dir, "neonate_mesenchymal_subset.rds")
+)
+
+adult_mesenchymal_subset <- readRDS(
+  file.path(data_dir, "adult_mesenchymal_subset.rds")
+)
+
+# Confirm dimensions
+dim(neonate_mesenchymal_subset)
+dim(adult_mesenchymal_subset)
+
+# Check existing YAP-TEAD scores
+grep(
+  "YAP_TEAD",
+  colnames(neonate_mesenchymal_subset@meta.data),
+  value = TRUE
+)
+
+grep(
+  "YAP_TEAD",
+  colnames(adult_mesenchymal_subset@meta.data),
+  value = TRUE
+)
+```
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+
+# Original YAP-TAZ signature with updated mouse gene symbols
+# Corrected seven-gene YAP-TEAD signature
+yap_taz <- c(
+  "Ccn2",
+  "Ccn1",
+  "Ankrd1",
+  "Amotl2",
+  "Lats2",
+  "Ccnd1",
+  "Birc5"
+)
+
+# Confirm availability
+yap_taz %in% rownames(neonate_mesenchymal_subset[["RNA"]])
+yap_taz %in% rownames(adult_mesenchymal_subset[["RNA"]])
+```
+
+```{r}
+# Neonatal object
+neonate_gene_check <- data.frame(
+  Gene = yap_taz,
+  Available = yap_taz %in% rownames(neonate_mesenchymal_subset[["RNA"]])
+)
+
+# Adult object
+adult_gene_check <- data.frame(
+  Gene = yap_taz,
+  Available = yap_taz %in% rownames(adult_mesenchymal_subset[["RNA"]])
+)
+
+cat("NEONATAL GENE AVAILABILITY\n")
+print(neonate_gene_check)
+
+cat("\nADULT GENE AVAILABILITY\n")
+print(adult_gene_check)
+
+cat("\nNeonate:", sum(neonate_gene_check$Available), "/7 genes detected\n")
+cat("Adult:", sum(adult_gene_check$Available), "/7 genes detected\n")
+```
+```{r}
+library(UCell)
+
+# Recalculate neonatal YAP-TEAD scores
+neonate_mesenchymal_subset <- AddModuleScore_UCell(
+  neonate_mesenchymal_subset,
+  features = list(YAP_TEAD = yap_taz),
+  assay = "RNA"
+)
+
+# Recalculate adult YAP-TEAD scores
+adult_mesenchymal_subset <- AddModuleScore_UCell(
+  adult_mesenchymal_subset,
+  features = list(YAP_TEAD = yap_taz),
+  assay = "RNA"
+)
+```
+```{r}
+saveRDS(
+  neonate_mesenchymal_subset,
+  "neonate_mesenchymal_subset_UCell_updated.rds"
+)
+
+saveRDS(
+  adult_mesenchymal_subset,
+  "adult_mesenchymal_subset_UCell_updated.rds"
+)
+```
+

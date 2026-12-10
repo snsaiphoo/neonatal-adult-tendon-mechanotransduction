@@ -1,0 +1,36 @@
+UCell run started: 2026-11-13 15:50:09.261126
+Input Seurat object: /scratch/ssaiphoo/nmf_full/nmf_full_data/nmf_fibro_tc_subset.rds
+Consensus modules: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/consensus_modules.rds
+Output Seurat object: /scratch/ssaiphoo/nmf_full/nmf_full_data/nmf_fibro_tc_subset_UCell_scored.rds
+Assay: RNA
+Expression layer: data
+UCell maxRank: 1500
+Chunk size: 100
+Allocated CPUs: 8
+Scoring method: UCell normalized Mann-Whitney U statistic
+Ranks are computed independently within each cell
+Original Seurat object is not modified
+-----------------------------------------------
+2026-11-13 15:50:09 | Loading annotated Seurat object. 
+2026-11-13 15:50:19 | Expression matrix loaded: 25423 genes x 19956 cells; class = dgCMatrix 
+2026-11-13 15:50:19 | Loading all_12 consensus modules. 
+2026-11-13 15:50:20 | Consensus modules loaded: 27 
+2026-11-13 15:50:20 | Unique genes across modules: 692 
+2026-11-13 15:50:20 | Minimum module gene-match percentage: 100% 
+2026-11-13 15:50:20 | Summarizing detected genes per cell. 
+2026-11-13 15:50:20 | UCell maxRank = 1500 
+2026-11-13 15:50:20 | Cells with at least maxRank detected genes: 90.49% 
+2026-11-13 15:50:20 | Calculating UCell scores for 27 consensus modules. 
+2026-11-13 15:50:20 | Using assay = RNA, slot/layer = data 
+2026-11-13 15:50:20 | Using 8 CPU workers and chunk.size = 100 
+2026-11-13 15:51:08 | Saving UCell-scored Seurat object. 
+2026-11-13 15:52:06 | UCell scoring completed successfully. 
+2026-11-13 15:52:06 | Cells scored: 19956 
+2026-11-13 15:52:07 | Consensus modules scored: 27 
+2026-11-13 15:52:07 | UCell metadata columns added: 27 
+2026-11-13 15:52:07 | Original UMAP retained: TRUE 
+2026-11-13 15:52:07 | Output Seurat object: /scratch/ssaiphoo/nmf_full/nmf_full_data/nmf_fibro_tc_subset_UCell_scored.rds 
+2026-11-13 15:52:07 | UCell score matrix: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/UCell/UCell_scores_27_modules.rds 
+2026-11-13 15:52:07 | Gene matching report: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/UCell/UCell_module_gene_matching.csv 
+2026-11-13 15:52:07 | Detected-gene summary: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/UCell/UCell_detected_gene_summary.csv 
+2026-11-13 15:52:07 | Score summary: /scratch/ssaiphoo/nmf_full/results/all_12/consensus/UCell/UCell_score_summary.csv 

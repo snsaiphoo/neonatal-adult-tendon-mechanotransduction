@@ -1,0 +1,1062 @@
+---
+title: "final_figures"
+output: html_document
+---
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(presto)
+library(readxl)
+library(ggtrace)
+```
+```{r}
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/final_figures"
+
+obj <- readRDS(file.path(data_dir, "full_final_annotated.rds"))
+
+obj@meta.data
+```
+
+```{r}
+df <- as.data.frame(obj@reductions$umap@cell.embeddings)%>%
+  tibble::rownames_to_column("CellID")%>%
+  mutate(Annotation=setNames(obj@meta.data$final_annotations,rownames(obj@meta.data))[CellID])
+
+df2 <- df%>%
+  group_by(Annotation)%>%
+  summarise(umap_1=median(umap_1), umap_2=median(umap_2))
+```
+```{r}
+
+# as.data.frame(unique(df$Annotation))%>%
+#   setNames(c("Annotation")) %>% 
+#   mutate(color = randomcoloR::distinctColorPalette(length(unique(df$Annotation)))) %>%
+#   write.csv(file.path(fig_dir, "Colors.csv"),row.names = F)
+```
+
+
+```{r}
+
+colors <- readxl::read_excel(file.path(fig_dir, "Colors.xlsx"),sheet = "Annotation")
+colors <- setNames(colors$color,colors$Annotation)
+library(ggplot2)
+library(ggrepel)
+library(ggrastr)
+library(readxl)
+
+# Create UMAP
+plot <- ggplot(df, aes(x = umap_1, y = umap_2)) +
+
+  labs(x = "UMAP 1", y = "UMAP 2") +
+# Black underlying points
+ggrastr::rasterise(
+  geom_point(color = "black", size = 1.4),
+  dpi = 150
+) +
+
+# Coloured points on top
+ggrastr::rasterise(
+  geom_point(aes(color = Annotation), size = 1),
+  dpi = 150
+) + 
+
+  # Repelled labels with white backgrounds
+  ggrepel::geom_label_repel(
+    aes(label = Annotation),
+    data = df2,
+    size = 5,
+    size.unit = "pt",
+    fontface = "bold",
+
+    # Label separation
+    box.padding = 1.2,
+    point.padding = 0.8,
+    force = 5,
+    force_pull = 0.5,
+
+    # Label appearance
+    fill = scales::alpha("white", 0.85),
+    color = "black",
+    label.size = 0.2,
+    label.r = unit(0.15, "lines"),
+    label.padding = unit(0.15, "lines"),
+
+    # Repelling
+    max.overlaps = Inf,
+    max.iter = 100000,
+    max.time = 10,
+
+    # Connecting segments
+    min.segment.length = 0,
+    segment.color = "grey60",
+    segment.size = 0.3,
+    segment.alpha = 0.6,
+
+    seed = 123
+  ) +
+
+  scale_color_manual(
+    values = colors,
+    na.value = "grey80"
+  ) +
+
+  theme_classic() +
+
+  theme(
+    legend.position = "none",
+    axis.text = element_blank(),
+    axis.title = element_text(
+      colour = "black",
+      size = 25
+    ),
+    axis.ticks = element_blank()
+  )
+
+plot
+
+#ggsave(file.path(fig_dir, "final_annotated_umap.png"),plot,height = 13,width = 14)
+```
+
+```{r}
+
+library(dplyr)
+library(ggplot2)
+library(ggrepel)
+library(readxl)
+
+set.seed(123)
+
+# ============================================================
+# 1. Load annotation colours and Broad_Group information
+# ============================================================
+
+colors_df <- readxl::read_excel(
+  file.path(fig_dir, "Colors.xlsx"),
+  sheet = "Annotation"
+)
+
+colors <- setNames(
+  colors_df$color,
+  colors_df$Annotation
+)
+
+# ============================================================
+# 2. Create annotation lookup and add Broad_Group
+# ============================================================
+
+annotation_lookup <- colors_df %>%
+  select(Annotation, Broad_Group) %>%
+  distinct()
+
+obj$Broad_Group <- annotation_lookup$Broad_Group[
+  match(
+    obj[[]]$final_annotations,
+    annotation_lookup$Annotation
+  )
+]
+
+# Check assignments and unmatched annotations
+print(table(obj$Broad_Group, useNA = "ifany"))
+
+print(
+  unique(
+    obj[[]]$final_annotations[is.na(obj$Broad_Group)]
+  )
+)
+
+# ============================================================
+# 3. Subset mesenchymal compartment
+# ============================================================
+
+obj <- subset(
+  obj,
+  subset = Broad_Group == "Mesenchymal"
+)
+
+# Check retained populations
+print(table(obj$final_annotations))
+
+# ============================================================
+# 4. Re-run normalization and dimensionality reduction
+# ============================================================
+
+DefaultAssay(obj) <- "RNA"
+
+obj <- NormalizeData(obj) %>%
+  FindVariableFeatures() %>%
+  ScaleData() %>%
+  RunPCA() %>%
+  RunUMAP(
+    dims = 1:20,
+    reduction.name = "umap_mesen"
+  )
+
+# ============================================================
+# 5. Extract NEW mesenchymal UMAP coordinates
+# ============================================================
+
+df <- as.data.frame(
+  Embeddings(obj, reduction = "umap_mesen")
+) %>%
+  tibble::rownames_to_column("CellID") %>%
+  mutate(
+    Annotation = setNames(
+      obj[[]]$final_annotations,
+      rownames(obj[[]])
+    )[CellID]
+  )
+
+# ============================================================
+# 6. Calculate annotation label positions
+# ============================================================
+
+df2 <- df %>%
+  group_by(Annotation) %>%
+  summarise(
+    umapmesen_1 = median(umapmesen_1, na.rm = TRUE),
+    umapmesen_2 = median(umapmesen_2, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# ============================================================
+# 7. Match annotation colours
+# ============================================================
+
+colors_mesen <- colors[
+  names(colors) %in% unique(df$Annotation)
+]
+
+# ============================================================
+# 8. Plot mesenchymal UMAP
+# ============================================================
+
+p_mesen <- ggplot(df, aes(x = umapmesen_1, y = umapmesen_2)) +
+
+  labs(x = "UMAP 1", y = "UMAP 2") +
+# Black underlying points
+ggrastr::rasterise(
+  geom_point(color = "black", size = 1.4),
+  dpi = 150
+) +
+
+# Coloured points on top
+ggrastr::rasterise(
+  geom_point(aes(color = Annotation), size = 1),
+  dpi = 150
+) + 
+
+  # Repelled labels with white backgrounds
+  ggrepel::geom_label_repel(
+    aes(label = Annotation),
+    data = df2,
+    size = 5,
+    size.unit = "pt",
+    fontface = "bold",
+
+    # Label separation
+    box.padding = 1.2,
+    point.padding = 0.8,
+    force = 5,
+    force_pull = 0.5,
+
+    # Label appearance
+    fill = scales::alpha("white", 0.85),
+    color = "black",
+    label.size = 0.2,
+    label.r = unit(0.15, "lines"),
+    label.padding = unit(0.15, "lines"),
+
+    # Repelling
+    max.overlaps = Inf,
+    max.iter = 100000,
+    max.time = 10,
+
+    # Connecting segments
+    min.segment.length = 0,
+    segment.color = "grey60",
+    segment.size = 0.3,
+    segment.alpha = 0.6,
+
+    seed = 123
+  ) +
+
+  scale_color_manual(
+    values = colors,
+    na.value = "grey80"
+  ) +
+
+  theme_classic() +
+
+  theme(
+    legend.position = "none",
+    axis.text = element_blank(),
+    axis.title = element_text(
+      colour = "black",
+      size = 25
+    ),
+    axis.ticks = element_blank()
+  )
+
+# Display plot
+p_mesen
+
+# ============================================================
+# 9. Save figure
+# ============================================================
+
+ggsave(
+  file.path(fig_dir, "final_annotated_mes_umap.png"),
+  plot = p_mesen,
+  height = 9,
+  width = 10,
+  dpi = 600
+)
+
+```
+
+
+
+```{r}
+obj@meta.data$dataset%>%unique()
+```
+
+```{r}
+df <- as.data.frame(obj@reductions$umap@cell.embeddings)%>%
+  tibble::rownames_to_column("CellID")%>%
+  mutate(Annotation=setNames(obj@meta.data$dataset,rownames(obj@meta.data))[CellID])
+```
+
+```{r}
+
+as.data.frame(unique(df$Annotation))%>%
+  setNames(c("Annotation")) %>%
+  mutate(color = randomcoloR::distinctColorPalette(length(unique(df$Annotation)))) %>%
+  write.csv(file.path(fig_dir, "Colors.csv"),row.names = F)
+```
+
+
+```{r}
+
+colors <- readxl::read_excel(file.path(fig_dir, "Colors.xlsx"),sheet = "Age")
+colors <- setNames(colors$color,colors$Annotation)
+plot <- ggplot(df,aes(x=umapmesen_1,y=umapmesen_2))+
+  labs(x="UMAP 1",y="UMAP 2",color=NULL)+
+  ggrastr::rasterise(geom_point(color="black",size=1.4),dpi=100)+
+  ggrastr::rasterise(geom_point(aes(color=Annotation),size=1),dpi=100)+
+
+  theme_classic()+
+  scale_color_manual(values=colors)+
+  theme(legend.position = "bottom",
+        legend.text = element_text(color="black",size=18),
+        axis.text = element_blank(),
+        axis.title = element_text(colour = "black",size=25),
+        axis.ticks = element_blank())+
+  guides(color=guide_legend(override.aes = list(size=5)))
+
+ggsave(file.path(fig_dir, "final_annotated_mes_age_umap.png"),plot,height = 10,width = 11)
+```
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(ggrepel)
+library(readxl)
+
+# ============================================================
+# 1. Load age colours
+# ============================================================
+
+colors_df <- readxl::read_excel(
+  file.path(fig_dir, "Colors.xlsx"),
+  sheet = "Age"
+)
+
+colors <- setNames(
+  colors_df$color,
+  colors_df$Annotation
+)
+
+# ============================================================
+# 2. Add age information to df from Seurat metadata
+# ============================================================
+
+df$Age <- obj[[]][df$CellID, "dataset", drop = TRUE]
+
+# Check age assignments
+table(df$Age, useNA = "ifany")
+
+# If dataset values are Neonate and Adult, use them directly
+df$Age <- recode(
+  df$Age,
+  "Neonate" = "Neonate",
+  "Adult" = "Adult"
+)
+
+# ============================================================
+# 3. Plot neonatal vs adult mesenchymal UMAP
+# ============================================================
+
+plot <- ggplot(
+  df,
+  aes(x = umapmesen_1, y = umapmesen_2)
+) +
+  labs(
+    x = "UMAP 1",
+    y = "UMAP 2",
+    color = NULL
+  ) +
+  ggrastr::rasterise(
+    geom_point(color = "black", size = 1.4),
+    dpi = 100
+  ) +
+  ggrastr::rasterise(
+    geom_point(aes(color = Age), size = 1),
+    dpi = 100
+  ) +
+  theme_classic() +
+  scale_color_manual(values = colors) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(color = "black", size = 18),
+    axis.text = element_blank(),
+    axis.title = element_text(colour = "black", size = 25),
+    axis.ticks = element_blank()
+  ) +
+  guides(
+    color = guide_legend(override.aes = list(size = 5))
+  )
+
+# Display plot
+plot
+
+# ============================================================
+# 4. Save figure
+# ============================================================
+
+ggsave(
+  file.path(fig_dir, "final_annotated_mes_age_umap.png"),
+  plot,
+  height = 10,
+  width = 11
+)
+```
+
+
+```{r}
+df <- as.data.frame(obj@reductions$umap@cell.embeddings)%>%
+  tibble::rownames_to_column("CellID")%>%
+  mutate(Annotation=setNames(obj@meta.data$condition,rownames(obj@meta.data))[CellID])%>%
+  .[sample(rownames(.),nrow(.),replace = F),]
+```
+
+```{r}
+
+as.data.frame(unique(df$Annotation))%>%
+  setNames(c("Annotation")) %>%
+  mutate(color = randomcoloR::distinctColorPalette(length(unique(df$Annotation)))) %>%
+  write.csv(file.path(fig_dir, "Colors.csv"),row.names = F)
+```
+
+
+```{r}
+
+colors <- readxl::read_excel(file.path(fig_dir, "Colors.xlsx"),sheet = "Condition")
+colors <- setNames(colors$color,colors$Annotation)
+plot <- ggplot(df,aes(x=umap_1,y=umap_2))+
+  labs(x="UMAP 1",y="UMAP 2",color=NULL)+
+  ggrastr::rasterise(geom_point(color="black",size=1.4),dpi=100)+
+  ggrastr::rasterise(geom_point(aes(color=Annotation),size=1),dpi=100)+
+
+  theme_classic()+
+  scale_color_manual(values=colors)+
+  theme(legend.position = "bottom",
+        legend.text = element_text(color="black",size=18),
+        axis.text = element_blank(),
+        axis.title = element_text(colour = "black",size=20),
+        axis.ticks = element_blank())+
+  guides(color=guide_legend(override.aes = list(size=5)))
+
+ggsave(file.path(fig_dir, "final_annotated_condition_umap.png"),plot,height = 10,width = 11)
+```
+
+```{r}
+# ============================================================
+# 1. Load condition colours
+# ============================================================
+
+colors_df <- readxl::read_excel(
+  file.path(fig_dir, "Colors.xlsx"),
+  sheet = "Condition"
+)
+
+colors <- setNames(
+  colors_df$color,
+  colors_df$Annotation
+)
+
+# ============================================================
+# 2. Add condition information to df
+# ============================================================
+
+df$Condition <- obj[[]][df$CellID, "condition", drop = TRUE]
+
+# Check condition labels
+table(df$Condition, useNA = "ifany")
+
+# ============================================================
+# 3. Plot UMAP by condition
+# ============================================================
+
+plot <- ggplot(df, aes(x = umapmesen_1, y = umapmesen_2)) +
+  labs(x = "UMAP 1", y = "UMAP 2", color = NULL) +
+  ggrastr::rasterise(
+    geom_point(color = "black", size = 1.4),
+    dpi = 100
+  ) +
+  ggrastr::rasterise(
+    geom_point(aes(color = Condition), size = 1),
+    dpi = 100
+  ) +
+  theme_classic() +
+  scale_color_manual(values = colors) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(color = "black", size = 18),
+    axis.text = element_blank(),
+    axis.title = element_text(colour = "black", size = 20),
+    axis.ticks = element_blank()
+  ) +
+  guides(
+    color = guide_legend(override.aes = list(size = 5))
+  )
+
+# Display plot
+plot
+
+# ============================================================
+# 4. Save figure
+# ============================================================
+
+ggsave(
+  file.path(fig_dir, "final_annotated_mes_condition_umap.png"),
+  plot,
+  height = 10,
+  width = 11
+)
+```
+
+
+```{r}
+obj@meta.data$Source <- paste0(obj@meta.data$dataset," - ",obj@meta.data$condition)
+```
+```{r}
+df <- as.data.frame(obj@reductions$umap@cell.embeddings)%>%
+  tibble::rownames_to_column("CellID")%>%
+  mutate(Annotation=setNames(obj@meta.data$Source,rownames(obj@meta.data))[CellID])%>%
+  .[sample(rownames(.),nrow(.),replace = F),]
+```
+
+```{r}
+
+as.data.frame(unique(df$Annotation))%>%
+  setNames(c("Annotation")) %>%
+  mutate(color = randomcoloR::distinctColorPalette(length(unique(df$Annotation)))) %>%
+  write.csv(file.path(fig_dir, "Colors.csv"),row.names = F)
+```
+
+
+```{r}
+
+colors <- readxl::read_excel(file.path(fig_dir, "Colors.xlsx"),sheet = "Age_Condition")
+colors <- setNames(colors$color,colors$Annotation)
+plot <- ggplot(df,aes(x=umap_1,y=umap_2))+
+  labs(x="UMAP 1",y="UMAP 2",color=NULL)+
+  ggrastr::rasterise(geom_point(color="black",size=1.4),dpi=100)+
+  ggrastr::rasterise(geom_point(aes(color=Annotation),size=1),dpi=100)+
+
+  theme_classic()+
+  scale_color_manual(values=colors)+
+  theme(legend.position = "bottom",
+        legend.text = element_text(color="black",size=18),
+        axis.text = element_blank(),
+        axis.title = element_text(colour = "black",size=20),
+        axis.ticks = element_blank())+
+  guides(color=guide_legend(override.aes = list(size=5)))
+
+ggsave(file.path(fig_dir, "final_annotated_age_condition_umap.png"),plot,height = 10,width = 11)
+```
+
+```{r}
+# ============================================================
+# 1. Load age-condition colours
+# ============================================================
+
+colors_df <- readxl::read_excel(
+  file.path(fig_dir, "Colors.xlsx"),
+  sheet = "Age_Condition"
+)
+
+colors <- setNames(
+  colors_df$color,
+  colors_df$Annotation
+)
+
+# Create named colour vector with matching labels
+colors <- setNames(
+  colors_df$color,
+  gsub(" - ", "_", colors_df$Annotation)
+)
+
+# Check matching labels
+print(names(colors))
+setdiff(unique(df$Age_Condition), names(colors))
+
+# ============================================================
+# 2. Add age and condition information to df
+# ============================================================
+
+# Retrieve metadata from Seurat object
+df$Age <- obj[[]][df$CellID, "dataset", drop = TRUE]
+
+df$Condition <- obj[[]][df$CellID, "condition", drop = TRUE]
+
+# Combine age and condition
+df$Age_Condition <- paste(
+  df$Age,
+  df$Condition,
+  sep = "_"
+)
+
+# Check the four groups
+table(df$Age_Condition, useNA = "ifany")
+
+# Check colour-sheet labels
+print(colors_df$Annotation)
+
+# Check for unmatched labels
+setdiff(unique(df$Age_Condition), names(colors))
+
+# ============================================================
+# 3. Plot UMAP by age and condition
+# ============================================================
+
+plot <- ggplot(df, aes(x = umapmesen_1, y = umapmesen_2)) +
+  labs(x = "UMAP 1", y = "UMAP 2", color = NULL) +
+  ggrastr::rasterise(
+    geom_point(color = "black", size = 1.4),
+    dpi = 100
+  ) +
+  ggrastr::rasterise(
+    geom_point(aes(color = Age_Condition), size = 1),
+    dpi = 100
+  ) +
+  theme_classic() +
+  scale_color_manual(values = colors) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(color = "black", size = 18),
+    axis.text = element_blank(),
+    axis.title = element_text(colour = "black", size = 20),
+    axis.ticks = element_blank()
+  ) +
+  guides(
+    color = guide_legend(override.aes = list(size = 5))
+  )
+
+# Display plot
+plot
+
+# ============================================================
+# 4. Save figure
+# ============================================================
+
+ggsave(
+  file.path(fig_dir, "final_annotated_mes_age_condition_umap.png"),
+  plot,
+  height = 10,
+  width = 11,
+  dpi = 600
+)
+```
+
+
+```{r}
+annotations <- readxl::read_excel(file.path("../../results/final_figures/Colors.xlsx"),sheet = "Annotation")
+```
+
+
+```{r}
+deg <- wilcoxauc(X=GetAssayData(obj,assay = "RNA",
+                                layer = "data"),
+                 y=obj@meta.data$final_annotations)
+m <- top_markers(deg,5)%>%select(-rank)%>%as.list()%>%
+  .[annotations$Annotation]%>%unlist()%>%unique()
+
+
+```
+```{r}
+df <- DotPlot(object = obj,features = m,group.by = "final_annotations")@data
+
+df$id <- as.character(df$id)
+
+df$Broad_Anno <- setNames(annotations$Broad_Group,annotations$Annotation)[df$id]
+
+df$Broad_Anno <- factor(df$Broad_Anno,
+                        levels=unique(annotations$Broad_Group),
+                        ordered = T)
+
+
+df$id <- factor(df$id,
+                levels=rev(annotations$Annotation),
+                ordered = T)
+
+df$features.plot <- as.character(df$features.plot)
+
+df$features.plot <- factor(df$features.plot,
+                levels=m,
+                ordered = T)
+
+df <- df %>% filter(pct.exp>0)
+
+```
+
+```{r}
+plot <- ggplot(df,aes(x=features.plot, y = id)) +
+  labs(x=NULL,y=NULL,fill="Scaled Average Expression", size = "Percent Expression (%)")+
+  ggrastr::rasterise(geom_point_trace(aes(size = pct.exp, fill = avg.exp.scaled),
+                                      stroke=0.5,color="darkgrey"),dpi=300)+
+  scale_fill_gradient2(low="blue",mid="white",high = "red")+
+  theme_bw()+
+  facet_grid(rows=vars(Broad_Anno),space="free",scales="free")+
+  theme(axis.text.x = element_text(color="black",angle = 90,hjust = 1,vjust = 0.5, size = 10,
+                                   face="italic"),
+        axis.text.y = element_text(color="black", size = 10 ),
+        panel.grid = element_blank(),
+        strip.text.y = element_text(color="black",angle = 270,hjust = 0.5,size=15),
+        strip.clip = "off", #to avoid cutting off
+        legend.position = "bottom",
+        legend.title.position = "top",
+        legend.title = element_text(color = "black", hjust= 0.5, size = 10),
+        legend.text = element_text(color='black',size=9),
+        legend.frame = element_rect(color="black"),
+        legend.ticks = element_line(color="black"),
+        strip.background = element_blank(),
+        )+
+  guides(fill=guide_colorbar(theme = theme(legend.key.width = unit(8,'cm'))))
+
+
+
+ggsave(file.path(fig_dir, "intial_dotplot_marker.png"), plot, height = 10, width = 32)
+```
+
+```{r}
+set.seed(123)
+annotations <- readxl::read_excel(
+  file.path(fig_dir, "Colors.xlsx"),
+  sheet = "Annotation"
+) %>%
+  dplyr::select(Annotation, Broad_Group) %>%
+  dplyr::distinct()
+```
+
+```{r}
+deg <- wilcoxauc(
+  X = GetAssayData(
+    obj,
+    assay = "RNA",
+    layer = "data"
+  ),
+  y = obj@meta.data$final_annotations
+)
+
+m <- top_markers(deg, 5) %>%
+  select(-rank) %>%
+  as.list() %>%
+  .[annotations$Annotation] %>%
+  unlist() %>%
+  unique()
+```
+
+
+```{r}
+# Subset Seurat object to mesenchymal compartment
+mesenchymal_obj <- subset(
+  obj,
+  subset = Broad_Group == "Mesenchymal"
+)
+
+# Generate DotPlot data
+df <- DotPlot(
+  object = mesenchymal_obj,
+  features = m,
+  group.by = "final_annotations"
+)@data
+
+df$id <- as.character(df$id)
+
+df$Broad_Anno <- setNames(
+  annotations$Broad_Group,
+  annotations$Annotation
+)[df$id]
+
+df$Broad_Anno <- factor(
+  df$Broad_Anno,
+  levels = unique(annotations$Broad_Group),
+  ordered = T
+)
+
+df$id <- factor(
+  df$id,
+  levels = rev(annotations$Annotation),
+  ordered = T
+)
+
+df$features.plot <- as.character(df$features.plot)
+
+df$features.plot <- factor(
+  df$features.plot,
+  levels = m,
+  ordered = T
+)
+
+df <- df %>% filter(pct.exp > 0)
+```
+
+```{r}
+plot <- ggplot(df, aes(x = features.plot, y = id)) +
+  labs(
+    x = NULL,
+    y = NULL,
+    fill = "Scaled Average Expression",
+    size = "Percent Expression (%)"
+  ) +
+  ggrastr::rasterise(
+    geom_point_trace(
+      aes(size = pct.exp, fill = avg.exp.scaled),
+      stroke = 0.5,
+      color = "darkgrey"
+    ),
+    dpi = 300
+  ) +
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red"
+  ) +
+  theme_bw() +
+  facet_grid(
+    rows = vars(Broad_Anno),
+    space = "free",
+    scales = "free"
+  ) +
+  theme(
+    axis.text.x = element_text(
+      color = "black",
+      angle = 90,
+      hjust = 1,
+      vjust = 0.5,
+      size = 10,
+      face = "italic"
+    ),
+    axis.text.y = element_text(
+      color = "black",
+      size = 10
+    ),
+    panel.grid = element_blank(),
+    strip.text.y = element_text(
+      color = "black",
+      angle = 270,
+      hjust = 0.5,
+      size = 15
+    ),
+    strip.clip = "off",
+    legend.position = "bottom",
+    legend.title.position = "top",
+    legend.title = element_text(
+      color = "black",
+      hjust = 0.5,
+      size = 10
+    ),
+    legend.text = element_text(
+      color = "black",
+      size = 9
+    ),
+    legend.frame = element_rect(color = "black"),
+    legend.ticks = element_line(color = "black"),
+    strip.background = element_blank()
+  ) +
+  guides(
+    fill = guide_colorbar(
+      theme = theme(
+        legend.key.width = unit(8, "cm")
+      )
+    )
+  )
+
+ggsave(
+  file.path(fig_dir, "mesenchymal_dotplot_marker.png"),
+  plot,
+  height = 8,
+  width = 16,
+  dpi = 600
+)
+```
+
+```{r}
+df <- obj@meta.data%>%
+  group_by(Source,final_annotations)%>%
+  summarise(count=n())%>%
+  group_by(Source)%>%
+  mutate(Percent=100*count/sum(count))
+
+source_ord <- c("Neonate - Control", "Neonate - Injured", "Adult - Control","Adult - Injured")
+df$Source <- factor(df$Source,levels = source_ord,ordered = T)
+```
+```{r}
+colors <- readxl::read_excel(file.path(fig_dir, "Colors.xlsx"),sheet = "Annotation")
+colors <- setNames(colors$color,colors$Annotation)
+
+```
+```{r}
+df$final_annotations <- factor(df$final_annotations,
+                levels=names(colors),
+                ordered = T)
+```
+
+```{r}
+plot <- ggplot(df,aes(x=Source,y=Percent))+
+  geom_bar(stat='identity',aes(fill=final_annotations),width=0.99) + 
+  labs(x=NULL, y = "Percent (%)", fill=NULL)+
+  scale_fill_manual(values=colors)+
+  scale_y_continuous(expand = c(0,0))+
+  scale_x_discrete(expand = c(0,0))+
+  theme_bw()+
+  theme(panel.grid = element_blank(),
+        panel.background = element_rect(fill="black"),
+        axis.text.x = element_text(color="black",angle = 45,hjust = 1,vjust = 1, size = 10),
+        axis.text.y = element_text(color="black", size = 10),
+        )+
+  guides(fill=guide_legend(ncol=1))
+
+ggsave(file.path(fig_dir, "composition_barplot.png"), plot, height = 10, width = 7)
+```
+
+```{r}
+# ============================================================
+# Mesenchymal Compartment Composition Bar Plot
+# ============================================================
+
+# Subset to mesenchymal compartment
+mesenchymal_obj <- subset(
+  obj,
+  subset = Broad_Group == "Mesenchymal"
+)
+
+# Create Source column
+mesenchymal_obj$Source <- paste(
+  mesenchymal_obj$dataset,
+  mesenchymal_obj$condition,
+  sep = " - "
+)
+
+# Calculate cell counts and percentages
+df <- mesenchymal_obj@meta.data %>%
+  group_by(Source, final_annotations) %>%
+  summarise(count = n(), .groups = "drop") %>%
+  group_by(Source) %>%
+  mutate(Percent = 100 * count / sum(count)) %>%
+  ungroup()
+
+# Set source order
+source_ord <- c(
+  "Neonate - Control",
+  "Neonate - Injured",
+  "Adult - Control",
+  "Adult - Injured"
+)
+
+df$Source <- factor(
+  df$Source,
+  levels = source_ord,
+  ordered = T
+)
+
+# Load annotation colours
+colors <- readxl::read_excel(
+  file.path(fig_dir, "Colors.xlsx"),
+  sheet = "Annotation"
+)
+
+colors <- setNames(
+  colors$color,
+  colors$Annotation
+)
+
+# Set annotation factor levels
+df$final_annotations <- factor(
+  df$final_annotations,
+  levels = names(colors),
+  ordered = T
+)
+
+# Create composition bar plot
+plot <- ggplot(df, aes(x = Source, y = Percent)) +
+  geom_bar(
+    stat = 'identity',
+    aes(fill = final_annotations),
+    width = 0.99
+  ) +
+  labs(
+    x = NULL,
+    y = "Percent (%)",
+    fill = NULL
+  ) +
+  scale_fill_manual(values = colors) +
+  scale_y_continuous(expand = c(0, 0)) +
+  scale_x_discrete(expand = c(0, 0)) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    panel.background = element_rect(fill = "black"),
+    axis.text.x = element_text(
+      color = "black",
+      angle = 45,
+      hjust = 1,
+      vjust = 1,
+      size = 10
+    ),
+    axis.text.y = element_text(
+      color = "black",
+      size = 10
+    )
+  ) +
+  guides(fill = guide_legend(ncol = 1))
+
+# Save plot
+ggsave(
+  file.path(fig_dir, "mesenchymal_composition_barplot.png"),
+  plot,
+  height = 7,
+  width = 9,
+  dpi = 600
+)
+```
+
+
+```{r}
+d <- df%>%
+  filter(grepl("Adult",Source))%>%
+  reshape2::dcast(final_annotations~Source,value.var = "Percent",fill=0)
+m <- max(c(d$`Adult - Control`,d$`Adult - Injured`))
+ggplot(d,aes(x=`Adult - Control`,y=`Adult - Injured`))+
+  geom_point()+
+  geom_abline(slope = 1)+
+  scale_x_continuous(limits=c(0,m))+
+  scale_y_continuous(limits=c(0,m))
+```
+
+
+

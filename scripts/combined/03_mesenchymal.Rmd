@@ -1,0 +1,919 @@
+---
+title: "mesenchymal"
+output: html_document
+---
+
+```{r}
+library(Seurat)
+library(UCell)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(patchwork)
+library(pheatmap)
+library(scCustomize)
+library(stringr)
+library(presto)
+library(clustree)
+library(scDblFinder)
+library(SingleCellExperiment)
+
+data_dir <- "../../data/combined"
+fig_dir <- "../../results/combined"
+
+# dir.create(paste0(fig_dir, "/mesenchymal"), recursive = TRUE, showWarnings = FALSE)
+
+mes_dir <- "../../results/combined/mesenchymal"
+
+#obj <- readRDS(file.path(data_dir, "mesenchymal_combined.rds"))
+
+#saveRDS(obj, file.path(data_dir, "mesenchymal_processed.rds"))
+
+obj <- readRDS(file.path(data_dir, "mesenchymal_processed.rds"))
+
+```
+
+```{r}
+colnames(obj@meta.data)
+```
+
+```{r}
+set.seed(123)
+
+# Normalize
+obj <- NormalizeData(obj)
+
+# Find variable features
+obj <- FindVariableFeatures(obj, selection.method = "vst", nfeatures = 2000)
+
+# Scale variable features
+obj <- ScaleData(obj, features = VariableFeatures(obj))
+
+# PCA
+obj <- RunPCA(obj, features = VariableFeatures(obj))
+
+ElbowPlot(obj, ndims = 50)
+```
+
+```{r}
+obj[["RNA"]] <- JoinLayers(obj[["RNA"]])
+obj <- RunUMAP(obj, dims = 1:25)
+```
+```{r}
+DimPlot(obj, reduction = "umap", group.by = "dataset")
+```
+```{r}
+set.seed(123)
+# Recalculate neighbors on the combined object
+obj <- FindNeighbors(
+  obj,
+  reduction = "pca",
+  dims = 1:25
+)
+
+# Test multiple resolutions
+resolutions <- c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
+
+for (res in resolutions) {
+  
+  obj <- FindClusters(
+    obj,
+    resolution = res,
+    cluster.name = paste0("mesenchymal_res_", res)
+  )
+}
+```
+
+```{r}
+plots <- lapply(resolutions, function(res) {
+  
+  DimPlot(
+    obj,
+    reduction = "umap",
+    group.by = paste0("mesenchymal_res_", res),
+    label = TRUE,
+    repel = TRUE
+  ) +
+    ggtitle(paste0("Mesenchymal Resolution ", res)) +
+    theme(
+      plot.title = element_text(hjust = 0.5)
+    )
+})
+
+mes_res_plot <- wrap_plots(
+  plots,
+  ncol = 2
+)
+
+ggsave(
+  file.path(mes_dir, "mesenchymal_clustering_resolutions.png"),
+  mes_res_plot,
+  width = 12,
+  height = 18,
+  dpi = 300
+)
+```
+
+```{r}
+library(clustree)
+
+clust <- clustree(
+  obj,
+  prefix = "mesenchymal_res_"
+)
+
+clust
+
+ggsave(
+  file.path(mes_dir, "mes_cluster_tree.png"),
+  clust,
+  width = 18,
+  height = 12,
+  dpi = 300
+)
+```
+
+```{r}
+chosen_resolution <- 0.2
+
+Idents(obj) <- paste0("mesenchymal_res_", chosen_resolution)
+
+obj[["RNA"]] <- JoinLayers(obj[["RNA"]])
+
+Layers(obj)
+
+markers <- wilcoxauc(obj, group_by = paste0("mesenchymal_res_", chosen_resolution))
+
+marker_file <- file.path(mes_dir, paste0("mes_markers_res_", chosen_resolution, ".csv"))
+
+write.csv(markers, marker_file, row.names = FALSE)
+
+topmarkers <- top_markers(markers)
+
+top_marker_file <- file.path(mes_dir, paste0("mes_top_markers_res_", chosen_resolution, ".csv"))
+
+write.csv(topmarkers, top_marker_file, row.names = FALSE)
+
+markers <- read.csv(file.path(mes_dir, paste0("mes_markers_res_", chosen_resolution, ".csv")))
+topmarkers <- read.csv(file.path(mes_dir, paste0("mes_top_markers_res_", chosen_resolution, ".csv")))
+```
+
+```{r}
+DimPlot(obj, reduction = "umap", label = TRUE, repel = TRUE) + NoLegend() 
+```
+
+Re-annotate new clusters
+
+```{r, fig.height=8, fig.width=10}
+FeaturePlot(obj, features = c("Pdgfra", "Ly6a", "Cd34", "Fbn2"), ncol = 2)
+FeaturePlot(obj, features = c("Scx", "Tnmd", "Fmod", "Thbs4"), ncol = 2)
+FeaturePlot(obj, features = c("Dcn", "Lum", "Col1a1", "Col3a1"), ncol = 2)
+```
+
+```{r}
+# Drop the rank column, then turn each column into a vector inside a named list
+cluster_genes <- as.list(topmarkers[, colnames(topmarkers) != "rank"])
+
+cluster_genes <- cluster_genes[order(as.numeric(names(cluster_genes)))]
+
+cluster_genes
+```
+
+```{r}
+markers %>% filter(group == 3) %>% arrange(desc(logFC)) %>% head(30)
+#table(obj$condition[Idents(obj) == "9"])
+```
+
+```{r}
+# fibroblast markers 
+fibro_markers <- FindMarkers(
+  obj,
+  ident.1 = 5,
+  ident.2 = 6,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+fibro_markers %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+```
+
+```{r}
+fibro_markers_6_vs_5 <- FindMarkers(
+  obj,
+  ident.1 = 6,
+  ident.2 = 5,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+fibro_markers_6_vs_5 %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+```
+```{r}
+# tenocyte
+tenocyte_markers <- FindMarkers(
+  obj,
+  ident.1 = 1,
+  ident.2 = 7,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+tenocyte_markers %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+```
+
+```{r}
+# Fibroblast
+fibro <- subset(obj, idents = c(5))
+
+# Tenocytes
+tenocyte <- subset(obj, idents = c(1, 7))
+
+# Developmental / progenitor-like
+dmp <- subset(obj, idents = c(2, 4, 6, 9))
+```
+
+```{r}
+tenocyte_markers <- FindMarkers(
+  obj,
+  ident.1 = 1,
+  ident.2 = 7,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+tenocyte_markers %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+```
+
+```{r}
+tenocyte_markers_7_vs_1 <- FindMarkers(
+  obj,
+  ident.1 = 7,
+  ident.2 = 1,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+tenocyte_markers_7_vs_1 %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30) 
+```
+
+```{r}
+# developmental mesenchymal progenitor 
+dmp <- subset(
+  obj,
+  idents = c(0, 2, 4, 6, 9)
+)
+
+dmp_markers <- FindAllMarkers(
+  dmp,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+```
+
+```{r}
+dmp_markers %>%
+  group_by(cluster) %>%
+  arrange(desc(avg_log2FC), .by_group = TRUE) %>%
+  slice_head(n = 30)
+```
+
+```{r}
+dmp_markers %>%
+  filter(cluster == 0) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+dmp_markers %>%
+  filter(cluster == 2) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+dmp_markers %>%
+  filter(cluster == 4) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+dmp_markers %>%
+  filter(cluster == 6) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+dmp_markers %>%
+  filter(cluster == 9) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+```
+
+```{r}
+FeaturePlot(
+  obj,
+  features = c(
+    "Sp7", "Alpl", "Bglap", "Ibsp",
+    "Spp1", "Runx2", "Col1a1",
+    "Col2a1", "Acan"
+  ),
+  ncol = 3
+)
+```
+```{r}
+DotPlot(
+  obj,
+  features = c(
+    "Sp7", "Runx2", "Alpl", "Bglap", "Ibsp",
+    "Spp1", "Col1a1", "Col2a1", "Acan",
+    "Sox5", "Sox6", "Osx"
+  ),
+  group.by = "mesenchymal_res_0.2"
+) +
+  RotatedAxis()
+```
+```{r}
+dmp_036 <- subset(obj, idents = c(0, 6, 9))
+```
+
+```{r}
+dmp_036_markers <- FindAllMarkers(
+  dmp_036,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+```
+```{r}
+dmp_036_markers %>%
+  filter(cluster == 0) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+dmp_036_markers %>%
+  filter(cluster == 6) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+dmp_036_markers %>%
+  filter(cluster == 9) %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+```
+
+```{r}
+markers_0_vs_6 <- FindMarkers(
+  obj,
+  ident.1 = 0,
+  ident.2 = 6,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+markers_6_vs_9 <- FindMarkers(
+  obj,
+  ident.1 = 6,
+  ident.2 = 9,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+markers_0_vs_9 <- FindMarkers(
+  obj,
+  ident.1 = 0,
+  ident.2 = 9,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+```
+
+```{r}
+markers_0_vs_6 %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+markers_6_vs_9 %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+
+markers_0_vs_9 %>%
+  arrange(desc(avg_log2FC)) %>%
+  head(30)
+```
+
+```{r}
+DotPlot(
+  dmp_036,
+  features = c(
+    # Mesenchymal/progenitor
+    "Pdgfra", "Cd34", "Ly6a", "Fbn2",
+    
+    # Stromal/fibroblast
+    "Col1a1", "Col3a1", "Dcn", "Lum", "Sfrp2",
+    
+    # Developmental signaling
+    "Dlk1", "Gpc3", "Wnt6", "Rspo1", "Sfrp5",
+    "Tenm2", "Lef1", "Dkk1",
+    
+    # Developmental/regional identity
+    "Esr1", "Ar", "Prlr", "C3", "Ccl11",
+    
+    # Tenogenic
+    "Scx", "Tnmd", "Fmod", "Thbs4",
+    
+    # Chondrogenic
+    "Sox5", "Sox6", "Acan", "Col2a1",
+    
+    # Osteogenic
+    "Runx2", "Sp7", "Alpl", "Bglap", "Ibsp", "Spp1"
+  ),
+  group.by = "mesenchymal_res_0.2"
+) +
+  RotatedAxis()
+```
+```{r}
+top_036_genes <- dmp_036_markers %>%
+  group_by(cluster) %>%
+  slice_max(order_by = avg_log2FC, n = 10) %>%
+  pull(gene) %>%
+  unique()
+
+DoHeatmap(
+  dmp_036,
+  features = top_036_genes,
+  group.by = "mesenchymal_res_0.2"
+)
+```
+
+
+```{r}
+Idents(dmp) <- factor(
+  Idents(dmp),
+  levels = c("2", "4", "9")
+)
+
+dmp_markers <- FindAllMarkers(
+  dmp,
+  logfc.threshold = 0,
+  min.pct = 0.1
+)
+
+dmp_markers %>%
+  group_by(cluster) %>%
+  slice_max(order_by = avg_log2FC, n = 30)
+```
+```{r, fig.width=12, fig.height=8}
+FeaturePlot(
+  obj,
+  features = c(
+    "Tek", "Ackr1", "Adgrg2",
+    "Pecam1", "Cdh5", "Kdr", "Emcn", "Esm1",
+    "Pdgfra", "Col1a1", "Sfrp2", "Pi15"
+  ),
+  ncol = 4
+)
+```
+
+```{r}
+DotPlot(
+  obj,
+  features = c(
+    "Tek", "Ackr1", "Adgrg2",
+    "Pecam1", "Cdh5", "Kdr", "Emcn", "Esm1",
+    "Pdgfra", "Col1a1", "Col3a1",
+    "Sfrp2", "Pi15", "Ebf2", "Pdgfc"
+  ),
+  group.by = "mesenchymal_res_0.2"
+) +
+  RotatedAxis()
+```
+
+```{r}
+TSC_genes <- c(
+  "Thy1", "Ly6a", "Nes", "Dnmt1", "Prmt1", "Ezh2",
+  "Tppp3", "Suz12", "Eed", "Oct6", "Phf19", "Oct4",
+  "Yap1", "Nanog", "Hmga1", "Pou5f1", "Sox2", "Foxp1",
+  "Phf5a", "Rest", "Sox11", "Myc", "Hmga2", "Pou3f1",
+  "Thap11", "Paf1", "Zeb1"
+)
+
+TPC_genes <- c(
+  "Scx", "Mkx", "Egr1", "Cxcl12"
+)
+
+Tenocyte_genes <- c(
+  "Fmod", "Tnmd", "Thbs4", "Prg4"
+)
+
+obj <- AddModuleScore(
+  obj,
+  features = list(TSC_genes),
+  name = "TSC_Score"
+)
+
+obj <- AddModuleScore(
+  obj,
+  features = list(TPC_genes),
+  name = "TPC_Score"
+)
+
+obj <- AddModuleScore(
+  obj,
+  features = list(Tenocyte_genes),
+  name = "Tenocyte_Score"
+)
+```
+
+```{r, fig.width=12, fig.height=8}
+FeaturePlot(
+  obj,
+  features = c(
+    "TSC_Score1",
+    "TPC_Score1",
+    "Tenocyte_Score1"
+  ),
+  ncol = 3
+)
+
+VlnPlot(
+  obj,
+  features = c(
+    "TSC_Score1",
+    "TPC_Score1",
+    "Tenocyte_Score1"
+  ),
+  group.by = "mesenchymal_res_0.2",
+  pt.size = 0
+)
+DotPlot(
+  obj,
+  features = c(
+    "Thy1", "Ly6a", "Nes", "Tppp3", "Yap1", "Sox2",
+    "Scx", "Mkx", "Egr1", "Cxcl12",
+    "Fmod", "Tnmd", "Thbs4", "Prg4"
+  ),
+  group.by = "mesenchymal_res_0.2"
+) +
+  RotatedAxis()
+```
+
+```{r}
+Stemness_genes <- c(
+  "Nanog", "Pou5f1", "Sox2", "Ly6a", "Tbx3",
+  "Thy1", "Dnmt1", "Prmt1", "Ezh2", "Suz12",
+  "Eed", "Phf19", "Zeb1", "Yap1", "Hmga1",
+  "Hmga2", "Foxp1", "Rest", "Myc", "Paf1",
+  "Phf5a", "Sox11", "Thap11"
+)
+
+obj <- AddModuleScore(
+  obj,
+  features = list(Stemness_genes),
+  name = "Stemness_Score"
+)
+```
+
+```{r}
+VlnPlot(
+  obj,
+  features = "Stemness_Score1",
+  group.by = "mesenchymal_res_0.2",
+  pt.size = 0
+)
+
+FeaturePlot(
+  obj,
+  features = "Stemness_Score1"
+)
+
+DotPlot(
+  obj,
+  features = Stemness_genes,
+  group.by = "mesenchymal_res_0.2"
+) +
+  RotatedAxis()
+```
+Cluster 0 – Activated Fibroblast: Postn, Fndc1, and Ptn suggest these cells are involved in tissue repair and remodelling.
+
+Cluster 2 – Developmental Mesenchymal Cells: Plac9, Dlk1, Vcan, and Ccn3 suggest a less specialized, development-associated connective tissue population.
+
+Cluster 3 – Cycling Activated Fibroblast: Mki67, Top2a, Birc5, and Pclaf show that many of these cells are dividing, while Tnc and Spp1 are associated with tissue remodelling.
+
+Cluster 4 – Muscle-associated Cells
+
+Cluster 5 – Fibroblast: Kept as a general fibroblast population; 
+
+Cluster 6 – Signalling-associated Mesenchymal Cells: Nr2f2, Hhip, Ptch1, Ptch2, and Gli1 suggest these cells have a distinct signalling-related gene expression pattern.
+
+Cluster 7 – Tenocyte
+
+Cluster 8 – Chondrogenic Mesenchymal Cells: Col2a1, Acan, Comp, Col9a1, and Sox9 strongly support a cartilage-like identity, primarily in neonate
+
+Cluster 9 – Developmental Mesenchymal Cells: Robo2, Zeb2, Rspo3, Twist1, and Wif1 suggest a developmental and cell-signalling-associated population.
+
+Cluster 10 – Basal Epithelial Cells: Due to the expression of Krt5, Krt14, Krt15, and Trp63
+
+```{r}
+annotation_map <- c(
+  "0"  = "Activated Fibroblast",
+  "1"  = "Tenocyte",
+  "2"  = "Developmental Mesenchymal Cells",
+  "3"  = "Cycling Activated Fibroblast",
+  "4"  = "Muscle-associated Cells",
+  "5"  = "Fibroblast",
+  "6"  = "Signalling-associated Mesenchymal Cells",
+  "7"  = "Tenocyte",
+  "8"  = "Chondrogenic Mesenchymal Cells",
+  "9"  = "Developmental Mesenchymal Cells",
+  "10" = "Basal Epithelial Cells"
+)
+
+obj <- RenameIdents(obj, annotation_map)
+
+table(Idents(obj))
+
+obj$cell_type <- Idents(obj)
+
+table(obj$cell_type)
+```
+```{r}
+DimPlot(
+  obj,
+  group.by = "cell_type",
+  label = TRUE,
+  repel = TRUE,
+) + NoLegend()
+```
+```{r}
+# Check annotations
+table(obj$cell_type)
+colnames(obj@meta.data)
+
+saveRDS(
+  obj,
+  file = file.path(data_dir, "mesenchymal_annotated.rds")
+)
+```
+
+```{r}
+# Cell composition by age and injury status
+
+composition <- as.data.frame(
+  table(
+    obj$cell_type,
+    obj$dataset,
+    obj$condition
+  )
+)
+
+colnames(composition) <- c(
+  "cell_type",
+  "dataset",
+  "condition",
+  "n"
+)
+
+# Calculate percentage within each age × injury group
+composition <- composition %>%
+  group_by(dataset, condition) %>%
+  mutate(
+    percent = n / sum(n) * 100
+  ) %>%
+  ungroup()
+
+# Set cell type order
+composition$cell_type <- factor(
+  composition$cell_type,
+  levels = c(
+    "Developmental Mesenchymal Cells",
+    "Signalling-associated Mesenchymal Cells",
+    "Fibroblast",
+    "Activated Fibroblast",
+    "Cycling Activated Fibroblast",
+    "Tenocyte",
+    "Muscle-associated Cells",
+    "Chondrogenic Mesenchymal Cells",
+    "Basal Epithelial Cells"
+  )
+)
+
+# Set age order
+composition$dataset <- factor(
+  composition$dataset,
+  levels = c("Adult", "Neonate")
+)
+
+# Set condition order
+composition$condition <- factor(
+  composition$condition,
+  levels = c("Control", "Injured")
+)
+
+# Create combined x-axis variable
+composition$group <- factor(
+  paste(composition$dataset, composition$condition, sep = " - "),
+  levels = c(
+    "Adult - Control",
+    "Adult - Injured",
+    "Neonate - Control",
+    "Neonate - Injured"
+  )
+)
+
+p_composition <- ggplot(
+  composition,
+  aes(
+    x = group,
+    y = percent,
+    fill = cell_type
+  )
+) +
+  geom_col(
+    width = 0.65,
+    color = "white",
+    linewidth = 0.2
+  ) +
+  scale_y_continuous(
+    limits = c(0, 100),
+    breaks = seq(0, 100, 25),
+    expand = c(0, 0)
+  ) +
+  labs(
+    title = "Cellular Composition by Age and Injury Status",
+    x = NULL,
+    y = "Cell composition (%)",
+    fill = "Cell type"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      size = 15,
+      face = "bold",
+      hjust = 0.5,
+      margin = margin(b = 10)
+    ),
+    axis.text.x = element_text(
+      size = 10,
+      face = "bold"
+    ),
+    axis.text.y = element_text(size = 10),
+    axis.title.y = element_text(
+      size = 11,
+      margin = margin(r = 8)
+    ),
+    legend.title = element_text(
+      size = 10,
+      face = "bold"
+    ),
+    legend.text = element_text(size = 9),
+    legend.position = "right"
+  )
+
+p_composition
+
+ggsave(
+  filename = file.path(
+    mes_dir,
+    "mesenchymal_cell_composition_age_injury.png"
+  ),
+  plot = p_composition,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+```
+
+
+```{r}
+p_umap_final <- DimPlot(
+  obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  label.size = 4
+) +
+  labs(
+    title = "Annotated Mesenchymal Cell Populations"
+  ) +
+  NoLegend() +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      size = 15,
+      face = "bold",
+      hjust = 0.5
+    ),
+    axis.title = element_text(size = 11),
+    axis.text = element_text(size = 9),
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  ) 
+
+p_umap_final
+
+ggsave(
+  filename = file.path(mes_dir, "mesenchymal_annotated_umap.png"),
+  plot = p_umap_final,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+```
+``` {r, fig.height=7, fig.width=10}
+p1 <- DimPlot(
+  obj,
+  group.by = "cell_type",
+  split.by = "dataset"
+) 
+
+p1 
+
+p2 <- DimPlot(
+  obj,
+  group.by = "cell_type",
+  split.by = "condition"
+) 
+
+p2 
+
+ggsave(
+  filename = file.path(
+    mes_dir,
+    "mes_cell_adultvsneo.png"
+  ),
+  plot = p1,
+  width = 12,
+  height = 6,
+  dpi = 300
+)
+
+ggsave(
+  filename = file.path(
+    mes_dir,
+    "mes_cell_condition.png"
+  ),
+  plot = p2,
+  width = 12,
+  height = 6,
+  dpi = 300
+)
+```
+
+```{r}
+library(Seurat)
+library(ggplot2)
+
+# Create combined dataset-condition variable
+obj$dataset_condition <- paste(
+  obj$dataset,
+  obj$condition,
+  sep = "_"
+)
+
+# Set panel order
+obj$dataset_condition <- factor(
+  obj$dataset_condition,
+  levels = c(
+    "Adult_Control",
+    "Adult_Injured",
+    "Neonate_Control",
+    "Neonate_Injured"
+  )
+)
+
+# Generate annotated UMAP
+p3 <- DimPlot(
+  obj,
+  reduction = "umap",
+  group.by = "cell_type",
+  split.by = "dataset_condition",
+  ncol = 2
+) +
+  ggtitle("Mesenchymal Cell Types by Dataset and Condition") +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    ),
+    legend.position = "right"
+  )
+
+# Display plot
+p3
+
+# Save figure
+ggsave(
+  filename = file.path(mes_dir, "mesenchymal_UMAP_by_dataset_condition.png"),
+  plot = p3,
+  width = 14,
+  height = 10,
+  dpi = 300
+)
+```
+
+
+

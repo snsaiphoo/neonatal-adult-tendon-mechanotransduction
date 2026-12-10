@@ -1,0 +1,9 @@
+"metric","value"
+"maxRank",1500
+"minimum_detected_genes",502
+"q25_detected_genes",2208
+"median_detected_genes",3022
+"mean_detected_genes",3078.06178592904
+"q75_detected_genes",3806
+"maximum_detected_genes",7975
+"percent_cells_with_detected_genes_at_least_maxRank",90.494086991381
