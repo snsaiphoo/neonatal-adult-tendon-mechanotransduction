@@ -1,0 +1,28 @@
+graph_region,final_annotations,condition,n
+Shared trunk,Activated Fibroblast,Control,1
+Shared trunk,Activated Fibroblast,Injured,205
+Shared trunk,ECM Fibroblast,Control,32
+Shared trunk,ECM Fibroblast,Injured,58
+Shared trunk,Fibroblast Progenitor,Control,3
+Shared trunk,Fibroblast Progenitor,Injured,96
+Shared trunk,Resident Fibroblast,Control,17
+Shared trunk,Resident Fibroblast,Injured,47
+Branch point,Activated Fibroblast,Injured,3
+Y_24_arm,Activated Fibroblast,Injured,1
+Y_24_arm,ECM Fibroblast,Control,89
+Y_24_arm,ECM Fibroblast,Injured,8
+Y_24_arm,Fibroblast Progenitor,Control,1
+Y_24_arm,Fibroblast Progenitor,Injured,5
+Y_24_arm,Resident Fibroblast,Control,645
+Y_24_arm,Resident Fibroblast,Injured,31
+Y_29_arm,ECM Fibroblast,Control,4
+Y_29_arm,Resident Fibroblast,Control,631
+Y_29_arm,Resident Fibroblast,Injured,24
+Y_43_arm,Activated Fibroblast,Control,1
+Y_43_arm,Activated Fibroblast,Injured,89
+Y_43_arm,ECM Fibroblast,Injured,13
+Y_43_arm,Fibroblast Progenitor,Injured,3
+Y_43_arm,Resident Fibroblast,Injured,6
+Y_107_arm,Activated Fibroblast,Injured,1004
+Y_107_arm,ECM Fibroblast,Injured,1
+Y_107_arm,Fibroblast Progenitor,Injured,4

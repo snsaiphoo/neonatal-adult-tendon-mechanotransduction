@@ -1,0 +1,20 @@
+NEONATAL FIBROBLAST GRAPH-REGION CHARACTERIZATION
+CDS: monocle2_output/root_comparison/root_state_3/fibroblast_cds_root_state_3.rds
+Cells analyzed: 8120
+Candidate branch points: Y_28, Y_125
+Terminal endpoints: Y_15, Y_26, Y_119, Y_116
+Connected components after removing branch points: 5
+
+Graph region cell counts:
+               graph_region n_cells percent_all_cells
+1                  Arm_END1    3234         39.827586
+2                  Arm_END2     680          8.374384
+3 Central_connector_BP1_BP2     428          5.270936
+4                  Arm_END3    1983         24.421182
+5                  Arm_END4    1795         22.105911
+
+Interpretation note:
+Regions are graph-defined DDRTree components, not validated biological lineages.
+Condition, annotation, state, and pseudotime summaries are descriptive cell-level summaries.
+There are no biological replicate IDs in this dataset; do not interpret cell-level percentages
+or distributions as replicate-aware inferential evidence.

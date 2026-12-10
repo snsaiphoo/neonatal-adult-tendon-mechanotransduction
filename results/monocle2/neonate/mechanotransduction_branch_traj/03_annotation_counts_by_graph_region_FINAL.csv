@@ -1,0 +1,19 @@
+graph_region,final_annotations,n_cells
+Arm_END1,Fibroblast,243
+Arm_END2,Fibroblast,81
+Central_connector_BP1_BP2,Fibroblast,116
+Arm_END3,Fibroblast,200
+Arm_END4,Fibroblast,359
+Branch_point,Fibroblast,0
+Arm_END1,Fibroblast Progenitor,241
+Arm_END2,Fibroblast Progenitor,0
+Central_connector_BP1_BP2,Fibroblast Progenitor,0
+Arm_END3,Fibroblast Progenitor,329
+Arm_END4,Fibroblast Progenitor,6
+Branch_point,Fibroblast Progenitor,0
+Arm_END1,ECM Fibroblast,2750
+Arm_END2,ECM Fibroblast,599
+Central_connector_BP1_BP2,ECM Fibroblast,312
+Arm_END3,ECM Fibroblast,1454
+Arm_END4,ECM Fibroblast,1430
+Branch_point,ECM Fibroblast,0

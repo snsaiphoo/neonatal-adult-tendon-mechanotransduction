@@ -1,0 +1,14 @@
+final_annotations,graph_region,n_cells,percent_within_annotation
+ECM Fibroblast,Arm_END1,2750,42.016806722689076
+ECM Fibroblast,Arm_END2,599,9.152024446142093
+ECM Fibroblast,Central_connector_BP1_BP2,312,4.766997708174179
+ECM Fibroblast,Arm_END3,1454,22.215431627196335
+ECM Fibroblast,Arm_END4,1430,21.84873949579832
+Fibroblast,Arm_END1,243,24.324324324324323
+Fibroblast,Arm_END2,81,8.108108108108109
+Fibroblast,Central_connector_BP1_BP2,116,11.611611611611611
+Fibroblast,Arm_END3,200,20.02002002002002
+Fibroblast,Arm_END4,359,35.93593593593594
+Fibroblast Progenitor,Arm_END1,241,41.84027777777778
+Fibroblast Progenitor,Arm_END3,329,57.11805555555556
+Fibroblast Progenitor,Arm_END4,6,1.0416666666666667

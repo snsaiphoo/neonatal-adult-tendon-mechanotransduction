@@ -1,0 +1,26 @@
+# folders
+/data
+*.loom
+
+*.Rproj.user
+*.Rproj
+*.RData
+
+README.md
+.Rproj.user
+.RDataTmp
+.RDataTmp*
+.RDataTmp1
+.RDataTmp2
+.RDataTmp3
+.RDataTmp4
+.Rhistory
+adult_annotation.RData
+
+results/combined2/final_cell_type_all_markers.csv
+
+pyscenic
+pyscenic/resources/*.feather
+pyscenic/resources/*.tbl
+pyscenic/resources/mm10_10kbp_up_10kbp_down_full_tx_v10_clust.genes_vs_motifs.rankings.feather
+pyscenic/resources/motifs-v10nr_clust-nr.mgi-m0.001-o0.0.tbl

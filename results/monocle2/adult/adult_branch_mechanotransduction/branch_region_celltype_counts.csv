@@ -1,0 +1,25 @@
+"Var1","Var2","Freq"
+"Shared trunk","Activated Fibroblast",206
+"Branch point","Activated Fibroblast",3
+"Y_24_arm","Activated Fibroblast",1
+"Y_29_arm","Activated Fibroblast",0
+"Y_43_arm","Activated Fibroblast",90
+"Y_107_arm","Activated Fibroblast",1004
+"Shared trunk","ECM Fibroblast",90
+"Branch point","ECM Fibroblast",0
+"Y_24_arm","ECM Fibroblast",97
+"Y_29_arm","ECM Fibroblast",4
+"Y_43_arm","ECM Fibroblast",13
+"Y_107_arm","ECM Fibroblast",1
+"Shared trunk","Fibroblast Progenitor",99
+"Branch point","Fibroblast Progenitor",0
+"Y_24_arm","Fibroblast Progenitor",6
+"Y_29_arm","Fibroblast Progenitor",0
+"Y_43_arm","Fibroblast Progenitor",3
+"Y_107_arm","Fibroblast Progenitor",4
+"Shared trunk","Resident Fibroblast",64
+"Branch point","Resident Fibroblast",0
+"Y_24_arm","Resident Fibroblast",676
+"Y_29_arm","Resident Fibroblast",655
+"Y_43_arm","Resident Fibroblast",6
+"Y_107_arm","Resident Fibroblast",0

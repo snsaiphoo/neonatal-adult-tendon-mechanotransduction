@@ -1,0 +1,21 @@
+"State","Cell_Type","Cell_Count","Total_Cells","Proportion"
+"1","Resident Fibroblast",676,780,0.866666666666667
+"1","Fibroblast Progenitor",6,780,0.00769230769230769
+"1","ECM Fibroblast",97,780,0.124358974358974
+"1","Activated Fibroblast",1,780,0.00128205128205128
+"2","Activated Fibroblast",209,462,0.452380952380952
+"2","Resident Fibroblast",64,462,0.138528138528139
+"2","Fibroblast Progenitor",99,462,0.214285714285714
+"2","ECM Fibroblast",90,462,0.194805194805195
+"3","ECM Fibroblast",13,112,0.116071428571429
+"3","Activated Fibroblast",90,112,0.803571428571429
+"3","Resident Fibroblast",6,112,0.0535714285714286
+"3","Fibroblast Progenitor",3,112,0.0267857142857143
+"4","Fibroblast Progenitor",4,1009,0.00396432111000991
+"4","ECM Fibroblast",1,1009,0.000991080277502478
+"4","Activated Fibroblast",1004,1009,0.995044598612488
+"4","Resident Fibroblast",0,1009,0
+"5","Resident Fibroblast",655,659,0.993930197268589
+"5","Fibroblast Progenitor",0,659,0
+"5","ECM Fibroblast",4,659,0.00606980273141123
+"5","Activated Fibroblast",0,659,0

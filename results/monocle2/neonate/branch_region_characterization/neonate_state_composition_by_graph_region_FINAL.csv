@@ -1,0 +1,6 @@
+graph_region,State,n_cells,percent_within_region
+Arm_END1,3,3234,100
+Arm_END2,4,680,100
+Central_connector_BP1_BP2,2,428,100
+Arm_END3,1,1983,100
+Arm_END4,5,1795,100

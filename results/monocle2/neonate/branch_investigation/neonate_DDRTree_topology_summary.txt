@@ -1,0 +1,10 @@
+Neonatal fibroblast Monocle2 DDRTree topology investigation
+CDS: monocle2_output/root_comparison/root_state_3/fibroblast_cds_root_state_3.rds
+Cells represented in reducedDimS: 8120
+Principal graph vertices: 132
+Principal graph edges: 131
+Connected graph components: 1
+Candidate branch points (degree > 2): 2
+Terminal endpoints (degree = 1): 4
+
+Candidate branch points are graph-topology features only; they are not, by themselves, evidence of distinct biological lineages.

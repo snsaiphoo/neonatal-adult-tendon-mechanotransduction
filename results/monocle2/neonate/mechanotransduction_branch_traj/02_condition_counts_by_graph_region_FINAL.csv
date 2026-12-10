@@ -1,0 +1,13 @@
+graph_region,condition,n_cells
+Arm_END1,Control,2706
+Arm_END2,Control,670
+Central_connector_BP1_BP2,Control,215
+Arm_END3,Control,145
+Arm_END4,Control,104
+Branch_point,Control,0
+Arm_END1,Injured,528
+Arm_END2,Injured,10
+Central_connector_BP1_BP2,Injured,213
+Arm_END3,Injured,1838
+Arm_END4,Injured,1691
+Branch_point,Injured,0
